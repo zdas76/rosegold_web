@@ -112,7 +112,6 @@ const PurchaseReceiveVoucherP: React.FC = () => {
   const debitTotalQty = debitItems?.reduce((total: number, item) => total + Number(item?.qty || 0), 0) ?? 0;
   const expenseTotal = expenseItems?.reduce((total: number, item) => total + Number(item?.amount || 0), 0) ?? 0;
   const totalDebit = debitTotal + expenseTotal;
-  const creditTotal = creditItemsRedux?.reduce((total: number, item) => total + Number(item?.amount || 0), 0) ?? 0;
 
   // Keep integratedUnitPrice in Redux slice synced with UI across all actions
   useEffect(() => {

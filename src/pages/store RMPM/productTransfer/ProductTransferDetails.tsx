@@ -85,10 +85,7 @@ const ProductTransferDetails: React.FC = () => {
 
   // Basic voucher details
   const detailVoucherNo =
-    detailData?.voucherNo ||
-    txInfo?.voucherNo ||
-    detailData?.requisitionNo ||
-    (id ? `TRANS-${id}` : '-');
+    detailData?.voucherNo || (id ? `TRANS-${id}` : '-');
 
   const detailDate =
     detailData?.date ||
@@ -326,7 +323,7 @@ const ProductTransferDetails: React.FC = () => {
     }
   };
 
-  if (isDetailsLoading || isDetailsFetching) {
+  if (isDetailsLoading && !detailData) {
     return (
       <div className="p-6 max-w-[1400px] mx-auto min-h-[400px] flex flex-col items-center justify-center gap-3">
         <Spin size="large" />
@@ -399,7 +396,7 @@ const ProductTransferDetails: React.FC = () => {
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
           <Button
-            icon={<ReloadOutlined />}
+            icon={<ReloadOutlined spin={isDetailsFetching} />}
             onClick={() => refetch()}
             className="rounded-lg h-9 text-xs font-medium text-slate-600 hover:text-slate-800"
           >

@@ -224,7 +224,7 @@ const RequestAcceptDetails: React.FC = () => {
     const targetId = detailData?.id || detailData?.transactionId || Number(id);
 
     const mappedProducts = detailItemsList.map((it: any) => {
-      const pId = it?.productId ?? it?.product?.id;
+      const pId = it?.productId != null ? Number(it.productId) : it?.product?.id != null ? Number(it.product.id) : null;
       const masterProduct = pId ? productsMap.get(pId) : null;
       const prod = it?.product || masterProduct;
       const pName =
@@ -240,7 +240,7 @@ const RequestAcceptDetails: React.FC = () => {
         requestInventoryId: it?.id,
         inventoryId: it?.id,
         productName: pName,
-        unitId: it?.product?.unitId ?? it?.unitId ?? null,
+        unitId: prod?.unitId ?? prod?.unit?.id ?? it?.unitId ?? null,
         requestQty: reqQty,
         quantity: reqQty,
         approvedQty: reqQty,
@@ -290,7 +290,7 @@ const RequestAcceptDetails: React.FC = () => {
     }
   };
 
-  if (isDetailsLoading || isDetailsFetching) {
+  if (isDetailsLoading && !detailData) {
     return (
       <div className="p-6 max-w-[1400px] mx-auto min-h-[400px] flex flex-col items-center justify-center gap-3">
         <Spin size="large" />
@@ -363,7 +363,7 @@ const RequestAcceptDetails: React.FC = () => {
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
           <Button
-            icon={<ReloadOutlined />}
+            icon={<ReloadOutlined spin={isDetailsFetching} />}
             onClick={() => refetch()}
             className="rounded-lg h-9 text-xs font-medium text-slate-600 hover:text-slate-800"
           >

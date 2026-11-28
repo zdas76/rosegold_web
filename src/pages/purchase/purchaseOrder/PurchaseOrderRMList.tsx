@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import { Table, Button, Tag } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
@@ -10,9 +10,9 @@ import PurchaseOrderRMModal from "./PurchaseOrderRMModal";
 const PurchaseOrderRMList: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
-    const { data: orders, isLoading } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
+    const { data: orders, isLoading, isFetching, refetch } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
 
-    if (isLoading) {
+    if (isLoading && !orders) {
         return <Loading tip="Loading Purchase Orders..." />;
     }
 
@@ -82,17 +82,27 @@ const PurchaseOrderRMList: React.FC = () => {
                     <h1 className="text-lg font-bold text-slate-800 m-0 tracking-tight">Requisition - Raw Material</h1>
                     <p className="text-xs text-slate-400 m-0 mt-0.5">Manage and track purchase orders and requisitions for raw materials</p>
                 </div>
-                <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    onClick={() => setIsModalOpen(true)}
-                    className="bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white font-semibold rounded-lg px-5 h-9 text-xs shadow-[0_3px_12px_rgba(197,141,47,0.3)] hover:shadow-[0_4px_16px_rgba(197,141,47,0.45)] transition-all"
-                >
-                    Create Order
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        icon={<ReloadOutlined spin={isFetching} />}
+                        onClick={() => refetch()}
+                        className="rounded-lg h-9 text-xs font-semibold"
+                    >
+                        Refresh
+                    </Button>
+                    <Button
+                        type="primary"
+                        icon={<PlusOutlined />}
+                        onClick={() => setIsModalOpen(true)}
+                        className="bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white font-semibold rounded-lg px-5 h-9 text-xs shadow-[0_3px_12px_rgba(197,141,47,0.3)] hover:shadow-[0_4px_16px_rgba(197,141,47,0.45)] transition-all"
+                    >
+                        Create Order
+                    </Button>
+                </div>
             </div>
             <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-[0_2px_12px_-3px_rgba(15,23,42,0.05)]">
                 <Table
+                    loading={isLoading && !orders}
                     dataSource={orders?.data || []}
                     columns={columns}
                     rowKey="id"

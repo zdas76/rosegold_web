@@ -2,24 +2,27 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { Table, Button, Tag, InputNumber, Input, message, Descriptions } from "antd";
-import { ArrowLeftOutlined, EditOutlined, SaveOutlined, CloseOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, EditOutlined, SaveOutlined, CloseOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useGetPurchaseOrderByIdQuery, useUpdatePurchaseOrderMutation } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
 
 const PurchaseOrderDetails: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const { data: orderResponse, isLoading } = useGetPurchaseOrderByIdQuery(Number(id), { pollingInterval: 10000, skipPollingIfUnfocused: true });
+    const [isEditing, setIsEditing] = useState(false);
+    const { data: orderResponse, isLoading, isFetching, refetch } = useGetPurchaseOrderByIdQuery(
+        Number(id),
+        { pollingInterval: isEditing ? 0 : 10000, skipPollingIfUnfocused: true }
+    );
     const [updatePurchaseOrder, { isLoading: isUpdating }] = useUpdatePurchaseOrderMutation();
 
-    const [isEditing, setIsEditing] = useState(false);
     const [editedItems, setEditedItems] = useState<any[]>([]);
     const [invoiceNo, setInvoiceNo] = useState("");
 
     const order = orderResponse?.data;
 
     useEffect(() => {
-        if (order) {
+        if (order && !isEditing) {
             setEditedItems(
                 (order.purchaseOrder || []).map((item: any) => ({
                     ...item,
@@ -30,9 +33,9 @@ const PurchaseOrderDetails: React.FC = () => {
             );
             setInvoiceNo(order.invoiceNo || "");
         }
-    }, [order]);
+    }, [order, isEditing]);
 
-    if (isLoading) {
+    if (isLoading && !orderResponse) {
         return <Loading tip="Loading Purchase Order..." />;
     }
 
@@ -158,6 +161,11 @@ const PurchaseOrderDetails: React.FC = () => {
                 <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} />
                 <h2 className="text-xl font-bold m-0">Purchase Order Details</h2>
                 <div className="ml-auto flex gap-2">
+                    <Button
+                        icon={<ReloadOutlined spin={isFetching} />}
+                        onClick={() => refetch()}
+                        title="Refresh"
+                    />
                     {isEditing ? (
                         <>
                             <Button
