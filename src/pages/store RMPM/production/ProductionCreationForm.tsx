@@ -401,7 +401,6 @@ const ProductionCreationForm: React.FC<{ formTitle?: string }> = ({
   // Submit Step 1 and Navigate to Step 2
   const handleSaveAndProceed = async () => {
     setAttemptedSubmit(true);
-
     try {
       const values = await form.validateFields();
       const validMaterials = rawMaterials.filter(item => item.rawMaterialId);
