@@ -19,7 +19,7 @@ const PurchaseOrderRMList: React.FC = () => {
 
     const columns = [
         {
-            title: "Order No",
+            title: "Requisition No",
             dataIndex: "orderNo",
             key: "orderNo",
             render: (value: string) => (
