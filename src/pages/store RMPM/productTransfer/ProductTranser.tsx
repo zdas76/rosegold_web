@@ -239,7 +239,6 @@ const ProductTransfer: React.FC = () => {
     };
 
     setAddedItems(prev => [...prev, newItem]);
-
     // Reset product selector fields
     setSelectedProductId(null);
     setItemQty(null);
@@ -250,7 +249,6 @@ const ProductTransfer: React.FC = () => {
   const handleRemoveItem = (key: string) => {
     setAddedItems(prev => prev.filter(item => item.key !== key));
   };
-
   // Submit the request voucher
   const handleSubmitRequest = async () => {
     if (addedItems.length === 0) {
@@ -288,8 +286,6 @@ const ProductTransfer: React.FC = () => {
         remarks: item.remarks || '',
       })),
     };
-
-    console.log('Product Transfer Request Payload Submitted:', payload);
 
     try {
       const res: any = await createProductTransferRequest(payload);

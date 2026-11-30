@@ -325,7 +325,7 @@ const RequestAcceptDetails: React.FC = () => {
         <div className="flex items-center gap-3">
           <Button
             icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/dashboard/store_fg_request_accept')}
+            onClick={() => navigate('/dashboard/store_fg_product_request')}
             className="rounded-lg h-9 text-xs font-semibold text-slate-600 hover:text-slate-800"
           >
             Back
