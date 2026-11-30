@@ -29,6 +29,7 @@ import {
   useApproveProductRequestMutation,
 } from '../../../redux/features/internalTranscation/internalTranscation.api';
 import { useGetProductsQuery } from '../../../redux/features/product/product.api';
+import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
 import { VoucherType } from '../../../types/types';
 import { showSuccessAlert, showWarningAlert, showErrorAlert } from '../../../utils/sweetAlert';
 import { getResponse } from '../../../utils/getResponse';
@@ -56,15 +57,40 @@ const RequestAccept: React.FC = () => {
   // Approve mutation
   const [approveProductRequest, { isLoading: isApproving }] = useApproveProductRequestMutation();
 
-  // Master products for fallback labels
+  // Master products & units lookup
   const { data: productsData } = useGetProductsQuery({});
-  const productsMap = useMemo(() => {
+  const { data: unitsData } = useGetUnitsQuery({});
+
+  const unitsMap = useMemo(() => {
     const map = new Map<number, string>();
+    if (Array.isArray(unitsData?.data)) {
+      unitsData.data.forEach((u: any) => map.set(Number(u.id), u.name));
+    }
+    return map;
+  }, [unitsData]);
+
+  const productsMap = useMemo(() => {
+    const map = new Map<number, any>();
     if (Array.isArray(productsData?.data)) {
-      productsData.data.forEach((p: any) => map.set(p.id, p.name));
+      productsData.data.forEach((p: any) => map.set(Number(p.id), p));
     }
     return map;
   }, [productsData]);
+
+  const getProductInfo = (it: any) => {
+    const pId = it?.productId != null ? Number(it.productId) : it?.product?.id != null ? Number(it.product.id) : null;
+    const masterProd = pId != null ? productsMap.get(pId) : null;
+    const prod = it?.product || masterProd;
+    const name = prod?.name || it?.productName || (pId != null ? `Product #${pId}` : (it?.id ? `Item #${it.id}` : '-'));
+    const unitName = prod?.unit?.name || (prod?.unitId && unitsMap.get(prod.unitId)) || it?.unit || 'Pcs';
+    const unitId = prod?.unitId ?? prod?.unit?.id ?? it?.unitId ?? null;
+    const categoryName =
+      prod?.subCategory?.category?.categoryName ||
+      prod?.category?.categoryName ||
+      prod?.subCategory?.subCategoryName ||
+      '';
+    return { pId, prod, name, unitName, unitId, categoryName };
+  };
 
   // Raw vouchers array from backend
   const allVouchers: any[] = useMemo(() => {
@@ -94,12 +120,8 @@ const RequestAccept: React.FC = () => {
         const matchesNo = voucherNo.toLowerCase().includes(query);
         const matchesItems = (item?.requestInventories || item?.items || item?.products || []).some(
           (inv: any) => {
-            const pName =
-              inv?.product?.name ||
-              inv?.productName ||
-              (inv?.productId ? productsMap.get(inv.productId) : '') ||
-              '';
-            return pName.toLowerCase().includes(query);
+            const { name } = getProductInfo(inv);
+            return name.toLowerCase().includes(query);
           }
         );
         return matchesNo || matchesItems;
@@ -107,7 +129,7 @@ const RequestAccept: React.FC = () => {
 
       return true;
     });
-  }, [allVouchers, searchTerm, statusFilter, productsMap]);
+  }, [allVouchers, searchTerm, statusFilter, productsMap, unitsMap]);
 
   // Statistics counts
   const stats = useMemo(() => {
@@ -140,31 +162,25 @@ const RequestAccept: React.FC = () => {
     const items = record?.requestInventories || record?.items || record?.products || [];
     const initialApproved: Record<string | number, number> = {};
     items.forEach((it: any) => {
+      const { pId } = getProductInfo(it);
       const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
       const appQty = it?.approvalQty != null ? Number(it.approvalQty) : reqQty;
-      const key = it?.id || it?.productId;
+      const key = it?.id != null ? it.id : (pId != null ? `prod_${pId}` : Math.random());
       initialApproved[key] = appQty;
     });
     setApprovedQuantities(initialApproved);
     setAcceptModalOpen(true);
   };
-
   // Submit Quick Accept
   const handleConfirmAccept = async () => {
     if (!selectedRecord) return;
 
     const items = selectedRecord?.requestInventories || selectedRecord?.items || selectedRecord?.products || [];
     const targetId = selectedRecord?.id || selectedRecord?.transactionId;
-    const voucherNo =
-      selectedRecord?.voucherNo ||
-      selectedRecord?.requisitionNo ||
-      selectedRecord?.transactionInfo?.voucherNo ||
-      (targetId ? `TRANS-${targetId}` : '-');
-
+    const voucherNo = selectedRecord?.voucherNo || (targetId ? `TRANS-${targetId}` : '-');
     const mappedProducts = items.map((it: any) => {
-      const pId = it?.productId || it?.product?.id || it?.id;
-      const pName = it?.product?.name || it?.productName || productsMap.get(pId) || `Product #${pId}`;
-      const key = it?.id || it?.productId;
+      const { pId, name, unitId } = getProductInfo(it);
+      const key = it?.id != null ? it.id : (pId != null ? `prod_${pId}` : Math.random());
       const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
       const approvedQty = approvedQuantities[key] !== undefined ? approvedQuantities[key] : reqQty;
 
@@ -174,14 +190,15 @@ const RequestAccept: React.FC = () => {
         requestInvetoryId: it?.id,
         requestInventoryId: it?.id,
         inventoryId: it?.id,
-        productName: pName,
-        unitId: it?.product?.unitId ?? it?.unitId ?? null,
+        productName: name,
+        unitId: unitId,
         requestQty: Number(reqQty),
         quantity: Number(reqQty),
         approvedQty: Number(approvedQty),
         remarks: it?.remarks || '',
       };
     });
+
 
     const totalApproved = mappedProducts.reduce((sum: number, p: any) => sum + p.approvedQty, 0);
 
@@ -201,6 +218,7 @@ const RequestAccept: React.FC = () => {
     try {
       const res: any = await approveProductRequest(payload);
       const response = getResponse(res);
+      console.log(response)
       if (response?.success || res?.data?.success) {
         await showSuccessAlert(
           `Product Transfer Request ${voucherNo} accepted and approved successfully!`,
@@ -208,10 +226,9 @@ const RequestAccept: React.FC = () => {
         );
         setAcceptModalOpen(false);
         refetch();
-      } else {
-        await showSuccessAlert(
-          response?.message || 'Transfer request accepted successfully!',
-          'Accepted'
+      } else if (response.error.data.message) {
+        await showErrorAlert(
+          response.error.data.message || 'Transfer request Not accepted',
         );
         setAcceptModalOpen(false);
         refetch();
@@ -307,14 +324,12 @@ const RequestAccept: React.FC = () => {
         return (
           <div className="space-y-1">
             {previewItems.map((it: any, idx: number) => {
-              const pId = it?.productId || it?.product?.id;
-              const name = it?.product?.name || it?.productName || productsMap.get(pId) || `Item #${pId || idx + 1}`;
+              const { name, unitName } = getProductInfo(it);
               const qty = Number(it?.approvalQty ?? it?.requestQty ?? it?.quantity ?? 0);
-              const unit = it?.product?.unit?.name || it?.unit || 'Pcs';
               return (
                 <div key={idx} className="flex items-center gap-1.5 text-xs">
                   <span className="font-medium text-slate-800 line-clamp-1 max-w-[200px]">{name}</span>
-                  <span className="text-slate-400 text-[11px] font-mono">× {qty} {unit}</span>
+                  <span className="text-slate-400 text-[11px] font-mono">× {qty} {unitName}</span>
                 </div>
               );
             })}
@@ -323,8 +338,8 @@ const RequestAccept: React.FC = () => {
                 title={items
                   .slice(2)
                   .map((it: any) => {
-                    const name = it?.product?.name || it?.productName || `Item #${it?.productId}`;
-                    const qty = it?.approvalQty ?? it?.requestQty ?? it?.quantity;
+                    const { name } = getProductInfo(it);
+                    const qty = it?.approvalQty ?? it?.requestQty ?? it?.quantity ?? 0;
                     return `${name} (${qty})`;
                   })
                   .join(', ')}
@@ -562,9 +577,6 @@ const RequestAccept: React.FC = () => {
           columns={columns}
           rowKey={(record: any) =>
             record?.id ??
-            record?.transactionId ??
-            record?.voucherNo ??
-            record?.requisitionNo ??
             Math.random()
           }
           loading={isTxLoading}
@@ -622,8 +634,7 @@ const RequestAccept: React.FC = () => {
             icon={<CheckCircleOutlined />}
             loading={isApproving}
             onClick={handleConfirmAccept}
-            className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold rounded-lg shadow-sm"
-          >
+            className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold rounded-lg shadow-sm">
             Accept & Receive Requisition
           </Button>,
         ]}
@@ -681,12 +692,16 @@ const RequestAccept: React.FC = () => {
                     title: 'Product Name',
                     key: 'name',
                     render: (_: any, it: any) => {
-                      const pId = it?.productId || it?.product?.id;
-                      const name = it?.product?.name || it?.productName || productsMap.get(pId) || `Product #${pId}`;
+                      const { name, categoryName } = getProductInfo(it);
                       return (
                         <div className="flex items-center gap-1.5">
                           <ShoppingOutlined className="text-amber-600 text-xs" />
-                          <span className="font-semibold text-slate-800">{name}</span>
+                          <div>
+                            <span className="font-semibold text-slate-800 text-xs block">{name}</span>
+                            {categoryName && (
+                              <span className="text-[10px] text-slate-400 block">{categoryName}</span>
+                            )}
+                          </div>
                         </div>
                       );
                     },
@@ -697,11 +712,11 @@ const RequestAccept: React.FC = () => {
                     width: 120,
                     align: 'right' as const,
                     render: (_: any, it: any) => {
+                      const { unitName } = getProductInfo(it);
                       const req = Number(it?.requestQty ?? it?.quantity ?? 0);
-                      const unit = it?.product?.unit?.name || it?.unit || 'Pcs';
                       return (
-                        <span className="font-mono font-bold text-slate-800">
-                          {req.toLocaleString()} {unit}
+                        <span className="font-mono font-bold text-slate-800 text-xs">
+                          {req.toLocaleString()} {unitName}
                         </span>
                       );
                     },
@@ -712,7 +727,8 @@ const RequestAccept: React.FC = () => {
                     width: 160,
                     align: 'right' as const,
                     render: (_: any, it: any) => {
-                      const key = it?.id || it?.productId;
+                      const { pId } = getProductInfo(it);
+                      const key = it?.id != null ? it.id : (pId != null ? `prod_${pId}` : Math.random());
                       const req = Number(it?.requestQty ?? it?.quantity ?? 0);
                       const currentVal = approvedQuantities[key] !== undefined ? approvedQuantities[key] : req;
 

@@ -224,7 +224,7 @@ const RequestAcceptDetails: React.FC = () => {
     const targetId = detailData?.id || detailData?.transactionId || Number(id);
 
     const mappedProducts = detailItemsList.map((it: any) => {
-      const pId = it?.productId ?? it?.product?.id;
+      const pId = it?.productId != null ? Number(it.productId) : it?.product?.id != null ? Number(it.product.id) : null;
       const masterProduct = pId ? productsMap.get(pId) : null;
       const prod = it?.product || masterProduct;
       const pName =
@@ -240,7 +240,7 @@ const RequestAcceptDetails: React.FC = () => {
         requestInventoryId: it?.id,
         inventoryId: it?.id,
         productName: pName,
-        unitId: it?.product?.unitId ?? it?.unitId ?? null,
+        unitId: prod?.unitId ?? prod?.unit?.id ?? it?.unitId ?? null,
         requestQty: reqQty,
         quantity: reqQty,
         approvedQty: reqQty,
@@ -290,7 +290,7 @@ const RequestAcceptDetails: React.FC = () => {
     }
   };
 
-  if (isDetailsLoading || isDetailsFetching) {
+  if (isDetailsLoading && !detailData) {
     return (
       <div className="p-6 max-w-[1400px] mx-auto min-h-[400px] flex flex-col items-center justify-center gap-3">
         <Spin size="large" />
@@ -325,7 +325,7 @@ const RequestAcceptDetails: React.FC = () => {
         <div className="flex items-center gap-3">
           <Button
             icon={<ArrowLeftOutlined />}
-            onClick={() => navigate('/dashboard/store_fg_request_accept')}
+            onClick={() => navigate('/dashboard/store_fg_product_request')}
             className="rounded-lg h-9 text-xs font-semibold text-slate-600 hover:text-slate-800"
           >
             Back
@@ -363,7 +363,7 @@ const RequestAcceptDetails: React.FC = () => {
         {/* Action Buttons */}
         <div className="flex items-center gap-2">
           <Button
-            icon={<ReloadOutlined />}
+            icon={<ReloadOutlined spin={isDetailsFetching} />}
             onClick={() => refetch()}
             className="rounded-lg h-9 text-xs font-medium text-slate-600 hover:text-slate-800"
           >
@@ -611,28 +611,28 @@ const RequestAcceptDetails: React.FC = () => {
               },
               ...(isConfirmed
                 ? [
-                    {
-                      title: 'Accepted Qty',
-                      key: 'acceptedQty',
-                      width: 150,
-                      align: 'right' as const,
-                      render: (_: any, item: any) => {
-                        const val =
-                          item.approvalQty != null
-                            ? Number(item.approvalQty)
-                            : item.approvedQty != null
-                              ? Number(item.approvedQty)
-                              : item.requestQty != null
-                                ? Number(item.requestQty)
-                                : Number(item.quantity) || 0;
-                        return (
-                          <span className="font-mono font-bold text-emerald-700 text-xs">
-                            {Number(val).toLocaleString()}
-                          </span>
-                        );
-                      },
+                  {
+                    title: 'Accepted Qty',
+                    key: 'acceptedQty',
+                    width: 150,
+                    align: 'right' as const,
+                    render: (_: any, item: any) => {
+                      const val =
+                        item.approvalQty != null
+                          ? Number(item.approvalQty)
+                          : item.approvedQty != null
+                            ? Number(item.approvedQty)
+                            : item.requestQty != null
+                              ? Number(item.requestQty)
+                              : Number(item.quantity) || 0;
+                      return (
+                        <span className="font-mono font-bold text-emerald-700 text-xs">
+                          {Number(val).toLocaleString()}
+                        </span>
+                      );
                     },
-                  ]
+                  },
+                ]
                 : []),
               {
                 title: 'Status',
@@ -689,21 +689,11 @@ const RequestAcceptDetails: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {!isConfirmed ? (
-            <Button
-              type="primary"
-              icon={<CheckCircleOutlined />}
-              onClick={handleAcceptRequest}
-              loading={isAccepting}
-              className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold px-6 h-10 rounded-lg shadow-sm"
-            >
-              Accept Transfer (গ্রহণ করুন)
-            </Button>
-          ) : (
-            <Tag color="green" icon={<CheckCircleOutlined />} className="px-3 py-1 font-semibold text-xs rounded-lg m-0">
+          {
+            isConfirmed && <Tag color="green" icon={<CheckCircleOutlined />} className="px-3 py-1 font-semibold text-xs rounded-lg m-0">
               Accepted into FG Store
             </Tag>
-          )}
+          }
         </div>
       </div>
     </div>

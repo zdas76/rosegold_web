@@ -349,24 +349,24 @@ const RequestRawDetails: React.FC = () => {
 
       const body: any = isPM
         ? {
-            packingMaterials: [
-              {
-                packingMaterialId: pmId,
-                requestQty: Number(qty),
-              },
-            ],
-            requestQty: Number(qty),
-          }
+          packingMaterials: [
+            {
+              packingMaterialId: pmId,
+              requestQty: Number(qty),
+            },
+          ],
+          requestQty: Number(qty),
+        }
         : {
-            rawMaterials: [
-              {
-                rawMaterialId: rawId,
-                rawId: rawId,
-                requestQty: Number(qty),
-              },
-            ],
-            requestQty: Number(qty),
-          };
+          rawMaterials: [
+            {
+              rawMaterialId: rawId,
+              rawId: rawId,
+              requestQty: Number(qty),
+            },
+          ],
+          requestQty: Number(qty),
+        };
 
       console.log(`Update Raw Request Payload (/internal-transaction/raw-request/${requestInventoryItemId}):`, body);
 
@@ -403,7 +403,7 @@ const RequestRawDetails: React.FC = () => {
     }
   };
 
-  if (isDetailsLoading || isDetailsFetching) {
+  if (isDetailsLoading && !detailData) {
     return (
       <div className="p-6 max-w-[1400px] mx-auto min-h-[400px] flex flex-col items-center justify-center gap-3">
         <Spin size="large" />

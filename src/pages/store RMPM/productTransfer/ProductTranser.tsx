@@ -44,6 +44,7 @@ export interface TProductRequestItem {
   unitId?: number | null;
   availableStock: number | null;
   quantity: number;
+  remarks?: string;
 }
 
 const generateRequestNo = () => {
@@ -105,6 +106,7 @@ const ProductTransfer: React.FC = () => {
   // Item builder states inside modal
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
   const [itemQty, setItemQty] = useState<number | null>(null);
+  const [itemRemarks, setItemRemarks] = useState<string>('');
   const [addedItems, setAddedItems] = useState<TProductRequestItem[]>([]);
   const [modalItemLiveStock, setModalItemLiveStock] = useState<number | null>(null);
   const [isModalItemStockLoading, setIsModalItemStockLoading] = useState<boolean>(false);
@@ -189,6 +191,7 @@ const ProductTransfer: React.FC = () => {
     setRequestDate(dayjs());
     setSelectedProductId(null);
     setItemQty(null);
+    setItemRemarks('');
     setAddedItems([]);
     setModalItemLiveStock(null);
     modalForm.resetFields();
@@ -232,20 +235,20 @@ const ProductTransfer: React.FC = () => {
       unitId: activeProductDetails.unitId,
       availableStock: modalAvailableStock,
       quantity: itemQty,
+      remarks: itemRemarks.trim() || undefined,
     };
 
     setAddedItems(prev => [...prev, newItem]);
-
     // Reset product selector fields
     setSelectedProductId(null);
     setItemQty(null);
+    setItemRemarks('');
   };
 
   // Remove product from temporary table inside modal
   const handleRemoveItem = (key: string) => {
     setAddedItems(prev => prev.filter(item => item.key !== key));
   };
-
   // Submit the request voucher
   const handleSubmitRequest = async () => {
     if (addedItems.length === 0) {
@@ -280,10 +283,9 @@ const ProductTransfer: React.FC = () => {
         availableStock: item.availableStock,
         requestQty: Number(item.quantity),
         quantity: Number(item.quantity),
+        remarks: item.remarks || '',
       })),
     };
-
-    console.log('Product Transfer Request Payload Submitted:', payload);
 
     try {
       const res: any = await createProductTransferRequest(payload);
@@ -373,6 +375,17 @@ const ProductTransfer: React.FC = () => {
       render: (qty: number) => (
         <span className="font-mono font-bold text-slate-900 text-xs">
           {qty != null ? Number(qty).toLocaleString() : '-'}
+        </span>
+      ),
+    },
+    {
+      title: 'Remarks',
+      dataIndex: 'remarks',
+      key: 'remarks',
+      width: 140,
+      render: (remarks: string) => (
+        <span className="text-slate-500 text-xs block truncate" title={remarks}>
+          {remarks || '-'}
         </span>
       ),
     },
@@ -767,7 +780,19 @@ const ProductTransfer: React.FC = () => {
                     }`}
                 />
               </div>
-
+              {/* 4. Remarks */}
+              <div className="w-full">
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1 h-[17px]">
+                  Remarks
+                </label>
+                <Input
+                  value={itemRemarks}
+                  onChange={e => setItemRemarks(e.target.value)}
+                  placeholder="Note / Remark"
+                  disabled={!selectedProductId || isOutOfStock || isModalItemStockLoading}
+                  className="w-full rounded-lg text-xs h-8"
+                />
+              </div>
               {/* 5. Add Button */}
               <div className="">
                 <Button

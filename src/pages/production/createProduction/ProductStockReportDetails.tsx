@@ -74,8 +74,8 @@ export default function ProductStockReportDetails() {
   const product: Product = data.data.product;
 
   const rawReport: any[] = Array.isArray(data.data.report) ? data.data.report : [];
-  const openingQty = Number(product?.quantity ?? 0);
-  const openingAmount = Number(product?.amount ?? 0);
+  // const openingQty = Number(product?.quantity ?? 0);
+  // const openingAmount = Number(product?.amount ?? 0);
 
   // Chronological sort (oldest to newest) to calculate correct running balances
   const sortedAsc = [...rawReport].sort((a: any, b: any) => {
@@ -90,18 +90,18 @@ export default function ProductStockReportDetails() {
   let runningAmount = 0;
 
   const chronologicalReports: ReportItem[] = sortedAsc.map((item: any) => {
-    const qAdd = Number(item?.quantityAdd ?? 0);
-    const qLess = Number(item?.quantityLess ?? 0);
-    const debit = Number(item?.debitAmount ?? 0);
-    const credit = Number(item?.creditAmount ?? 0);
-    const intDebit = Number(item?.integratedDebitAmount ?? 0);
-    const intCredit = Number(item?.integratedCreditAmount ?? 0);
-    const uPrice = Number(item?.unitPrice ?? 0);
-    const intUPrice = Number(item?.integratedUnitPrice ?? 0);
+    const qAdd = Number(item?.quantityAdd);
+    const qLess = Number(item?.quantityLess);
+    const debit = Number(item?.debitAmount);
+    const credit = Number(item?.creditAmount);
+    const intDebit = Number(item?.integratedDebitAmount);
+    const intCredit = Number(item?.integratedCreditAmount);
+    const uPrice = Number(item?.unitPrice);
+    const intUPrice = Number(item?.integratedUnitPrice);
 
     runningQty += qAdd - qLess;
     runningAmount += debit - credit;
-
+    console.log(qAdd - qLess)
     return {
       ...item,
       key: item.id,
@@ -221,7 +221,7 @@ export default function ProductStockReportDetails() {
       },
     },
     {
-      title: "QTY",
+      title: "Qty B.",
       dataIndex: "quantityBalance",
       key: "quantityBalance",
       align: "right",

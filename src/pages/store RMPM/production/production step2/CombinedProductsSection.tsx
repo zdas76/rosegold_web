@@ -55,8 +55,8 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
     }
   }, [fetchedStockQty, onStockChange]);
 
-  const oldStock = Number(effectiveStockQty) || 0;
   const finishedQty = Number(productQuantity) || 0;
+  const oldStock = Math.max(0, Number(effectiveStockQty) - finishedQty);
   const totalAvailableQty = Number((oldStock + finishedQty).toFixed(2));
 
   const mainProductId = selectedProduct?.id;
@@ -405,11 +405,6 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
               <span className="font-medium">Total Available:</span>
               <span className="font-bold font-mono text-sm">{totalAvailableQty.toLocaleString()}</span>
             </div>
-            <span className="text-slate-400 font-bold">→</span>
-            <div className="px-3 py-1 bg-amber-50 text-amber-900 rounded-lg border border-amber-200 shadow-2xs flex items-center gap-1.5 font-semibold">
-              <span className="text-amber-700 font-medium">Remaining (Old Stock):</span>
-              <span className="font-bold font-mono text-sm">{remainingStock.toLocaleString()}</span>
-            </div>
           </div>
         </div>
       </div>
@@ -441,14 +436,13 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={1} colSpan={2} className="text-right pr-4 font-bold text-slate-800">
                   <span className="text-gray-500 mr-2 font-semibold">Total Combined Qty:</span>
-                  <span className={`text-base font-extrabold ${isExceeded ? 'text-red-600' : 'text-blue-800'}`}>
-                    {totalCombinedQty.toLocaleString()}
+                  <span className="text-base font-semibold text-blue-800 ml-1">
+                    ({totalAvailableQty.toLocaleString()}-</span>
+                  <span className={`text-base font-semibold ${isExceeded ? 'text-red-600' : 'text-blue-800'}`}>
+                    {totalCombinedQty.toLocaleString()}) =
                   </span>
-                  <span className="text-xs text-gray-500 ml-1 font-normal">
-                    / {totalAvailableQty.toLocaleString()}
-                  </span>
-                  <span className="text-xs font-semibold text-amber-700 ml-2">
-                    (Remaining Old Stock: {remainingStock.toLocaleString()})
+                  <span className="font-extrabold text-amber-700 ml-2">
+                    {remainingStock.toLocaleString()}
                   </span>
                   {isExceeded && (
                     <div className="text-xs text-red-500 font-semibold mt-0.5">

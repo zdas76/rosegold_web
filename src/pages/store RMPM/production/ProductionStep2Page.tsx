@@ -682,13 +682,14 @@ const ProductionStep2Page: React.FC = () => {
     try {
       const selectedDate = form.getFieldValue('date');
       const payload: any = {
+        productInventoryId: productInventoryItem.id,
         date: selectedDate ? dayjs(selectedDate).toISOString() : dayjs().toISOString(),
         productinfo: {
           productId: Number(currentProductId || form.getFieldValue('productId')),
           quantityAdd: Number(form.getFieldValue('productQuantity')) || 0,
           unitPrice: unitCost || 0,
         },
-        rawMaterials: [],
+        // rawMaterials: [],
         packingMaterials: packingMaterials
           .filter(item => item.packingMaterialId)
           .map(item => ({
@@ -807,13 +808,13 @@ const ProductionStep2Page: React.FC = () => {
 
       const payload: any = {
         date,
-        inventoryId: productInventoryItem?.id,
+        productInventoryId: productInventoryItem?.id,
         productinfo: {
           productId: Number(currentProductId || form.getFieldValue('productId')),
           quantityAdd: Number(form.getFieldValue('productQuantity')) || 0,
           unitPrice: unitCost || 0,
         },
-        rawMaterials: [],
+        // rawMaterials: [],
         packingMaterials: packingMaterials
           .filter(item => item.packingMaterialId)
           .map(item => ({
@@ -824,15 +825,15 @@ const ProductionStep2Page: React.FC = () => {
             perUnitQty: Number(item.perUnitQty) || 0,
             perUnitCost: Number(item.perUnitCost) || 0,
           })),
-        productionExpenses: productionExpenses
-          .filter(item => item.expenseItemId)
-          .map(item => ({
-            ...(item.id ? { id: item.id } : {}),
-            proExpencesItemId: Number(item.expenseItemId!),
-            unitRate: Number(item.rate) || 0,
-            expDuration: Number(item.qty) || 0,
-            amount: Number(item.total) || 0,
-          })),
+        // productionExpenses: productionExpenses
+        //   .filter(item => item.expenseItemId)
+        //   .map(item => ({
+        //     ...(item.id ? { id: item.id } : {}),
+        //     proExpencesItemId: Number(item.expenseItemId!),
+        //     unitRate: Number(item.rate) || 0,
+        //     expDuration: Number(item.qty) || 0,
+        //     amount: Number(item.total) || 0,
+        //   })),
       };
       const res = await createProduction({
         data: { ...payload, status: "PENDING" },
@@ -902,6 +903,7 @@ const ProductionStep2Page: React.FC = () => {
 
       const selectedDate = values.date || form.getFieldValue('date');
       const payload: any = {
+        // productInventoryId: productInventoryItem.id,
         date: selectedDate ? dayjs(selectedDate).toISOString() : dayjs().toISOString(),
         products: [
           ...formattedCombinedProducts,
@@ -909,8 +911,10 @@ const ProductionStep2Page: React.FC = () => {
             productId: Number(currentProductId || form.getFieldValue('productId')),
             quantityLess: Number(totalCombined) || 0,
             unitPrice: unitCost || 0,
+            productInventoryId: productInventoryItem
           },
         ],
+        status: "COMPLETE"
       };
       const res = await createProduction({
         data: payload,

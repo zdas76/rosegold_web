@@ -1,19 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Button, DatePicker, Form, FormProps, Input, InputNumber, Select } from 'antd';
-import { TRawMaterial } from '../../../types/types';
+import { Button, Form, FormProps, Input, InputNumber, Select } from 'antd';
 import { useUpdateRowMaterialMutation } from '../../../redux/features/rowMaterials/rowMaterials.api';
 import { getResponse } from '../../../utils/getResponse';
 import { useAllUnits } from '../../../hook/allUnits';
-import { useState } from 'react';
-import dayjs from 'dayjs';
 
 const EditRowMaterials = ({ item, setIsEditModal }: { setIsEditModal: any; item: any }) => {
     const [form] = Form.useForm();
-    const [updateRowMaterial, { isLoading }] = useUpdateRowMaterialMutation()
-    const allUnits = useAllUnits()
-
-    const [quantity, setQuantity] = useState<number | null>(item?.quantity || 0)
-    const [unitPrice, setUnitPrice] = useState<number | null>(item?.unitPrice || 0)
+    const [updateRowMaterial, { isLoading }] = useUpdateRowMaterialMutation();
+    const allUnits = useAllUnits();
 
     const onFinish: FormProps['onFinish'] = async (values) => {
         const data = {
@@ -22,20 +16,21 @@ const EditRowMaterials = ({ item, setIsEditModal }: { setIsEditModal: any; item:
             alertQuantity: values.alertQuantity !== undefined && values.alertQuantity !== null && values.alertQuantity !== ""
                 ? Number(values.alertQuantity)
                 : 0,
-            amount: Number((Number(quantity) * Number(unitPrice)).toFixed(2)),
-        }
-        const res = await updateRowMaterial(data)
-        const response = getResponse(res)
+            quantity: item?.quantity ?? 0,
+            unitPrice: item?.unitPrice ?? 0,
+            openingAmount: item?.openingAmount ?? 0,
+        };
+        const res = await updateRowMaterial(data);
+        const response = getResponse(res);
         if (response?.success) {
-            setIsEditModal(false)
+            setIsEditModal(false);
         }
     };
 
     const initialValues = {
         ...item,
         alertQuantity: item?.alertQuantity ?? 0,
-        date: item?.openingDate ? dayjs(item.openingDate) : null
-    }
+    };
 
     return (
         <div>
@@ -64,18 +59,6 @@ const EditRowMaterials = ({ item, setIsEditModal }: { setIsEditModal: any; item:
                         <Select options={allUnits} placeholder="select unit" />
                     </Form.Item>
 
-                    <Form.Item label="Quantity" name="quantity" rules={[{ required: true }]}>
-                        <InputNumber type="number" min={0} onChange={(value) => setQuantity(Number(value?.toFixed(2)))} style={{ width: '100%' }} />
-                    </Form.Item>
-
-                    <Form.Item label="Unit Price" name="unitPrice" rules={[{ required: true }]}>
-                        <InputNumber type="number" min={0} onChange={(value) => setUnitPrice(Number(value?.toFixed(2)))} style={{ width: '100%' }} />
-                    </Form.Item>
-
-                    <Form.Item label="Amount" rules={[{ required: true }]}>
-                        <InputNumber type="number" disabled value={Number((Number(quantity) * Number(unitPrice)).toFixed(2))} style={{ width: '100%' }} />
-                    </Form.Item>
-
                     <Form.Item label="Alert Quantity" name="alertQuantity">
                         <InputNumber min={0} placeholder="Enter alert quantity" style={{ width: '100%' }} />
                     </Form.Item>
@@ -97,7 +80,7 @@ const EditRowMaterials = ({ item, setIsEditModal }: { setIsEditModal: any; item:
                 </Form.Item>
             </Form>
         </div>
-    )
-}
+    );
+};
 
-export default EditRowMaterials
+export default EditRowMaterials;

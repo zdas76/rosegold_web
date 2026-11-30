@@ -334,7 +334,7 @@ const RawRequestAcceptDetails: React.FC = () => {
     }
   };
 
-  if (isDetailsLoading || isDetailsFetching) {
+  if (isDetailsLoading && !detailData) {
     return (
       <div className="p-6 max-w-[1400px] mx-auto min-h-[400px] flex flex-col items-center justify-center gap-3">
         <Spin size="large" />
