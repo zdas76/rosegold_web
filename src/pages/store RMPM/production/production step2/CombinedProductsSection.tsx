@@ -56,7 +56,7 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
   }, [fetchedStockQty, onStockChange]);
 
   const finishedQty = Number(productQuantity) || 0;
-  const oldStock = Number(effectiveStockQty) - finishedQty || 0;
+  const oldStock = Math.max(0, Number(effectiveStockQty) - finishedQty);
   const totalAvailableQty = Number((oldStock + finishedQty).toFixed(2));
 
   const mainProductId = selectedProduct?.id;

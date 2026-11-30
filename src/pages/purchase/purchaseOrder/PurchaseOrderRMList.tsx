@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
-import { Table, Button, Tag } from "antd";
-import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import { Table, Button, Tag, message, Popover } from "antd";
+import { CopyOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
 import PurchaseOrderRMModal from "./PurchaseOrderRMModal";
 
 const PurchaseOrderRMList: React.FC = () => {
+    const [messageApi, contextHolder] = message.useMessage();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
     const { data: orders, isLoading, isFetching, refetch } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
@@ -21,7 +22,31 @@ const PurchaseOrderRMList: React.FC = () => {
             title: "Order No",
             dataIndex: "orderNo",
             key: "orderNo",
-            render: (value: any) => <b className="font-mono text-xs text-slate-800">{value || "-"}</b>,
+            render: (value: string) => (
+                <div className="flex items-center gap-2">
+                    <b className="font-mono text-xs text-slate-800">
+                        {value || "-"}
+                    </b>
+
+                    {value && (
+                        <Button
+                            type="text"
+                            size="small"
+                            icon={<CopyOutlined />}
+                            title="Copy Order No"
+                            onClick={async (e) => {
+                                e.stopPropagation();
+                                try {
+                                    await navigator.clipboard.writeText(value);
+                                    messageApi.success("Order No copied!");
+                                } catch {
+                                    messageApi.error("Copy failed!");
+                                }
+                            }}
+                        />
+                    )}
+                </div>
+            ),
         },
         {
             title: "Supplier",
@@ -35,20 +60,64 @@ const PurchaseOrderRMList: React.FC = () => {
             render: (date: any) => <span className="text-xs text-slate-500 font-medium">{date || "-"}</span>,
         },
         {
-            title: "Invoice No",
-            dataIndex: "invoiceNo",
-            key: "invoiceNo",
-            render: (value: any) => <span className="text-xs text-slate-600 font-mono">{value || "-"}</span>,
-        },
-        {
             title: "Total Items",
             key: "totalItems",
             align: "center" as const,
-            render: (_: any, record: any) => (
-                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">
-                    {record?.purchaseOrder?.length || 0}
-                </span>
-            ),
+            render: (_: any, record: any) => {
+                const items = record?.purchaseOrder || [];
+                const content = (
+                    <div
+                        className="max-h-60 max-w-xs overflow-y-auto min-w-[200px]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {items.length > 0 ? (
+                            <div className="divide-y divide-slate-100">
+                                {items.map((item: any, idx: number) => {
+                                    const itemName =
+                                        item?.raWMaterial?.name ||
+                                        item?.rawMaterial?.name ||
+                                        item?.product?.name ||
+                                        item?.packingMaterial?.name ||
+                                        item?.name ||
+                                        `Item ${idx + 1}`;
+                                    return (
+                                        <div
+                                            key={item.id || idx}
+                                            className="py-1.5 flex items-center justify-between gap-4 text-xs"
+                                        >
+                                            <span className="font-medium text-slate-800">
+                                                {itemName}
+                                            </span>
+                                            {item.quantity != null && (
+                                                <span className="text-slate-500 font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                                                    Qty: {item.quantity}
+                                                </span>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <span className="text-xs text-slate-400">No items</span>
+                        )}
+                    </div>
+                );
+
+                return (
+                    <Popover
+                        content={content}
+                        trigger={["click", "hover"]}
+                        placement="bottom"
+                    >
+                        <span
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer border border-slate-200 transition-colors"
+                        >
+                            {items.length}
+                        </span>
+                    </Popover>
+                );
+            },
         },
         {
             title: "Total Amount",
@@ -77,6 +146,7 @@ const PurchaseOrderRMList: React.FC = () => {
 
     return (
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_24px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] p-6 space-y-5">
+            {contextHolder}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-1 border-b border-slate-100">
                 <div>
                     <h1 className="text-lg font-bold text-slate-800 m-0 tracking-tight">Requisition - Raw Material</h1>

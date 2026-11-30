@@ -218,6 +218,7 @@ const RequestAccept: React.FC = () => {
     try {
       const res: any = await approveProductRequest(payload);
       const response = getResponse(res);
+      console.log(response)
       if (response?.success || res?.data?.success) {
         await showSuccessAlert(
           `Product Transfer Request ${voucherNo} accepted and approved successfully!`,
@@ -225,10 +226,9 @@ const RequestAccept: React.FC = () => {
         );
         setAcceptModalOpen(false);
         refetch();
-      } else {
-        await showSuccessAlert(
-          response?.message || 'Transfer request accepted successfully!',
-          'Accepted'
+      } else if (response.error.data.message) {
+        await showErrorAlert(
+          response.error.data.message || 'Transfer request Not accepted',
         );
         setAcceptModalOpen(false);
         refetch();

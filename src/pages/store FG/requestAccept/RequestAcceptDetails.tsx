@@ -611,28 +611,28 @@ const RequestAcceptDetails: React.FC = () => {
               },
               ...(isConfirmed
                 ? [
-                    {
-                      title: 'Accepted Qty',
-                      key: 'acceptedQty',
-                      width: 150,
-                      align: 'right' as const,
-                      render: (_: any, item: any) => {
-                        const val =
-                          item.approvalQty != null
-                            ? Number(item.approvalQty)
-                            : item.approvedQty != null
-                              ? Number(item.approvedQty)
-                              : item.requestQty != null
-                                ? Number(item.requestQty)
-                                : Number(item.quantity) || 0;
-                        return (
-                          <span className="font-mono font-bold text-emerald-700 text-xs">
-                            {Number(val).toLocaleString()}
-                          </span>
-                        );
-                      },
+                  {
+                    title: 'Accepted Qty',
+                    key: 'acceptedQty',
+                    width: 150,
+                    align: 'right' as const,
+                    render: (_: any, item: any) => {
+                      const val =
+                        item.approvalQty != null
+                          ? Number(item.approvalQty)
+                          : item.approvedQty != null
+                            ? Number(item.approvedQty)
+                            : item.requestQty != null
+                              ? Number(item.requestQty)
+                              : Number(item.quantity) || 0;
+                      return (
+                        <span className="font-mono font-bold text-emerald-700 text-xs">
+                          {Number(val).toLocaleString()}
+                        </span>
+                      );
                     },
-                  ]
+                  },
+                ]
                 : []),
               {
                 title: 'Status',
@@ -689,21 +689,11 @@ const RequestAcceptDetails: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {!isConfirmed ? (
-            <Button
-              type="primary"
-              icon={<CheckCircleOutlined />}
-              onClick={handleAcceptRequest}
-              loading={isAccepting}
-              className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold px-6 h-10 rounded-lg shadow-sm"
-            >
-              Accept Transfer (গ্রহণ করুন)
-            </Button>
-          ) : (
-            <Tag color="green" icon={<CheckCircleOutlined />} className="px-3 py-1 font-semibold text-xs rounded-lg m-0">
+          {
+            isConfirmed && <Tag color="green" icon={<CheckCircleOutlined />} className="px-3 py-1 font-semibold text-xs rounded-lg m-0">
               Accepted into FG Store
             </Tag>
-          )}
+          }
         </div>
       </div>
     </div>

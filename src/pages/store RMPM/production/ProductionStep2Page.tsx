@@ -682,7 +682,7 @@ const ProductionStep2Page: React.FC = () => {
     try {
       const selectedDate = form.getFieldValue('date');
       const payload: any = {
-        productInvetoryId: productInventoryItem.id,
+        productInventoryId: productInventoryItem.id,
         date: selectedDate ? dayjs(selectedDate).toISOString() : dayjs().toISOString(),
         productinfo: {
           productId: Number(currentProductId || form.getFieldValue('productId')),
@@ -808,7 +808,7 @@ const ProductionStep2Page: React.FC = () => {
 
       const payload: any = {
         date,
-        productInvetoryId: productInventoryItem?.id,
+        productInventoryId: productInventoryItem?.id,
         productinfo: {
           productId: Number(currentProductId || form.getFieldValue('productId')),
           quantityAdd: Number(form.getFieldValue('productQuantity')) || 0,
@@ -903,7 +903,7 @@ const ProductionStep2Page: React.FC = () => {
 
       const selectedDate = values.date || form.getFieldValue('date');
       const payload: any = {
-        productInvetoryId: productInventoryItem.id,
+        // productInventoryId: productInventoryItem.id,
         date: selectedDate ? dayjs(selectedDate).toISOString() : dayjs().toISOString(),
         products: [
           ...formattedCombinedProducts,
@@ -911,8 +911,10 @@ const ProductionStep2Page: React.FC = () => {
             productId: Number(currentProductId || form.getFieldValue('productId')),
             quantityLess: Number(totalCombined) || 0,
             unitPrice: unitCost || 0,
+            productInventoryId: productInventoryItem
           },
         ],
+        status: "COMPLETE"
       };
       const res = await createProduction({
         data: payload,

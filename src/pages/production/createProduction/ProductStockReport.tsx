@@ -27,9 +27,6 @@ export const ProductStockReport = () => {
           <p className="font-semibold text-gray-800">
             {record?.product?.name} {record?.product?.size && <span className="text-gray-500 text-xs">({record.product.size})</span>}
           </p>
-          <p className="text-xs text-gray-500">
-            {record?.product?.description}
-          </p>
         </div>
       ),
     },

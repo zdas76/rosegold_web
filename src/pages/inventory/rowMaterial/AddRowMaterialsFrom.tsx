@@ -2,28 +2,27 @@
 import { Form, Input, Button, InputNumber, DatePicker, Select } from "antd";
 import { useCreateRowMaterialMutation } from "../../../redux/features/rowMaterials/rowMaterials.api";
 import { getResponse } from "../../../utils/getResponse";
-import { useState } from "react";
 import { useAllUnits } from "../../../hook/allUnits";
+import dayjs from "dayjs";
 
 const AddRowMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
     const [form] = Form.useForm();
     const [addRowMaterials, { isLoading: isSubmitting }] = useCreateRowMaterialMutation();
-    // const [intialStcok, setInitialStock] = useState(false)
-    const [quantity, setQuantity] = useState<number | null>()
-    const [unitPrice, setUnitPrice] = useState<number | null>()
-    const allUnits = useAllUnits()
-
+    const allUnits = useAllUnits();
 
     const onFinish = async (values: any) => {
         const data = {
             ...values,
+            quantity: 0,
+            unitPrice: 0,
+            amount: 0,
+            date: values?.date ? dayjs(values.date).toISOString() : dayjs().toISOString(),
             alertQuantity: values.alertQuantity !== undefined && values.alertQuantity !== null && values.alertQuantity !== ""
                 ? Number(values.alertQuantity)
                 : 0,
-            amount: Number((Number(quantity || 0) * Number(unitPrice || 0)).toFixed(2)),
-        }
+        };
         const res = await addRowMaterials(data);
-        const response = getResponse(res)
+        const response = getResponse(res);
         if (response?.success) {
             setIsModalOpen(false);
             form.resetFields();
@@ -34,7 +33,6 @@ const AddRowMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
         <Form
             form={form}
             layout="vertical"
-            //   initialValues={formData} 
             onFinish={onFinish}
             className="p-4 rounded"
         >
@@ -56,24 +54,12 @@ const AddRowMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
                     <Select options={allUnits} placeholder="select unit" />
                 </Form.Item>
 
-                <Form.Item label="Quantity" name="quantity" rules={[{ required: true }]}>
-                    <InputNumber type="number" min={0} onChange={(value) => setQuantity(Number(value?.toFixed(2)))} style={{ width: '100%' }} />
-                </Form.Item>
-
-                <Form.Item label="Unit Price" name="unitPrice" rules={[{ required: true }]}>
-                    <InputNumber type="number" min={0} onChange={(value) => setUnitPrice(Number(value?.toFixed(2)))} style={{ width: '100%' }} />
-                </Form.Item>
-
-                <Form.Item label="Amount" rules={[{ required: true }]}>
-                    <InputNumber type="number" disabled value={Number(((quantity || 0) * (unitPrice || 0)).toFixed(2))} style={{ width: '100%' }} />
-                </Form.Item>
-
-                <Form.Item label="Date" name="date" rules={[{ required: true }]}>
-                    <DatePicker style={{ width: '100%' }} />
-                </Form.Item>
-
                 <Form.Item label="Alert Quantity" name="alertQuantity">
                     <InputNumber min={0} placeholder="Enter alert quantity" style={{ width: '100%' }} />
+                </Form.Item>
+
+                <Form.Item label="Date" name="date" rules={[{ required: true }]} initialValue={dayjs()}>
+                    <DatePicker style={{ width: '100%' }} />
                 </Form.Item>
             </div>
 

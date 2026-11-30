@@ -82,7 +82,6 @@ const ProductTransferDetails: React.FC = () => {
     if (Array.isArray(detailData)) return detailData;
     return [];
   }, [detailData]);
-
   // Basic voucher details
   const detailVoucherNo =
     detailData?.voucherNo || (id ? `TRANS-${id}` : '-');
@@ -552,6 +551,7 @@ const ProductTransferDetails: React.FC = () => {
               {
                 title: 'Product Name',
                 key: 'productName',
+                minWidth: 150,
                 render: (_: any, item: any) => {
                   const pId = item.productId ?? item.product?.id;
                   const masterProduct = pId ? productsMap.get(pId) : null;
@@ -638,8 +638,9 @@ const ProductTransferDetails: React.FC = () => {
                   );
                 },
               },
+
               {
-                title: 'Requested Qty',
+                title: 'Requested',
                 key: 'requestQty',
                 width: 170,
                 align: 'right' as const,
@@ -702,6 +703,17 @@ const ProductTransferDetails: React.FC = () => {
                 },
               },
               {
+                title: 'Approved',
+                key: 'approvalQty',
+                width: 100,
+                align: 'right' as const,
+                render: (_: any, item: any) => {
+                  return (
+                    <Tag color='green' style={{ fontWeight: "bold", }}>{item?.approvalQty}</Tag>
+                  );
+                },
+              },
+              {
                 title: 'Status',
                 key: 'status',
                 width: 110,
@@ -715,6 +727,18 @@ const ProductTransferDetails: React.FC = () => {
                     >
                       {status}
                     </Tag>
+                  );
+                },
+              },
+              {
+                title: 'Remarks',
+                key: 'remarks',
+                width: 140,
+                render: (_: any, item: any) => {
+                  return (
+                    <span className="text-slate-600 text-xs truncate block" title={item.remarks}>
+                      {item.remarks || '-'}
+                    </span>
                   );
                 },
               },

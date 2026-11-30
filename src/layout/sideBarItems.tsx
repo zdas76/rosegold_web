@@ -270,11 +270,11 @@ export const sideBarRoutes = [
         label: "Store (FG)",
         children: [
             {
-                key: "store_fg_request_accept",
-                path: "/dashboard/store_fg_request_accept",
+                key: "store_fg_product_request",
+                path: "/dashboard/store_fg_product_request",
                 icon: <MdRequestPage />,
                 element: <RequestAccept />,
-                label: <Link to="/dashboard/store_fg_request_accept">Request Accept</Link>,
+                label: <Link to="/dashboard/store_fg_product_request">Product Request</Link>,
             },
             {
                 key: "store_fg_sales_voucher_view",

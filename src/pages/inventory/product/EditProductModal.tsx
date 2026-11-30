@@ -15,17 +15,12 @@ const EdiitProduct = ({ item, setIsEditModal }: { item: TProduct | any, setIsEdi
     const [updateProduct, { isLoading }] = useUpdateProductMutation()
     const allUnits = useAllUnits()
 
-    const [quantity, setQuantity] = useState<number | null>(item?.quantity || 0)
-    const [unitPrice, setUnitPrice] = useState<number | null>(item?.unitPrice || 0)
-
     useEffect(() => {
         if (item) {
-            setQuantity(item?.quantity || 0)
-            setUnitPrice(item?.unitPrice || 0)
             form.setFieldsValue({
                 ...item,
                 alertQuantity: item?.alertQuantity ?? 0,
-                date: item?.openingDate ? dayjs(item?.openingDate) : undefined
+                date: item?.openingDate ? dayjs(item?.openingDate) : dayjs()
             })
         }
     }, [item, form])
@@ -39,11 +34,13 @@ const EdiitProduct = ({ item, setIsEditModal }: { item: TProduct | any, setIsEdi
             alertQuantity: values.alertQuantity !== undefined && values.alertQuantity !== null && values.alertQuantity !== ""
                 ? Number(values.alertQuantity)
                 : 0,
+            quantity: item?.quantity ?? 0,
+            unitPrice: item?.unitPrice ?? 0,
             initialStock: {
-                quantity: values?.quantity,
-                amount: Number((unitPrice! * quantity!).toFixed(2)),
-                date: values?.date,
-                unitPrice: Number(unitPrice?.toFixed(2))
+                quantity: item?.quantity ?? 0,
+                amount: Number(((item?.unitPrice || 0) * (item?.quantity || 0)).toFixed(2)),
+                date: values?.date ? dayjs(values.date).toISOString() : dayjs().toISOString(),
+                unitPrice: Number((item?.unitPrice || 0).toFixed(2))
             }
         }
         // Perform any actions like sending the data to the server
@@ -110,48 +107,17 @@ const EdiitProduct = ({ item, setIsEditModal }: { item: TProduct | any, setIsEdi
                         <InputNumber min={0} placeholder="Enter size" style={{ width: '100%' }} />
                     </Form.Item>
 
-                    <Form.Item label="Initial Quantity" name="quantity" rules={[{ required: true }]}>
+                    <Form.Item label="Alert Quantity" name="alertQuantity">
                         <InputNumber
-                            type="number"
                             min={0}
-                            onChange={(value) => setQuantity(Number(Number(value).toFixed(2)))}
+                            placeholder="Enter alert quantity"
                             style={{ width: '100%' }}
                         />
                     </Form.Item>
 
-                    <Form.Item label="Unit Price" name={"unitPrice"}>
-                        <InputNumber
-                            type="number"
-                            min={0}
-                            style={{ width: '100%' }}
-                            onChange={(value) => setUnitPrice(Number(value))}
-                            disabled={!quantity}
-                        />
+                    <Form.Item label="Date" name="date" rules={[{ required: true }]}>
+                        <DatePicker style={{ width: '100%' }} />
                     </Form.Item>
-
-                    <div className='col-span-2 grid grid-cols-3 gap-x-4'>
-                        <Form.Item label="Initial Total Amount">
-                            <InputNumber
-                                type="number"
-                                min={0}
-                                readOnly
-                                style={{ width: '100%', color: "black" }}
-                                value={Number((unitPrice! * quantity!).toFixed(2))}
-                            />
-                        </Form.Item>
-
-                        <Form.Item label="Date" name="date" rules={[{ required: true }]}>
-                            <DatePicker style={{ width: '100%' }} />
-                        </Form.Item>
-
-                        <Form.Item label="Alert Quantity" name="alertQuantity">
-                            <InputNumber
-                                min={0}
-                                placeholder="Enter alert quantity"
-                                style={{ width: '100%' }}
-                            />
-                        </Form.Item>
-                    </div>
                 </div>
 
                 <Form.Item>
