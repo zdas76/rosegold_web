@@ -1,4 +1,4 @@
-import { Table, Tag, Progress } from 'antd';
+import { Table, Tag, Progress, Select } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
     FaArrowTrendUp,
@@ -10,11 +10,15 @@ import {
     FaTruckFast,
     FaClockRotateLeft,
     FaCircleCheck,
-    FaArrowRight
+    FaArrowRight,
+    FaBuilding
 } from 'react-icons/fa6';
-import { FaFileInvoiceDollar, FaBoxOpen, FaCartFlatbed } from 'react-icons/fa6';
+import { FaBoxOpen, FaCartFlatbed } from 'react-icons/fa6';
 import dayjs from 'dayjs';
-import { useAppSelector } from '../../redux/hooks';
+import { toast } from 'sonner';
+import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import { setDepartment, TDepartment } from '../../redux/features/auth/authSlice';
+import { departmentOptions } from '../store RMPM/productTransfer/types';
 
 interface TRecentOrder {
     key: string;
@@ -140,10 +144,17 @@ const columns: ColumnsType<TRecentOrder> = [
 ];
 
 const Home = () => {
+    const dispatch = useAppDispatch();
     const user = useAppSelector(state => state.auth.user);
+    const department = useAppSelector(state => state.auth.department);
     const hour = dayjs().hour();
     const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
     const today = dayjs().format('dddd, DD MMMM YYYY');
+
+    const handleDepartmentChange = (value: TDepartment) => {
+        dispatch(setDepartment(value));
+        toast.success(`Department switched to ${value}`);
+    };
 
     return (
         <div className="space-y-6">
@@ -156,9 +167,16 @@ const Home = () => {
                     <p className="text-slate-400 text-sm mt-1 mb-0">{today}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 bg-brand-50 text-brand-700 px-4 py-2 rounded-lg text-sm font-semibold">
-                        <FaFileInvoiceDollar />
-                        Voucher No: <span className="text-gold-700">VC-2026-0048</span>
+                    <div className="flex items-center gap-2 bg-brand-50 text-brand-700 px-3 py-1.5 rounded-lg text-sm font-semibold">
+                        <FaBuilding className="text-gold-600" />
+                        <span>Department:</span>
+                        <Select<TDepartment>
+                            value={department ?? undefined}
+                            placeholder="Select Department"
+                            options={departmentOptions}
+                            onChange={handleDepartmentChange}
+                            style={{ minWidth: 160 }}
+                        />
                     </div>
                 </div>
             </div>
