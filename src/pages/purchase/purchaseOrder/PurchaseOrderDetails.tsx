@@ -94,8 +94,10 @@ const PurchaseOrderDetails: React.FC = () => {
         },
         {
             title: "Product Name",
-            key: "productName",
-            render: (_: any, record: any) => record?.product?.name || "-",
+            key: "raWMaterial",
+            render: (_: any, record: any) =>
+                record?.raWMaterial?.name ||
+                record?.product?.name
         },
         {
             title: "Quantity",
@@ -159,7 +161,7 @@ const PurchaseOrderDetails: React.FC = () => {
         <div className="p-1">
             <div className="flex items-center gap-3 mb-4">
                 <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} />
-                <h2 className="text-xl font-bold m-0">Purchase Order Details</h2>
+                <h2 className="text-xl font-bold m-0">Purchase Requisition Order Details</h2>
                 <div className="ml-auto flex gap-2">
                     <Button
                         icon={<ReloadOutlined spin={isFetching} />}

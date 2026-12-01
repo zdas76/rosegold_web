@@ -319,9 +319,8 @@ const RawRequestAcceptDetails: React.FC = () => {
         );
         refetch();
       } else {
-        await showSuccessAlert(
-          response?.message || 'Raw request accepted successfully!',
-          'Accepted'
+        await showErrorAlert(
+          response?.message || 'Raw request not accepted!',
         );
         refetch();
       }
