@@ -19,7 +19,7 @@ const PurchaseOrderProductList: React.FC = () => {
 
     const columns = [
         {
-            title: "Order No",
+            title: "Requsition No",
             dataIndex: "orderNo",
             key: "orderNo",
             render: (value: string) => (
@@ -27,7 +27,6 @@ const PurchaseOrderProductList: React.FC = () => {
                     <b className="font-mono text-xs text-slate-800">
                         {value || "-"}
                     </b>
-
                     {value && (
                         <Button
                             type="text"
