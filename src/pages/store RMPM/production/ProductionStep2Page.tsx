@@ -813,6 +813,7 @@ const ProductionStep2Page: React.FC = () => {
           productId: Number(currentProductId || form.getFieldValue('productId')),
           quantityAdd: Number(form.getFieldValue('productQuantity')) || 0,
           unitPrice: unitCost || 0,
+          integratedUnitPrice: unitCost || 0
         },
         // rawMaterials: [],
         packingMaterials: packingMaterials
