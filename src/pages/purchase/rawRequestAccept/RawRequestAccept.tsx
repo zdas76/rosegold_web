@@ -165,7 +165,6 @@ const RawRequestAccept: React.FC = () => {
     setApprovedQuantities(initialApproved);
     setAcceptModalOpen(true);
   };
-
   // Submit Quick Accept
   const handleConfirmAccept = async () => {
     if (!selectedRecord) return;
@@ -178,7 +177,6 @@ const RawRequestAccept: React.FC = () => {
       selectedRecord?.requisitionNo ||
       selectedRecord?.transactionInfo?.voucherNo ||
       (targetId ? `REQ-${targetId}` : '-');
-
     const rawMaterialsList = items
       .filter((it: any) => it.rawId != null || it.raWMaterial != null || (!it.packingMaterial && !it.packingMaterialId))
       .map((it: any) => {
@@ -243,7 +241,6 @@ const RawRequestAccept: React.FC = () => {
       packingMaterials: packingMaterialsList,
     };
 
-    console.log('Accept Raw Request Payload (/internal-transaction/raw-approve):', payload);
 
     try {
       const res: any = await approveRawRequest(payload);
@@ -256,8 +253,8 @@ const RawRequestAccept: React.FC = () => {
         setAcceptModalOpen(false);
         refetch();
       } else {
-        await showSuccessAlert(
-          response?.message || 'Raw request accepted successfully!',
+        await showErrorAlert(
+          response?.message || 'Raw request Not Accepted!',
           'Accepted'
         );
         setAcceptModalOpen(false);
