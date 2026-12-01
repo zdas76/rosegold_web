@@ -34,7 +34,6 @@ import { showSuccessAlert, showErrorAlert } from '../../../utils/sweetAlert';
 import { getResponse } from '../../../utils/getResponse';
 
 const RequestAcceptDetails: React.FC = () => {
-  const { department } = useLocalUser();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -160,7 +159,7 @@ const RequestAcceptDetails: React.FC = () => {
             const res = await triggerGetTotalQuantity({
               itemType: 'product',
               productId: Number(pId),
-              department,
+              department: "FG_STORE",
             }).unwrap();
             const netQty =
               res?.data?.netQuantity != null

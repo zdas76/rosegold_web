@@ -67,9 +67,7 @@ const EditRowMaterials = ({ item, setIsEditModal }: { setIsEditModal: any; item:
                 {/* Description Field */}
                 <Form.Item
                     label="Description"
-                    name="description"
-                    rules={[{ required: true, message: "Please enter a description" }]}
-                >
+                    name="description">
                     <Input.TextArea rows={4} placeholder="Enter description" />
                 </Form.Item>
 

@@ -13,6 +13,8 @@ export const MaterialStockReport = () => {
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
   const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
+  // Frontend filter for raw material name (will be moved to backend query in the future)
+  const [selectedRawMaterialId, setSelectedRawMaterialId] = useState<number | null>(null);
 
   // Queries
   const { data: stockData, isLoading, isFetching } = useGetRawMaterialStockReportQuery({ startDate, endDate });
@@ -66,7 +68,25 @@ export const MaterialStockReport = () => {
     return ids;
   }, [selectedProductId, rawIngredientsList]);
 
-  // Process, filter by product, and sort: items with qtyBalance <= 10 at top
+  // Raw material name options for frontend filtering
+  const rawMaterialOptions = useMemo(() => {
+    const rawList = stockData?.data || [];
+    const options: { label: string; value: number }[] = [];
+    const seen = new Set<number>();
+
+    rawList.forEach((item: TRawMaterialStockReport) => {
+      const rmId = Number(item.rawMaterial?.id);
+      const rmName = item.rawMaterial?.name;
+      if (rmId && rmName && !seen.has(rmId)) {
+        seen.add(rmId);
+        options.push({ label: rmName, value: rmId });
+      }
+    });
+
+    return options.sort((a, b) => a.label.localeCompare(b.label));
+  }, [stockData]);
+
+  // Process, filter by product and name, and sort: items with qtyBalance <= 10 at top
   const processedData = useMemo(() => {
     const rawList = stockData?.data || [];
 
@@ -93,6 +113,11 @@ export const MaterialStockReport = () => {
       items = items.filter((rm: any) => selectedProductRawMaterialIds.has(Number(rm.id)));
     }
 
+    // Frontend filter by raw material name (TODO: move to backend query later)
+    if (selectedRawMaterialId !== null) {
+      items = items.filter((rm: any) => Number(rm.id) === Number(selectedRawMaterialId));
+    }
+
     // Sort: items with qtyBalance <= 10 stay at the top (ascending by balance)
     items.sort((a: any, b: any) => {
       if (a.isLowStock && !b.isLowStock) return -1;
@@ -108,7 +133,7 @@ export const MaterialStockReport = () => {
       ...item,
       key: idx + 1,
     }));
-  }, [stockData, selectedProductRawMaterialIds]);
+  }, [stockData, selectedProductRawMaterialIds, selectedRawMaterialId]);
 
   const lowStockCount = useMemo(() => {
     return processedData.filter((item: any) => item.isLowStock).length;
@@ -270,9 +295,6 @@ export const MaterialStockReport = () => {
           <h2 className="text-xl font-semibold text-gray-800">
             Materials Stock Report
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Real-time stock balance & movement tracking
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -290,6 +312,20 @@ export const MaterialStockReport = () => {
               String(option?.label ?? "").toLowerCase().includes(input.toLowerCase())
             }
           />
+          {/* Frontend Raw Material Name Filter */}
+          <Select
+            allowClear
+            showSearch
+            placeholder="Filter by Name"
+            style={{ width: 230 }}
+            value={selectedRawMaterialId}
+            onChange={(val) => setSelectedRawMaterialId(val ?? null)}
+            options={rawMaterialOptions}
+            loading={isLoading || isFetching}
+            filterOption={(input, option) =>
+              String(option?.label ?? "").toLowerCase().includes(input.toLowerCase())
+            }
+          />
 
           {/* Date Range Filters */}
           <DatePicker
@@ -301,11 +337,12 @@ export const MaterialStockReport = () => {
             onChange={(e) => setEndDate(e?.format("YYYY-MM-DD") || "")}
           />
 
-          {(selectedProductId || startDate || endDate) && (
+          {(selectedProductId || selectedRawMaterialId !== null || startDate || endDate) && (
             <Button
               icon={<ReloadOutlined />}
               onClick={() => {
                 setSelectedProductId(null);
+                setSelectedRawMaterialId(null);
                 setStartDate("");
                 setEndDate("");
               }}
@@ -327,6 +364,17 @@ export const MaterialStockReport = () => {
               <span className="ml-1 text-xs opacity-75">
                 ({processedData.length} materials)
               </span>
+            </Tag>
+          )}
+          {selectedRawMaterialId !== null && (
+            <Tag
+              color="blue"
+              closable
+              onClose={() => setSelectedRawMaterialId(null)}
+              className="font-medium flex items-center gap-1"
+            >
+              <FilterOutlined /> Name Filter:{" "}
+              {rawMaterialOptions.find((rm) => rm.value === selectedRawMaterialId)?.label || `Material #${selectedRawMaterialId}`}
             </Tag>
           )}
         </div>

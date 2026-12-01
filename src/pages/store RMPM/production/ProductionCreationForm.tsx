@@ -108,7 +108,7 @@ const ProductionCreationForm: React.FC<{ formTitle?: string }> = ({
       const res = await triggerGetTotalQuantity({
         itemType: 'raw',
         rawId: String(rawId),
-        department,
+        department: "PRODUCTION",
       }).unwrap();
       const rawNetQty = res?.data?.netQuantity;
       const netQty = rawNetQty !== undefined && rawNetQty !== null ? Number(rawNetQty) : null;

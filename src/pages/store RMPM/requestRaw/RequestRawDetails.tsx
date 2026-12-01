@@ -26,7 +26,6 @@ import { useGetRowMaterialsQuery } from '../../../redux/features/rowMaterials/ro
 import { useGetPackingMaterialsQuery } from '../../../redux/features/packingMaterials/packingMaterials.api';
 import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
 import { useLazyGetTotalQuantityAndUnitPriceQuery } from '../../../redux/features/transactions/transactons.api';
-import { useLocalUser } from '../../../hook/useLocalUser';
 import {
   useGetRequestByIdQuery,
   useUpdateRawRequestMutation,
@@ -162,7 +161,6 @@ const RequestRawDetails: React.FC = () => {
 
   // Live stock state and lazy query from /inventory/inventorytotal
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
-  const { department } = useLocalUser();
   const [liveStocks, setLiveStocks] = useState<Record<string, number | null>>({});
   const [isStocksLoading, setIsStocksLoading] = useState<boolean>(false);
 
@@ -215,7 +213,7 @@ const RequestRawDetails: React.FC = () => {
             const res = await triggerGetTotalQuantity({
               itemType: 'raw',
               rawId: String(rawId),
-              department,
+              department: "PRODUCTION",
             }).unwrap();
             const netQty =
               res?.data?.netQuantity != null
@@ -234,7 +232,7 @@ const RequestRawDetails: React.FC = () => {
             const res = await triggerGetTotalQuantity({
               itemType: 'pmmaterial',
               packingMaterialId: Number(pmId),
-              department,
+              department: "PRODUCTION"
             }).unwrap();
             const netQty =
               res?.data?.netQuantity != null

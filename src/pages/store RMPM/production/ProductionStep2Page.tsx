@@ -41,10 +41,8 @@ const ProductionStep2Page: React.FC = () => {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm();
-
   const dispatch = useAppDispatch();
   const productionState = useAppSelector(state => state.production);
-
   const [productionData, setProductionData] = useState<any>(null);
   const [rawMaterials, setRawMaterials] = useState<RawMaterialItem[]>([]);
   const [packingMaterials, setPackingMaterials] = useState<PackingMaterialItem[]>([]);
@@ -54,7 +52,6 @@ const ProductionStep2Page: React.FC = () => {
   const [isSavingIntermediate, setIsSavingIntermediate] = useState(false);
 
   // Queries
-
   const { data: productsData } = useGetProductsQuery({});
   const { data: allRawMaterialsData } = useGetRowMaterialsQuery({});
   const { data: allPackingMaterialsData } = useGetPackingMaterialsQuery({});

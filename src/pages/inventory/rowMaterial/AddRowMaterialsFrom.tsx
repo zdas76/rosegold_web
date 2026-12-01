@@ -67,7 +67,6 @@ const AddRowMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
             <Form.Item
                 label="Description"
                 name="description"
-                rules={[{ required: true, message: "Please enter a description" }]}
             >
                 <Input.TextArea rows={4} placeholder="Enter description" />
             </Form.Item>

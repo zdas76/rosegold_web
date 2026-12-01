@@ -39,10 +39,9 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
   disabled = false,
   selectedProduct,
 }) => {
-  const { department } = useLocalUser();
   const currentProductId = selectedProduct?.id ? Number(selectedProduct.id) : undefined;
   const { data: stockData } = useGetTotalQuantityAndUnitPriceQuery(
-    { itemType: "product", productId: currentProductId, department },
+    { itemType: "product", productId: currentProductId, department: "PRODUCTION" },
     { skip: !currentProductId || disabled, refetchOnMountOrArgChange: true }
   );
 

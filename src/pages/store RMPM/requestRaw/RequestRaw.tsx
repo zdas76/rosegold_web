@@ -764,24 +764,6 @@ const RequestRaw: React.FC = () => {
             </div>
 
             {/* Active Item Stock Indicator */}
-            {activeItemDetails && (
-              <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-0.5">
-                <span>Selected: <strong className="text-slate-700">{activeItemDetails.name}</strong></span>
-                <span>• Unit: <strong className="text-slate-700">{activeItemDetails.unit}</strong></span>
-                <span>
-                  • Current Stock:{' '}
-                  {isModalItemStockLoading ? (
-                    <Spin size="small" className="ml-1" />
-                  ) : (
-                    <strong className="text-emerald-700 font-mono">
-                      {modalItemLiveStock != null
-                        ? modalItemLiveStock.toLocaleString()
-                        : (activeItemDetails.stock != null ? activeItemDetails.stock.toLocaleString() : '-')}
-                    </strong>
-                  )}
-                </span>
-              </div>
-            )}
           </div>
 
           {/* Temporary Items Table in Modal */}
