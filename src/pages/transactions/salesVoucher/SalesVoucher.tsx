@@ -29,7 +29,6 @@ import { useGetRowMaterialsQuery } from "../../../redux/features/rowMaterials/ro
 
 const { Option } = Select;
 const SalesVoucher = () => {
-  const { department } = useLocalUser();
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
   const [customer, setCustomer] = useState<TCustomer[] | null>(null);
   const [form] = Form.useForm();
@@ -256,7 +255,7 @@ const SalesVoucher = () => {
                               const res = await triggerGetTotalQuantity({
                                 itemType: "product",
                                 productId: value,
-                                department,
+                                department: "RMPM_STORE",
                               }).unwrap();
                               const netQty = res?.data?.netQuantity ?? 0;
                               form.setFields([

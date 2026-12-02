@@ -134,7 +134,6 @@ const ProductTransferDetails: React.FC = () => {
 
   // Live stock state and lazy query from /inventory/inventorytotal
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
-  const { department } = useLocalUser();
   const [liveStocks, setLiveStocks] = useState<Record<number, number | null>>({});
   const [isStocksLoading, setIsStocksLoading] = useState<boolean>(false);
 
@@ -182,7 +181,7 @@ const ProductTransferDetails: React.FC = () => {
             const res = await triggerGetTotalQuantity({
               itemType: 'product',
               productId: Number(pId),
-              department,
+              department: "PRODUCTION",
             }).unwrap();
             const netQty =
               res?.data?.netQuantity != null

@@ -101,7 +101,6 @@ const ProductionCreationForm: React.FC<{ formTitle?: string }> = ({
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
   const [trigerLastVoucherQty] = useLazyGetLastVoucherQtyQuery()
   // const [triggerLastUsedQty] =
-  const { department } = useLocalUser()
   // Helper to fetch live rate and netQuantity from /inventory/inventorytotal?itemType=raw&rawId={rawId}
   const fetchRawMaterialInfo = async (rawId: number): Promise<{ rate: number | null; netQuantity: number | null, lastQty: number | null }> => {
     try {
