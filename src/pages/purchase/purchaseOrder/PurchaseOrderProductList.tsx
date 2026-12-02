@@ -83,8 +83,7 @@ const PurchaseOrderProductList: React.FC = () => {
                                     return (
                                         <div
                                             key={item.id || idx}
-                                            className="py-1.5 flex items-center justify-between gap-4 text-xs"
-                                        >
+                                            className="py-1.5 flex items-center justify-between gap-4 text-xs">
                                             <span className="font-medium text-slate-800">
                                                 {itemName}
                                             </span>

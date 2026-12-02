@@ -66,7 +66,7 @@ const AddPackingMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) =>
                     <Select options={allUnits} placeholder="Select unit" />
                 </Form.Item>
 
-                <Form.Item label="Quantity" name="quantity" rules={[{ required: true, message: "Please enter quantity" }]}>
+                {/* <Form.Item label="Quantity" name="quantity" rules={[{ required: true, message: "Please enter quantity" }]}>
                     <InputNumber
                         type="number"
                         min={0}
@@ -74,9 +74,9 @@ const AddPackingMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) =>
                         style={{ width: '100%' }}
                         placeholder="Quantity"
                     />
-                </Form.Item>
+                </Form.Item> */}
 
-                <Form.Item label="Unit Price" name="unitPrice" rules={[{ required: true, message: "Please enter unit price" }]}>
+                {/* <Form.Item label="Unit Price" name="unitPrice" rules={[{ required: true, message: "Please enter unit price" }]}>
                     <InputNumber
                         type="number"
                         min={0}
@@ -84,17 +84,17 @@ const AddPackingMaterialsForm = ({ setIsModalOpen }: { setIsModalOpen: any }) =>
                         style={{ width: '100%' }}
                         placeholder="Unit price"
                     />
-                </Form.Item>
+                </Form.Item> */}
 
-                <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-x-4">
-                    <Form.Item label="Amount">
+                <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-x-4">
+                    {/* <Form.Item label="Amount">
                         <InputNumber
                             type="number"
                             disabled
                             value={Number(((Number(quantity) || 0) * (Number(unitPrice) || 0)).toFixed(2))}
                             style={{ width: '100%' }}
                         />
-                    </Form.Item>
+                    </Form.Item> */}
 
                     <Form.Item label="Alert Quantity" name="alertQuantity">
                         <InputNumber

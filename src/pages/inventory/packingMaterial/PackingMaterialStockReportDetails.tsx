@@ -412,9 +412,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         >
           {amount > 0
             ? `৳ ${Number(amount).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`
             : '৳ 0.00'}
         </span>
       ),
@@ -435,9 +435,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         >
           {amount > 0
             ? `৳ ${Number(amount).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`
             : '৳ 0.00'}
         </span>
       ),
@@ -458,9 +458,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         >
           {amount > 0
             ? `৳ ${Number(amount).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`
             : '৳ 0.00'}
         </span>
       ),
@@ -481,9 +481,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         >
           {amount > 0
             ? `৳ ${Number(amount).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`
             : '৳ 0.00'}
         </span>
       ),
@@ -496,9 +496,8 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
       width: 130,
       render: (amount: number) => (
         <span
-          className={`font-bold font-mono text-xs ${
-            amount >= 0 ? 'text-emerald-700' : 'text-rose-600'
-          }`}
+          className={`font-bold font-mono text-xs ${amount >= 0 ? 'text-emerald-700' : 'text-rose-600'
+            }`}
         >
           ৳{' '}
           {Number(amount || 0).toLocaleString(undefined, {
@@ -723,11 +722,10 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
                 </p>
               </div>
               <div
-                className={`p-2 rounded-lg text-xs font-bold ${
-                  isLowStock
-                    ? 'bg-red-100 text-red-700 animate-pulse'
-                    : 'bg-blue-100 text-blue-800'
-                }`}
+                className={`p-2 rounded-lg text-xs font-bold ${isLowStock
+                  ? 'bg-red-100 text-red-700 animate-pulse'
+                  : 'bg-blue-100 text-blue-800'
+                  }`}
               >
                 {isLowStock ? 'LOW' : 'STOCKED'}
               </div>
@@ -745,10 +743,10 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
       {/* Material Specification Details */}
       <Card className="shadow-xs rounded-xl border border-gray-100 overflow-hidden">
         <Descriptions
-          column={{ xs: 2, sm: 3, md: 6 }}
+          column={4}
           size="small"
           layout="vertical"
-          className="m-0"
+          className="m-0 p-0"
         >
           <Descriptions.Item label={<span className="text-gray-400 text-xs">Material Name</span>}>
             <span className="text-sm font-bold text-gray-900">{pm.name}</span>
@@ -759,16 +757,6 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
           <Descriptions.Item label={<span className="text-gray-400 text-xs">Base Unit Price</span>}>
             <span className="text-sm font-bold text-gray-800 font-mono">
               ৳ {Number(pm.unitPrice || 0).toLocaleString()}
-            </span>
-          </Descriptions.Item>
-          <Descriptions.Item label={<span className="text-gray-400 text-xs">Initial Opening Qty</span>}>
-            <span className="text-sm font-semibold text-amber-800 font-mono">
-              {baseOpeningQty.toLocaleString()} {unitName}
-            </span>
-          </Descriptions.Item>
-          <Descriptions.Item label={<span className="text-gray-400 text-xs">Initial Opening Value</span>}>
-            <span className="text-sm font-semibold text-amber-800 font-mono">
-              ৳ {baseOpeningAmount.toLocaleString()}
             </span>
           </Descriptions.Item>
           <Descriptions.Item label={<span className="text-gray-400 text-xs">Opening Date</span>}>
@@ -853,15 +841,15 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
                 selectedDept !== 'ALL' ||
                 selectedType !== 'ALL' ||
                 sortOrder !== 'desc') && (
-                <Button
-                  size="small"
-                  icon={<ReloadOutlined />}
-                  onClick={handleResetFilters}
-                  danger
-                >
-                  Reset
-                </Button>
-              )}
+                  <Button
+                    size="small"
+                    icon={<ReloadOutlined />}
+                    onClick={handleResetFilters}
+                    danger
+                  >
+                    Reset
+                  </Button>
+                )}
             </div>
           </div>
         }
@@ -913,9 +901,8 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
                 </Table.Summary.Cell>
                 <Table.Summary.Cell
                   index={8}
-                  className={`text-right font-black font-mono text-sm ${
-                    (filteredSubtotals.debitAmount - filteredSubtotals.creditAmount) >= 0 ? 'text-emerald-800' : 'text-rose-700'
-                  }`}
+                  className={`text-right font-black font-mono text-sm ${(filteredSubtotals.debitAmount - filteredSubtotals.creditAmount) >= 0 ? 'text-emerald-800' : 'text-rose-700'
+                    }`}
                 >
                   ৳ {(filteredSubtotals.debitAmount - filteredSubtotals.creditAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Table.Summary.Cell>

@@ -25,7 +25,8 @@ interface Props {
 const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
     const [isPostSubmitOpen, setIsPostSubmitOpen] = useState(false);
     const dispatch = useAppDispatch();
-    const items = useAppSelector((state) => state.purchaseOrderRM.items);
+    const items = useAppSelector((state) => state.purchaseOrderRM.items)
+    const reversed = items ? [...items].reverse() : [];
 
     const [itemForm] = Form.useForm();
     const [form] = Form.useForm();
@@ -65,17 +66,19 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
 
     const handleAddItem = () => {
         itemForm.validateFields().then((values) => {
-            const quantity = values.quantity || 1;
-            const selectedItem = rowmaterials?.data?.find((r: any) => r.id === values.rawId);
+            const selectedItem = rowmaterials?.data?.find(
+                (r: any) => r.id === values.rawId
+            );
+
             dispatch(addPurchaseOrderRMItem({
                 key: Date.now(),
                 rawId: values.rawId,
                 itemName: selectedItem?.name || "",
-                quantity,
+                quantity: values.quantity,
                 unit: selectedItem?.unit?.name || "",
             }));
+
             itemForm.resetFields();
-            itemForm.setFieldsValue({ quantity: 1 });
         });
     };
 
@@ -160,12 +163,10 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                                     <Form.Item
                                         name="quantity"
                                         label="Qty"
-                                        initialValue={1}
                                         rules={[{ required: true, message: "Required" }]}
                                     >
                                         <InputNumber
                                             style={{ width: "100%" }}
-                                            min={1}
                                             addonAfter={<span>{selectedUnitName || "Unit"}</span>}
                                         />
                                     </Form.Item>
@@ -178,15 +179,35 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                             </Form>
                             {items.length > 0 && (
                                 <Table
-                                    dataSource={items}
+                                    dataSource={reversed}
                                     className="mb-0 itemsTable"
+                                    size="small"
                                     rowKey="key"
                                     columns={[
                                         { title: "Item Name", dataIndex: "itemName" },
-                                        { title: "Quantity", dataIndex: "quantity", render: (qty: any, record: any) => `${qty} ${record.unit || ""}`.trim() },
-                                        { title: "Actions", render: (_, record) => <Button type="link" icon={<DeleteOutlined />} onClick={() => removeItem(record.key)} danger /> },
+                                        {
+                                            title: "Quantity",
+                                            dataIndex: "quantity",
+                                            render: (qty: any, record: any) =>
+                                                `${qty} ${record.unit || ""}`.trim(),
+                                        },
+                                        {
+                                            title: "Actions",
+                                            render: (_, record) => (
+                                                <Button
+                                                    type="link"
+                                                    icon={<DeleteOutlined />}
+                                                    onClick={() => removeItem(record.key)}
+                                                    danger
+                                                />
+                                            ),
+                                        },
                                     ]}
-                                    pagination={false}
+                                    pagination={{
+                                        pageSize: 5,
+                                        showSizeChanger: false,
+                                        size: "small",
+                                    }}
                                 />
                             )}
                         </div>

@@ -129,10 +129,14 @@ const ProductionCreationForm: React.FC<{ formTitle?: string }> = ({
 
   // Product & Raw Material dropdown options
   const productOptions = useMemo(() => {
-    return productsData?.data?.map((item: { id: number; name: string }) => ({
-      value: item.id,
-      label: item.name,
-    })) || [];
+    return (
+      productsData?.data
+        ?.filter((item: { id: number; name: string; size: number }) => item.size === 1)
+        .map((item: { id: number; name: string; }) => ({
+          value: item.id,
+          label: item.name,
+        })) || []
+    );
   }, [productsData]);
 
   const materialOptions = useMemo(() => {

@@ -66,13 +66,6 @@ const AddProduct = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
                             ))}
                         </Select>
                     </Form.Item>
-                    <div className='col-span-2'>
-                        <Form.Item
-                            label="Description"
-                            name="description">
-                            <Input.TextArea placeholder="Enter product description" />
-                        </Form.Item>
-                    </div>
 
                     <Form.Item
                         label="Sub Category"
@@ -100,6 +93,12 @@ const AddProduct = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
                         <DatePicker style={{ width: '100%' }} />
                     </Form.Item>
                 </div>
+                <Form.Item style={{ width: "100%" }}
+                    label="Description"
+                    name="description">
+                    <Input.TextArea placeholder="Enter product description" />
+                </Form.Item>
+
                 <Form.Item className='mt-4'>
                     <Button type="primary" htmlType="submit" loading={isLoading}>
                         {isLoading ? "Submitting..." : "Submit"}
