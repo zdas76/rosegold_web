@@ -73,7 +73,7 @@ const ProductTransfer: React.FC = () => {
         '';
       return {
         value: p.id,
-        label: `${p.name}${catName ? ` (${catName})` : ''}`,
+        label: `${p.name || ''}`,
         name: p.name,
         unit: p?.unit?.name || 'Pcs',
         unitId: p?.unitId ?? p?.unit?.id ?? null,
@@ -820,34 +820,7 @@ const ProductTransfer: React.FC = () => {
               </div>
             </div>
 
-            {/* Active Product Info Indicator */}
-            {activeProductDetails && (
-              <div className="flex items-center justify-between text-[11px] text-slate-500 pt-0.5">
-                <div className="flex items-center gap-2">
-                  <span>
-                    Selected: <strong className="text-slate-700">{activeProductDetails.name}</strong>
-                  </span>
-                  {activeProductDetails.categoryName && (
-                    <span>
-                      • Category: <strong className="text-slate-700">{activeProductDetails.categoryName}</strong>
-                    </span>
-                  )}
-                  <span>
-                    • Unit: <strong className="text-slate-700">{activeProductDetails.unit}</strong>
-                  </span>
-                </div>
-                {isOutOfStock && (
-                  <span className="text-red-600 font-semibold flex items-center gap-1 bg-red-50 px-2 py-0.5 rounded border border-red-200">
-                    Product is currently out of stock (0 available)
-                  </span>
-                )}
-                {isOverStock && !isOutOfStock && (
-                  <span className="text-red-600 font-semibold flex items-center gap-1 bg-red-50 px-2 py-0.5 rounded border border-red-200">
-                    Requested quantity exceeds available stock ({modalAvailableStock})
-                  </span>
-                )}
-              </div>
-            )}
+
           </div>
 
           {/* Temporary Items Table in Modal */}
