@@ -35,7 +35,6 @@ const PackingMaterialsSection: React.FC<PackingMaterialsSectionProps> = ({
 
   const [trigerLastVoucherQty] = useLazyGetLastVoucherQtyQuery();
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
-  const { department } = useLocalUser();
 
   const [liveStocks, setLiveStocks] = useState<Record<number, number | null>>({});
   const [loadingStocks, setLoadingStocks] = useState<Record<number, boolean>>({});
@@ -47,7 +46,7 @@ const PackingMaterialsSection: React.FC<PackingMaterialsSectionProps> = ({
       const res = await triggerGetTotalQuantity({
         itemType: 'pmmaterial',
         packingMaterialId: Number(pmId),
-        department,
+        department: "PRODUCTION"
       }).unwrap();
       const resData = (res as any)?.data?.data ?? (res as any)?.data ?? res;
       const netQty =
@@ -164,7 +163,7 @@ const PackingMaterialsSection: React.FC<PackingMaterialsSectionProps> = ({
     try {
       const [lastQtyRes, totalQtyRes] = await Promise.all([
         trigerLastVoucherQty({ pmMaterialId: Number(packingMaterialId) }),
-        triggerGetTotalQuantity({ itemType: 'pmmaterial', packingMaterialId: Number(packingMaterialId), department }).unwrap(),
+        triggerGetTotalQuantity({ itemType: 'pmmaterial', packingMaterialId: Number(packingMaterialId), department: "PRODUCTION" }).unwrap(),
       ]);
 
       const fetchedLast = lastQtyRes?.data?.data?.quantityLess ?? lastQtyRes?.data?.quantityLess;

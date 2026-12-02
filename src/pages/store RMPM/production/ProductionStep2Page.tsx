@@ -41,10 +41,8 @@ const ProductionStep2Page: React.FC = () => {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm();
-
   const dispatch = useAppDispatch();
   const productionState = useAppSelector(state => state.production);
-
   const [productionData, setProductionData] = useState<any>(null);
   const [rawMaterials, setRawMaterials] = useState<RawMaterialItem[]>([]);
   const [packingMaterials, setPackingMaterials] = useState<PackingMaterialItem[]>([]);
@@ -53,8 +51,9 @@ const ProductionStep2Page: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingIntermediate, setIsSavingIntermediate] = useState(false);
 
+  const [isSubmitPossible, setIsSubmitPossible] = useState<boolean>(false)
   // Queries
-
+  console.log(isSubmitPossible)
   const { data: productsData } = useGetProductsQuery({});
   const { data: allRawMaterialsData } = useGetRowMaterialsQuery({});
   const { data: allPackingMaterialsData } = useGetPackingMaterialsQuery({});
@@ -155,7 +154,7 @@ const ProductionStep2Page: React.FC = () => {
     { skip: !currentProductId }
   );
 
-  const currentStatus = productionItemInfo?.status || 'PROCESSING';
+  const currentStatus = productionItemInfo?.status;
   const isProcessing = currentStatus === 'PROCESSING';
   const isInProgress = currentStatus === 'IN_PROGRESS';
   const isPending = currentStatus === 'PENDING' || currentStatus === 'PENDDING';
@@ -226,11 +225,9 @@ const ProductionStep2Page: React.FC = () => {
     // 2. Packing Materials
     const currentProd = productionData || productionResponse?.data;
     const existingPackingInventories =
-      currentProd?.pminventories?.length > 0
-        ? currentProd.pminventories
-        : currentProd?.packingMaterials?.length > 0
-          ? currentProd.packingMaterials
-          : (currentProd?.inventory || []).filter((item: any) => Boolean(item.packingMaterialId || item.packingMaterial));
+      currentProd?.pminventories?.length > 0 ? currentProd.pminventories
+        : (currentProd?.inventory || []).filter((item: any) => Boolean(item.packingMaterialId || item.packingMaterial));
+    console.log(existingPackingInventories, "existingPackingInventories")
     if (existingPackingInventories.length > 0) {
       const parsedPacking: PackingMaterialItem[] = existingPackingInventories.map(
         (packingItem: any, index: number) => {
@@ -238,7 +235,7 @@ const ProductionStep2Page: React.FC = () => {
           const packingMaterialId = packingItem.packingMaterialId ?? packingItem.packingMaterial?.id;
           const matchingPacking = allPackingList.find((p: any) => Number(p.id) === Number(packingMaterialId));
           const name = packingItem.packingMaterial?.name || matchingPacking?.name || `Packing #${packingMaterialId}`;
-          const unit = packingItem.packingMaterial?.unit?.name || matchingPacking?.unit?.name || 'Pcs';
+          const unit = packingItem.packingMaterial?.unit?.name || matchingPacking?.unit?.name;
           const unitId = packingItem.packingMaterial?.unitId || matchingPacking?.unitId || null;
           const unitPrice = Number(packingItem.unitPrice ?? matchingPacking?.unitPrice ?? 0);
           const quantity = Number(
@@ -246,7 +243,6 @@ const ProductionStep2Page: React.FC = () => {
             packingItem.quantityAdd ??
             packingItem.quantity
           );
-
           // If explicit positive amount/debit/credit exists use it, otherwise compute quantity * unitPrice
           const explicitAmount =
             (packingItem.amount != null && Number(packingItem.amount) > 0 ? Number(packingItem.amount) : null) ??
@@ -1131,6 +1127,7 @@ const ProductionStep2Page: React.FC = () => {
         onStockChange={setOldProductQty}
         disabled={!isPending}
         selectedProduct={selectedProduct}
+        setIsSubmitPossible={setIsSubmitPossible}
       />
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-white border border-slate-200/80 rounded-xl shadow-[0_4px_20px_-2px_rgba(15,23,42,0.06)] mt-5">
@@ -1139,7 +1136,7 @@ const ProductionStep2Page: React.FC = () => {
           type="primary"
           onClick={handleSubmit}
           loading={isSubmitting}
-          disabled={!isPending}
+          disabled={!isPending || !isSubmitPossible}
           size="large"
           icon={<CheckCircleOutlined />}
           className="px-10 rounded-lg bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white font-bold text-xs h-11 shadow-[0_4px_14px_rgba(197,141,47,0.35)] hover:shadow-[0_6px_20px_rgba(197,141,47,0.5)] transition-all disabled:opacity-50"

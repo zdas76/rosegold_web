@@ -3,9 +3,6 @@ import React, { useEffect, useMemo } from 'react';
 import { useGetTotalQuantityAndUnitPriceQuery } from '../../../../redux/features/transactions/transactons.api';
 import { Button, Table, Select, InputNumber, Tag, message } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
-import { useAppSelector } from '../../../../redux/hooks';
-import { useLocalUser } from '../../../../hook/useLocalUser';
-import { Department } from '../../productTransfer/types';
 
 export interface CombinedProductItem {
   id?: number | string;
@@ -27,6 +24,7 @@ interface CombinedProductsSectionProps {
   onStockChange?: (qty: number | null) => void;
   disabled?: boolean;
   selectedProduct?: any;
+  setIsSubmitPossible: any
 }
 
 const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
@@ -38,27 +36,28 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
   onStockChange,
   disabled = false,
   selectedProduct,
+  setIsSubmitPossible
 }) => {
-  const { department } = useLocalUser();
   const currentProductId = selectedProduct?.id ? Number(selectedProduct.id) : undefined;
   const { data: stockData } = useGetTotalQuantityAndUnitPriceQuery(
-    { itemType: "product", productId: currentProductId, department },
+    { itemType: "product", productId: currentProductId, department: "PRODUCTION" },
     { skip: !currentProductId || disabled, refetchOnMountOrArgChange: true }
   );
 
   const fetchedStockQty = stockData?.data?.netQuantity;
   const effectiveStockQty = fetchedStockQty !== undefined ? fetchedStockQty : (oldProductQty ?? null);
 
-  useEffect(() => {
-    if (onStockChange && fetchedStockQty !== undefined) {
-      onStockChange(fetchedStockQty);
-    }
-  }, [fetchedStockQty, onStockChange]);
 
+  // useEffect(() => {
+  //   if (totalAvailableQty >= productOptions.size) {
+  //     setIsSubmitPossible(true)
+  //   }
+  // }, [])
   const finishedQty = Number(productQuantity) || 0;
   const oldStock = Math.max(0, Number(effectiveStockQty) - finishedQty);
   const totalAvailableQty = Number((oldStock + finishedQty).toFixed(2));
 
+  // if(totalAvailableQty)
   const mainProductId = selectedProduct?.id;
   const targetSubCategoryName = selectedProduct?.subCategory?.subCategoryName;
 
@@ -92,6 +91,12 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
   }, [combinedProducts]);
 
   const remainingStock = Math.max(0, Number((totalAvailableQty - totalCombinedQty).toFixed(2)));
+  // triger based on user event
+  useEffect(() => {
+    if (onStockChange && fetchedStockQty !== undefined) {
+      onStockChange(fetchedStockQty);
+    }
+  }, [fetchedStockQty, onStockChange]);
 
   // Auto-recalculate numberOfCartoon and totalQty when totalAvailableQty changes
   useEffect(() => {
@@ -139,6 +144,7 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
     setCombinedProducts(prev => [...prev, newRow]);
   };
 
+
   const handleProductChange = (si: number, productId: number | null) => {
     if (mainProductId != null && Number(productId) === Number(mainProductId)) {
       message.warning('The main production product cannot be selected as a combined product.');
@@ -146,11 +152,13 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
     }
     const chosen = productOptions.find((opt: any) => opt.value === productId);
 
+    if (totalAvailableQty >= chosen.size) {
+      setIsSubmitPossible(true)
+    }
     setCombinedProducts(prev => {
       const otherRowsTotalQty = prev
         .filter(item => item.si !== si)
         .reduce((sum, item) => sum + (Number(item.totalQty) || 0), 0);
-
       const availableForThisRow = Math.max(0, totalAvailableQty - otherRowsTotalQty);
 
       return prev.map(item => {
@@ -192,6 +200,7 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
         return item;
       });
     });
+
   };
 
   const handleQtyPerPackChange = (si: number, newQty: number | null) => {
@@ -283,12 +292,14 @@ const CombinedProductsSection: React.FC<CombinedProductsSectionProps> = ({
             placeholder="Select Combined Product"
             value={record.productId || undefined}
             style={{ width: '100%' }}
-            options={currentOptions.map((opt: any) => ({
-              ...opt,
-              disabled:
-                Boolean(opt.isMainProduct) ||
-                (selectedProductIds.has(opt.value) && opt.value !== record.productId),
-            }))}
+            options={currentOptions
+              .filter((opt: any) => opt.size > 1)
+              .map((opt: any) => ({
+                ...opt,
+                disabled:
+                  Boolean(opt.isMainProduct) ||
+                  (selectedProductIds.has(opt.value) && opt.value !== record.productId),
+              }))}
             filterOption={(input, option) =>
               Boolean(
                 option?.label?.toString().toLowerCase().includes(input.toLowerCase()) ||

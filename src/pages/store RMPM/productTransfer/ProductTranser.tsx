@@ -91,7 +91,6 @@ const ProductTransfer: React.FC = () => {
 
   // Live stock hook for item selector in Add Modal
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
-  const { department } = useLocalUser();
 
   // Voucher history list (fetched from backend API)
   const vouchers: any[] = useMemo(() => {
@@ -126,7 +125,7 @@ const ProductTransfer: React.FC = () => {
         const res = await triggerGetTotalQuantity({
           itemType: 'product',
           productId: selectedProductId,
-          department,
+          department: "PRODUCTION",
         }).unwrap();
 
         if (isCurrent) {

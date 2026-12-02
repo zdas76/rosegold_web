@@ -1,3 +1,4 @@
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router';
@@ -13,7 +14,6 @@ import {
 import {
   ArrowLeftOutlined,
   CheckCircleOutlined,
-  WarningOutlined,
   InboxOutlined,
   FileTextOutlined,
   CalendarOutlined,
@@ -25,8 +25,6 @@ import dayjs from 'dayjs';
 import { useGetRowMaterialsQuery } from '../../../redux/features/rowMaterials/rowMaterials.api';
 import { useGetPackingMaterialsQuery } from '../../../redux/features/packingMaterials/packingMaterials.api';
 import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
-import { useLazyGetTotalQuantityAndUnitPriceQuery } from '../../../redux/features/transactions/transactons.api';
-import { useLocalUser } from '../../../hook/useLocalUser';
 import {
   useGetRequestByIdQuery,
   useUpdateRawRequestMutation,
@@ -60,66 +58,97 @@ const RequestRawDetails: React.FC = () => {
 
   const unitsMap = useMemo(() => {
     const map = new Map<number, string>();
+
     if (Array.isArray(unitsData?.data)) {
       unitsData.data.forEach((u: any) => map.set(u.id, u.name));
     }
+
     return map;
   }, [unitsData]);
 
   const rawMaterialOptions = useMemo(() => {
-    const list = Array.isArray(rawMaterialsData?.data) ? rawMaterialsData.data : [];
+    const list = Array.isArray(rawMaterialsData?.data)
+      ? rawMaterialsData.data
+      : [];
+
     return list.map((item: any) => ({
       value: item.id,
       label: item.name,
       name: item.name,
       unit: item.unit?.name || item.unitName || 'Kg',
       unitId: item.unitId ?? item.unit?.id ?? null,
-      stock: item.quantity != null ? Number(item.quantity) : 0,
     }));
   }, [rawMaterialsData]);
 
   const packingMaterialOptions = useMemo(() => {
-    const list = Array.isArray(packingMaterialsData?.data) ? packingMaterialsData.data : [];
+    const list = Array.isArray(packingMaterialsData?.data)
+      ? packingMaterialsData.data
+      : [];
+
     return list.map((item: any) => ({
       value: item.id,
       label: item.name,
       name: item.name,
       unit: item.unit?.name || item.unitName || 'Pcs',
       unitId: item.unitId ?? item.unit?.id ?? null,
-      stock: item.quantity != null ? Number(item.quantity) : 0,
     }));
   }, [packingMaterialsData]);
 
   // Normalize items list from detailData
   const detailItemsList = useMemo(() => {
     if (!detailData) return [];
+
     if (Array.isArray(detailData)) return detailData;
-    if (Array.isArray(detailData.requestInventories)) return detailData.requestInventories;
+
+    if (Array.isArray(detailData.requestInventories)) {
+      return detailData.requestInventories;
+    }
+
     if (Array.isArray(detailData.items)) return detailData.items;
-    if (Array.isArray(detailData.rawMaterials) || Array.isArray(detailData.packingMaterials)) {
+
+    if (
+      Array.isArray(detailData.rawMaterials) ||
+      Array.isArray(detailData.packingMaterials)
+    ) {
       const raws = (detailData.rawMaterials || []).map((rm: any) => ({
         ...rm,
         itemType: 'RAW',
         raWMaterial: rm.rawMaterial || rm.raWMaterial || rm,
       }));
+
       const pms = (detailData.packingMaterials || []).map((pm: any) => ({
         ...pm,
         itemType: 'PACKING_MATERIAL',
         packingMaterial: pm.packingMaterial || pm,
       }));
+
       return [...raws, ...pms];
     }
-    if (detailData.raWMaterial || detailData.packingMaterial || detailData.requestQty != null) {
+
+    if (
+      detailData.raWMaterial ||
+      detailData.packingMaterial ||
+      detailData.requestQty != null
+    ) {
       return [detailData];
     }
+
     return [];
   }, [detailData]);
 
   // Basic voucher details
   const detailVoucherNo =
     detailData?.voucherNo || txInfo?.voucherNo || (id ? `REQ-${id}` : '-');
-  const detailDate = detailData?.date || txInfo?.date || detailData?.requestInventories?.[0]?.date;
-  const detailFormattedDate = detailDate ? dayjs(detailDate).format('DD-MMM-YYYY') : '-';
+
+  const detailDate =
+    detailData?.date ||
+    txInfo?.date ||
+    detailData?.requestInventories?.[0]?.date;
+
+  const detailFormattedDate = detailDate
+    ? dayjs(detailDate).format('DD-MMM-YYYY')
+    : '-';
+
   const detailStatus = (
     detailData?.status ||
     txInfo?.status ||
@@ -137,6 +166,7 @@ const RequestRawDetails: React.FC = () => {
     detailData?.requestInventories?.[0]?.fromDepartment ||
     txInfo?.fromDepartment ||
     'PRODUCTION';
+
   const toDept =
     detailData?.toDepartment ||
     detailData?.department ||
@@ -151,34 +181,38 @@ const RequestRawDetails: React.FC = () => {
       case 'APPROVED':
       case 'ACTIVE':
         return 'green';
+
       case 'DISPATCHED':
         return 'purple';
+
       case 'REJECTED':
         return 'red';
+
       default:
         return 'gold';
     }
   };
 
-  // Live stock state and lazy query from /inventory/inventorytotal
-  const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
-  const { department } = useLocalUser();
-  const [liveStocks, setLiveStocks] = useState<Record<string, number | null>>({});
-  const [isStocksLoading, setIsStocksLoading] = useState<boolean>(false);
-
   // Editable request quantities
-  const [requestQuantities, setRequestQuantities] = useState<Record<string | number, number>>({});
-  const [updateRawRequest, { isLoading: isUpdating }] = useUpdateRawRequestMutation();
+  const [requestQuantities, setRequestQuantities] = useState<
+    Record<string | number, number>
+  >({});
+
+  const [updateRawRequest, { isLoading: isUpdating }] =
+    useUpdateRawRequestMutation();
 
   // Initialize requestQuantities with current requestQty
   useEffect(() => {
     if (!detailItemsList || detailItemsList.length === 0) return;
+
     setRequestQuantities(prev => {
       const nextState: Record<string | number, number> = { ...prev };
+
       detailItemsList.forEach((item: any) => {
         const rawId = item.rawId ?? item.raWMaterial?.id;
         const pmId = item.packingMaterialId ?? item.packingMaterial?.id;
         const isPM = Boolean(item.packingMaterial || item.packingMaterialId);
+
         const itemKey = item.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
 
         if (nextState[itemKey] === undefined) {
@@ -188,82 +222,14 @@ const RequestRawDetails: React.FC = () => {
               : item.quantity != null
                 ? Number(item.quantity)
                 : 0;
+
           nextState[itemKey] = defaultQty;
         }
       });
+
       return nextState;
     });
   }, [detailItemsList]);
-
-  // Fetch live stock for all items
-  useEffect(() => {
-    if (!detailItemsList || detailItemsList.length === 0) return;
-
-    let isMounted = true;
-    setIsStocksLoading(true);
-
-    const fetchAllStocks = async () => {
-      const stockResults: Record<string, number | null> = {};
-
-      const promises = detailItemsList.map(async (item: any) => {
-        const rawId = item.rawId ?? item.raWMaterial?.id;
-        const pmId = item.packingMaterialId ?? item.packingMaterial?.id;
-
-        if (rawId) {
-          const key = `raw_${rawId}`;
-          try {
-            const res = await triggerGetTotalQuantity({
-              itemType: 'raw',
-              rawId: String(rawId),
-              department,
-            }).unwrap();
-            const netQty =
-              res?.data?.netQuantity != null
-                ? Number(res.data.netQuantity)
-                : res?.data?.totalQuantity != null
-                  ? Number(res.data.totalQuantity)
-                  : null;
-            stockResults[key] = netQty;
-          } catch (err) {
-            console.error(`Failed to fetch stock for rawId ${rawId}:`, err);
-            stockResults[key] = null;
-          }
-        } else if (pmId) {
-          const key = `pm_${pmId}`;
-          try {
-            const res = await triggerGetTotalQuantity({
-              itemType: 'pmmaterial',
-              packingMaterialId: Number(pmId),
-              department,
-            }).unwrap();
-            const netQty =
-              res?.data?.netQuantity != null
-                ? Number(res.data.netQuantity)
-                : res?.data?.totalQuantity != null
-                  ? Number(res.data.totalQuantity)
-                  : null;
-            stockResults[key] = netQty;
-          } catch (err) {
-            console.error(`Failed to fetch stock for pmId ${pmId}:`, err);
-            stockResults[key] = null;
-          }
-        }
-      });
-
-      await Promise.all(promises);
-
-      if (isMounted) {
-        setLiveStocks(prev => ({ ...prev, ...stockResults }));
-        setIsStocksLoading(false);
-      }
-    };
-
-    fetchAllStocks();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [detailItemsList, triggerGetTotalQuantity]);
 
   // Total requested sums based on editable input
   const totalRequestedQty = useMemo(() => {
@@ -271,81 +237,47 @@ const RequestRawDetails: React.FC = () => {
       const rawId = it.rawId ?? it.raWMaterial?.id;
       const pmId = it.packingMaterialId ?? it.packingMaterial?.id;
       const isPM = Boolean(it.packingMaterial || it.packingMaterialId);
+
       const itemKey = it.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
 
       const q =
         requestQuantities[itemKey] !== undefined
           ? requestQuantities[itemKey]
-          : (it.requestQty != null
-            ? Number(it.requestQty)
-            : Number(it.quantity) || 0);
+          : (
+            it.requestQty != null
+              ? Number(it.requestQty)
+              : Number(it.quantity) || 0
+          );
+
       return sum + (isNaN(q) ? 0 : q);
     }, 0);
   }, [detailItemsList, requestQuantities]);
 
-  // Check if any items have requested quantity > availableStock
-  const stockDeficitItems = useMemo(() => {
-    if (isConfirmed || !detailItemsList || detailItemsList.length === 0) return [];
-    return detailItemsList.filter((item: any) => {
-      const rawId = item.rawId ?? item.raWMaterial?.id;
-      const pmId = item.packingMaterialId ?? item.packingMaterial?.id;
-      const isPM = Boolean(item.packingMaterial || item.packingMaterialId);
-      const stockKey = rawId ? `raw_${rawId}` : pmId ? `pm_${pmId}` : null;
-      const liveStock = stockKey ? liveStocks[stockKey] : undefined;
-
-      const rawMatch = rawId
-        ? rawMaterialOptions.find((rm: any) => String(rm.value) === String(rawId))
-        : null;
-      const pmMatch = pmId
-        ? packingMaterialOptions.find((pm: any) => String(pm.value) === String(pmId))
-        : null;
-
-      const fallbackStock =
-        item.raWMaterial?.quantity != null
-          ? Number(item.raWMaterial.quantity)
-          : item.packingMaterial?.quantity != null
-            ? Number(item.packingMaterial.quantity)
-            : (rawMatch?.stock ?? pmMatch?.stock ?? null);
-
-      const availableStock = liveStock !== undefined && liveStock !== null ? liveStock : fallbackStock;
-
-      const itemKey = item.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
-      const currentVal =
-        requestQuantities[itemKey] !== undefined
-          ? requestQuantities[itemKey]
-          : (item.requestQty != null
-            ? Number(item.requestQty)
-            : Number(item.quantity) || 0);
-
-      return availableStock != null && currentVal > availableStock;
-    });
-  }, [detailItemsList, liveStocks, rawMaterialOptions, packingMaterialOptions, requestQuantities, isConfirmed]);
-
   // Handle Update Submission to PATCH /internal-transaction/raw-request/:requestId
   const handleUpdateRequest = async () => {
-    if (stockDeficitItems.length > 0) {
-      showWarningAlert(
-        'Some materials have requested quantity greater than current available stock. Please reduce the quantity before updating.',
-        'Insufficient Stock'
-      );
-      return;
-    }
-
     const updatePromises = detailItemsList.map(async (item: any) => {
       const rawId = item.rawId ?? item.raWMaterial?.id ?? item.id;
       const pmId = item.packingMaterialId ?? item.packingMaterial?.id ?? item.id;
+
       const isPM = Boolean(item.packingMaterial || item.packingMaterialId);
+
       const itemKey = item.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
 
       const qty =
         requestQuantities[itemKey] !== undefined
           ? requestQuantities[itemKey]
-          : (item.requestQty != null
-            ? Number(item.requestQty)
-            : Number(item.quantity) || 0);
+          : (
+            item.requestQty != null
+              ? Number(item.requestQty)
+              : Number(item.quantity) || 0
+          );
 
       // requestId is the requestInventory item id
-      const requestInventoryItemId = item.id ?? item.requestInventoryId ?? item.requestInvetoryId ?? id;
+      const requestInventoryItemId =
+        item.id ??
+        item.requestInventoryId ??
+        item.requestInvetoryId ??
+        id;
 
       const body: any = isPM
         ? {
@@ -368,7 +300,10 @@ const RequestRawDetails: React.FC = () => {
           requestQty: Number(qty),
         };
 
-      console.log(`Update Raw Request Payload (/internal-transaction/raw-request/${requestInventoryItemId}):`, body);
+      console.log(
+        `Update Raw Request Payload (/internal-transaction/raw-request/${requestInventoryItemId}):`,
+        body
+      );
 
       return updateRawRequest({
         requestId: requestInventoryItemId,
@@ -378,26 +313,34 @@ const RequestRawDetails: React.FC = () => {
 
     try {
       const results: any[] = await Promise.all(updatePromises);
+
       const firstRes = results[0];
       const response = getResponse(firstRes);
+
       console.log('Update raw request response:', response);
+
       if (response?.success || firstRes?.data?.success) {
         await showSuccessAlert(
           `Material Request ${detailVoucherNo} updated successfully!`,
           'Request Updated'
         );
+
         refetch();
       } else {
         await showSuccessAlert(
           response?.message || 'Updated successfully!',
           'Success'
         );
+
         refetch();
       }
     } catch (err: any) {
       console.error('Failed to update request:', err);
+
       showWarningAlert(
-        err?.data?.message || err?.message || 'Failed to update request. Please try again.',
+        err?.data?.message ||
+        err?.message ||
+        'Failed to update request. Please try again.',
         'Update Failed'
       );
     }
@@ -407,6 +350,7 @@ const RequestRawDetails: React.FC = () => {
     return (
       <div className="p-6 max-w-[1400px] mx-auto min-h-[400px] flex flex-col items-center justify-center gap-3">
         <Spin size="large" />
+
         <span className="text-xs text-slate-500 font-medium">
           Loading material request details...
         </span>
@@ -424,6 +368,7 @@ const RequestRawDetails: React.FC = () => {
         >
           Back to Request List
         </Button>
+
         <div className="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-slate-500">
           No details found for request #{id}.
         </div>
@@ -443,15 +388,18 @@ const RequestRawDetails: React.FC = () => {
           >
             Back
           </Button>
+
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center font-bold text-lg">
               <InboxOutlined />
             </div>
+
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg md:text-xl font-bold text-slate-800 m-0 tracking-tight">
                   Request Voucher: {detailVoucherNo}
                 </h2>
+
                 <Tag
                   color={getStatusColor(detailStatus)}
                   className="text-[11px] uppercase m-0 font-semibold px-2 py-0.5 rounded-full"
@@ -459,11 +407,25 @@ const RequestRawDetails: React.FC = () => {
                   {detailStatus}
                 </Tag>
               </div>
+
               <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
                 <span>Route:</span>
-                <Tag color="blue" className="text-[10px] m-0 px-1.5 font-semibold">{fromDept}</Tag>
+
+                <Tag
+                  color="blue"
+                  className="text-[10px] m-0 px-1.5 font-semibold"
+                >
+                  {fromDept}
+                </Tag>
+
                 <span className="text-slate-400">→</span>
-                <Tag color="gold" className="text-[10px] m-0 px-1.5 font-semibold">{toDept}</Tag>
+
+                <Tag
+                  color="gold"
+                  className="text-[10px] m-0 px-1.5 font-semibold"
+                >
+                  {toDept}
+                </Tag>
               </div>
             </div>
           </div>
@@ -479,13 +441,13 @@ const RequestRawDetails: React.FC = () => {
           >
             Refresh
           </Button>
+
           {!isConfirmed && (
             <Button
               type="primary"
               icon={<SaveOutlined />}
               onClick={handleUpdateRequest}
               loading={isUpdating}
-              disabled={stockDeficitItems.length > 0}
               className="bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white text-xs font-semibold px-4 h-9 rounded-lg shadow-sm"
             >
               Update Request
@@ -500,6 +462,7 @@ const RequestRawDetails: React.FC = () => {
           <span className="text-slate-400 block font-semibold text-[11px] mb-1 flex items-center gap-1">
             <FileTextOutlined /> Voucher No
           </span>
+
           <span className="font-mono font-bold text-slate-800 text-xs block truncate">
             {detailVoucherNo}
           </span>
@@ -509,6 +472,7 @@ const RequestRawDetails: React.FC = () => {
           <span className="text-slate-400 block font-semibold text-[11px] mb-1 flex items-center gap-1">
             <CalendarOutlined /> Request Date
           </span>
+
           <span className="font-semibold text-slate-700 text-xs block">
             {detailFormattedDate}
           </span>
@@ -518,6 +482,7 @@ const RequestRawDetails: React.FC = () => {
           <span className="text-slate-400 block font-semibold text-[11px] mb-1 flex items-center gap-1">
             <AppstoreOutlined /> Total Items
           </span>
+
           <span className="font-mono font-bold text-slate-800 text-xs block">
             {detailItemsList.length} item(s)
           </span>
@@ -527,6 +492,7 @@ const RequestRawDetails: React.FC = () => {
           <span className="text-slate-400 block font-semibold text-[11px] mb-1">
             Requested Total Qty
           </span>
+
           <span className="font-mono font-bold text-[#C58D2F] text-xs block">
             {totalRequestedQty.toLocaleString()}
           </span>
@@ -536,6 +502,7 @@ const RequestRawDetails: React.FC = () => {
           <span className="text-slate-400 block font-semibold text-[11px] mb-1">
             Request ID
           </span>
+
           <span className="font-mono font-bold text-slate-800 text-xs block">
             #{detailData?.id || detailData?.transactionId || txInfo?.id || id}
           </span>
@@ -562,26 +529,6 @@ const RequestRawDetails: React.FC = () => {
         />
       )}
 
-      {/* Stock Deficit Warning Alert */}
-      {!isConfirmed && stockDeficitItems.length > 0 && (
-        <Alert
-          type="warning"
-          showIcon
-          icon={<WarningOutlined className="text-amber-600 text-base" />}
-          message={
-            <span className="font-bold text-xs text-amber-800">
-              Insufficient Stock Warning
-            </span>
-          }
-          description={
-            <span className="text-[11px] text-amber-700">
-              {stockDeficitItems.length} item(s) have requested quantity greater than current available stock. Please reduce the quantity before updating.
-            </span>
-          }
-          className="border-amber-200 bg-amber-50/80 rounded-xl shadow-2xs"
-        />
-      )}
-
       {/* Requested Materials Table */}
       <div className="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)] space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -589,12 +536,18 @@ const RequestRawDetails: React.FC = () => {
             <h3 className="text-xs font-bold text-slate-800 m-0 uppercase tracking-wider">
               Requested Materials List
             </h3>
+
             <Badge
               count={`${detailItemsList.length} item(s)`}
               className="font-semibold text-[11px]"
-              style={{ backgroundColor: '#F3F4F6', color: '#4B5563', border: '1px solid #E5E7EB' }}
+              style={{
+                backgroundColor: '#F3F4F6',
+                color: '#4B5563',
+                border: '1px solid #E5E7EB',
+              }}
             />
           </div>
+
           <span className="text-xs text-slate-400 font-medium">
             {isConfirmed
               ? 'This request has been approved. The details below are read-only.'
@@ -614,7 +567,9 @@ const RequestRawDetails: React.FC = () => {
                 width: 50,
                 align: 'center' as const,
                 render: (_: any, __: any, i: number) => (
-                  <span className="font-mono text-slate-500 font-semibold text-xs">{i + 1}</span>
+                  <span className="font-mono text-slate-500 font-semibold text-xs">
+                    {i + 1}
+                  </span>
                 ),
               },
               {
@@ -622,14 +577,22 @@ const RequestRawDetails: React.FC = () => {
                 key: 'itemType',
                 width: 140,
                 render: (_: any, item: any) => {
-                  const isPM = Boolean(item.packingMaterial || item.packingMaterialId);
+                  const isPM = Boolean(
+                    item.packingMaterial || item.packingMaterialId
+                  );
+
                   const isRaw = Boolean(item.raWMaterial || item.rawId);
+
                   return (
                     <Tag
                       color={isPM ? 'orange' : isRaw ? 'blue' : 'cyan'}
                       className="font-semibold text-[11px] m-0"
                     >
-                      {isPM ? 'Packing Material' : isRaw ? 'Raw Material' : 'Material'}
+                      {isPM
+                        ? 'Packing Material'
+                        : isRaw
+                          ? 'Raw Material'
+                          : 'Material'}
                     </Tag>
                   );
                 },
@@ -639,10 +602,17 @@ const RequestRawDetails: React.FC = () => {
                 key: 'itemName',
                 render: (_: any, item: any) => {
                   const rawMatch = item.rawId
-                    ? rawMaterialOptions.find((rm: any) => String(rm.value) === String(item.rawId))
+                    ? rawMaterialOptions.find(
+                      (rm: any) =>
+                        String(rm.value) === String(item.rawId)
+                    )
                     : null;
+
                   const pmMatch = item.packingMaterialId
-                    ? packingMaterialOptions.find((pm: any) => String(pm.value) === String(item.packingMaterialId))
+                    ? packingMaterialOptions.find(
+                      (pm: any) =>
+                        String(pm.value) === String(item.packingMaterialId)
+                    )
                     : null;
 
                   const name =
@@ -651,13 +621,26 @@ const RequestRawDetails: React.FC = () => {
                     rawMatch?.name ||
                     pmMatch?.name ||
                     item.itemName ||
-                    (item.rawId ? `Raw Material #${item.rawId}` : item.packingMaterialId ? `Packing Material #${item.packingMaterialId}` : `Item #${item.id}`);
-                  const desc = item.raWMaterial?.description || item.packingMaterial?.description;
+                    (item.rawId
+                      ? `Raw Material #${item.rawId}`
+                      : item.packingMaterialId
+                        ? `Packing Material #${item.packingMaterialId}`
+                        : `Item #${item.id}`);
+
+                  const desc =
+                    item.raWMaterial?.description ||
+                    item.packingMaterial?.description;
+
                   return (
                     <div>
-                      <span className="font-semibold text-slate-800 text-xs block">{name}</span>
+                      <span className="font-semibold text-slate-800 text-xs block">
+                        {name}
+                      </span>
+
                       {desc && (
-                        <span className="text-[11px] text-slate-400 block line-clamp-1">{desc}</span>
+                        <span className="text-[11px] text-slate-400 block line-clamp-1">
+                          {desc}
+                        </span>
                       )}
                     </div>
                   );
@@ -670,68 +653,34 @@ const RequestRawDetails: React.FC = () => {
                 align: 'center' as const,
                 render: (_: any, item: any) => {
                   const rawMatch = item.rawId
-                    ? rawMaterialOptions.find((rm: any) => String(rm.value) === String(item.rawId))
+                    ? rawMaterialOptions.find(
+                      (rm: any) =>
+                        String(rm.value) === String(item.rawId)
+                    )
                     : null;
+
                   const pmMatch = item.packingMaterialId
-                    ? packingMaterialOptions.find((pm: any) => String(pm.value) === String(item.packingMaterialId))
+                    ? packingMaterialOptions.find(
+                      (pm: any) =>
+                        String(pm.value) === String(item.packingMaterialId)
+                    )
                     : null;
 
                   const unitName =
                     item.raWMaterial?.unit?.name ||
                     item.packingMaterial?.unit?.name ||
-                    (item.raWMaterial?.unitId && unitsMap.get(item.raWMaterial.unitId)) ||
-                    (item.packingMaterial?.unitId && unitsMap.get(item.packingMaterial.unitId)) ||
+                    (item.raWMaterial?.unitId &&
+                      unitsMap.get(item.raWMaterial.unitId)) ||
+                    (item.packingMaterial?.unitId &&
+                      unitsMap.get(item.packingMaterial.unitId)) ||
                     rawMatch?.unit ||
                     pmMatch?.unit ||
                     item.unit ||
                     'Pcs';
+
                   return (
                     <span className="text-slate-600 font-medium text-[11px] bg-slate-100 px-2 py-0.5 rounded">
                       {unitName}
-                    </span>
-                  );
-                },
-              },
-              {
-                title: 'Current Stock',
-                key: 'stock',
-                width: 130,
-                align: 'right' as const,
-                render: (_: any, item: any) => {
-                  const rawId = item.rawId ?? item.raWMaterial?.id;
-                  const pmId = item.packingMaterialId ?? item.packingMaterial?.id;
-                  const stockKey = rawId ? `raw_${rawId}` : pmId ? `pm_${pmId}` : null;
-                  const liveStock = stockKey ? liveStocks[stockKey] : undefined;
-
-                  if (isStocksLoading && liveStock === undefined) {
-                    return <Spin size="small" />;
-                  }
-
-                  if (liveStock !== undefined && liveStock !== null) {
-                    return (
-                      <span className="font-mono font-bold text-emerald-700 text-xs">
-                        {liveStock.toLocaleString()}
-                      </span>
-                    );
-                  }
-
-                  const rawMatch = rawId
-                    ? rawMaterialOptions.find((rm: any) => String(rm.value) === String(rawId))
-                    : null;
-                  const pmMatch = pmId
-                    ? packingMaterialOptions.find((pm: any) => String(pm.value) === String(pmId))
-                    : null;
-
-                  const fallbackStock =
-                    item.raWMaterial?.quantity != null
-                      ? Number(item.raWMaterial.quantity)
-                      : item.packingMaterial?.quantity != null
-                        ? Number(item.packingMaterial.quantity)
-                        : (rawMatch?.stock ?? pmMatch?.stock ?? null);
-
-                  return (
-                    <span className="font-mono text-xs text-slate-600">
-                      {fallbackStock != null ? fallbackStock.toLocaleString() : '-'}
                     </span>
                   );
                 },
@@ -744,35 +693,22 @@ const RequestRawDetails: React.FC = () => {
                 render: (_: any, item: any) => {
                   const rawId = item.rawId ?? item.raWMaterial?.id;
                   const pmId = item.packingMaterialId ?? item.packingMaterial?.id;
-                  const isPM = Boolean(item.packingMaterial || item.packingMaterialId);
-                  const stockKey = rawId ? `raw_${rawId}` : pmId ? `pm_${pmId}` : null;
-                  const liveStock = stockKey ? liveStocks[stockKey] : undefined;
 
-                  const rawMatch = rawId
-                    ? rawMaterialOptions.find((rm: any) => String(rm.value) === String(rawId))
-                    : null;
-                  const pmMatch = pmId
-                    ? packingMaterialOptions.find((pm: any) => String(pm.value) === String(pmId))
-                    : null;
+                  const isPM = Boolean(
+                    item.packingMaterial || item.packingMaterialId
+                  );
 
-                  const fallbackStock =
-                    item.raWMaterial?.quantity != null
-                      ? Number(item.raWMaterial.quantity)
-                      : item.packingMaterial?.quantity != null
-                        ? Number(item.packingMaterial.quantity)
-                        : (rawMatch?.stock ?? pmMatch?.stock ?? null);
+                  const itemKey =
+                    item.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
 
-                  const availableStock = liveStock !== undefined && liveStock !== null ? liveStock : fallbackStock;
-
-                  const itemKey = item.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
                   const currentVal =
                     requestQuantities[itemKey] !== undefined
                       ? requestQuantities[itemKey]
-                      : (item.requestQty != null
-                        ? Number(item.requestQty)
-                        : Number(item.quantity) || 0);
-
-                  const isOverStock = availableStock != null && currentVal > availableStock;
+                      : (
+                        item.requestQty != null
+                          ? Number(item.requestQty)
+                          : Number(item.quantity) || 0
+                      );
 
                   if (isConfirmed) {
                     return (
@@ -791,21 +727,14 @@ const RequestRawDetails: React.FC = () => {
                         value={currentVal}
                         onChange={(val) => {
                           const numVal = Math.max(0, Number(val) || 0);
+
                           setRequestQuantities(prev => ({
                             ...prev,
                             [itemKey]: numVal,
                           }));
                         }}
-                        className={`w-28 text-right font-mono text-xs rounded-lg ${isOverStock
-                          ? 'border-red-500 focus:border-red-500 text-red-600'
-                          : 'border-slate-300 focus:border-amber-500 text-slate-800'
-                          }`}
+                        className="w-28 text-right font-mono text-xs rounded-lg"
                       />
-                      {isOverStock && (
-                        <span className="text-[10px] text-red-500 font-medium mt-0.5">
-                          Exceeds stock ({availableStock})
-                        </span>
-                      )}
                     </div>
                   );
                 },
@@ -817,6 +746,7 @@ const RequestRawDetails: React.FC = () => {
                 align: 'center' as const,
                 render: (_: any, item: any) => {
                   const status = (item.status || detailStatus).toUpperCase();
+
                   return (
                     <Tag
                       color={getStatusColor(status)}
@@ -831,16 +761,25 @@ const RequestRawDetails: React.FC = () => {
             summary={() => (
               <Table.Summary fixed>
                 <Table.Summary.Row className="bg-slate-50/80 font-bold text-xs">
-                  <Table.Summary.Cell index={0} colSpan={4} className="text-slate-700">
+                  <Table.Summary.Cell
+                    index={0}
+                    colSpan={4}
+                    className="text-slate-700"
+                  >
                     Total
                   </Table.Summary.Cell>
-                  <Table.Summary.Cell index={1} className="text-right text-slate-600">
-                    -
-                  </Table.Summary.Cell>
-                  <Table.Summary.Cell index={2} className="text-right font-mono text-[#C58D2F]">
+
+                  <Table.Summary.Cell
+                    index={4}
+                    className="text-right font-mono text-[#C58D2F]"
+                  >
                     {totalRequestedQty.toLocaleString()}
                   </Table.Summary.Cell>
-                  <Table.Summary.Cell index={3} className="text-center">
+
+                  <Table.Summary.Cell
+                    index={5}
+                    className="text-center"
+                  >
                     -
                   </Table.Summary.Cell>
                 </Table.Summary.Row>
@@ -855,14 +794,17 @@ const RequestRawDetails: React.FC = () => {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-slate-50/70 border border-slate-200/70 rounded-xl shadow-xs">
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <span className="font-semibold">Note:</span>
-            <span>You can modify requested quantities above and click "Update Request" to update this requisition.</span>
+
+            <span>
+              You can modify requested quantities above and click "Update Request" to update this requisition.
+            </span>
           </div>
+
           <Button
             type="primary"
             icon={<SaveOutlined />}
             onClick={handleUpdateRequest}
             loading={isUpdating}
-            disabled={stockDeficitItems.length > 0}
             className="bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white text-xs font-semibold px-5 h-9 rounded-lg shadow-sm"
           >
             Update Request

@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
 import PurchaseOrderProductModal from "./PurchaseOrderProductModal";
+import dayjs from "dayjs";
 
 const PurchaseOrderProductList: React.FC = () => {
     const [messageApi, contextHolder] = message.useMessage();
@@ -56,7 +57,7 @@ const PurchaseOrderProductList: React.FC = () => {
             title: "Date",
             dataIndex: "date",
             key: "date",
-            render: (date: any) => <span className="text-xs text-slate-500 font-medium">{date || "-"}</span>,
+            render: (date: any) => <span className="text-xs text-slate-500 font-medium">{dayjs(date).format("DD-MMM-YYYY") || "-"}</span>,
         },
         {
             title: "Total Items",
@@ -82,8 +83,7 @@ const PurchaseOrderProductList: React.FC = () => {
                                     return (
                                         <div
                                             key={item.id || idx}
-                                            className="py-1.5 flex items-center justify-between gap-4 text-xs"
-                                        >
+                                            className="py-1.5 flex items-center justify-between gap-4 text-xs">
                                             <span className="font-medium text-slate-800">
                                                 {itemName}
                                             </span>
@@ -116,15 +116,6 @@ const PurchaseOrderProductList: React.FC = () => {
                         </span>
                     </Popover>
                 );
-            },
-        },
-        {
-            title: "Total Amount",
-            key: "totalAmount",
-            align: "right" as const,
-            render: (_: any, record: any) => {
-                const total = record?.purchaseOrder?.reduce((sum: number, item: any) => sum + (item.amount || 0), 0) || 0;
-                return <span className="font-bold font-mono text-xs text-[#C58D2F]">{total.toFixed(2)} ৳</span>;
             },
         },
         {

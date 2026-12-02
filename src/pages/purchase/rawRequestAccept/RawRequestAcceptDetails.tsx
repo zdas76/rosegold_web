@@ -34,7 +34,6 @@ import { showSuccessAlert, showErrorAlert } from '../../../utils/sweetAlert';
 import { getResponse } from '../../../utils/getResponse';
 
 const RawRequestAcceptDetails: React.FC = () => {
-  const { department } = useLocalUser();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -185,7 +184,7 @@ const RawRequestAcceptDetails: React.FC = () => {
             const res = await triggerGetTotalQuantity({
               itemType: 'raw',
               rawId: String(rawId),
-              department,
+              department: "RMPM_STORE",
             }).unwrap();
             const netQty =
               res?.data?.netQuantity != null
@@ -204,7 +203,7 @@ const RawRequestAcceptDetails: React.FC = () => {
             const res = await triggerGetTotalQuantity({
               itemType: 'pmmaterial',
               packingMaterialId: Number(pmId),
-              department,
+              department: "RMPM_STORE",
             }).unwrap();
             const netQty =
               res?.data?.netQuantity != null
