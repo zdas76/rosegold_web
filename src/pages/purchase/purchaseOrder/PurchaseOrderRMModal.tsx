@@ -3,8 +3,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { Form, Input, Button, Select, DatePicker, Table, InputNumber, Modal } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { useGetRowMaterialsQuery } from "../../../redux/features/rowMaterials/rowMaterials.api";
-import { TParty, TRawMaterial } from "../../../types/types";
+import { TParty } from "../../../types/types";
 import { useGetPartiesQuery } from "../../../redux/features/auth/authApi";
 import { useAddPurchaseOrderMutation } from "../../../redux/features/journal/journal.api";
 import { getResponse } from "../../../utils/getResponse";
@@ -16,6 +15,9 @@ import {
     removePurchaseOrderRMItem,
     clearPurchaseOrderRMItems,
 } from "../../../redux/features/purchaseOrder/purchaseOrderRMSlice";
+import { ItemType } from "./purchase.const";
+import { useGetInventoryItem } from "../../../hook/useGetInventoryItem";
+import NumericInput from "../../../components/shared/InputNumber";
 
 interface Props {
     open: boolean;
@@ -27,11 +29,10 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
     const dispatch = useAppDispatch();
     const items = useAppSelector((state) => state.purchaseOrderRM.items)
     const reversed = items ? [...items].reverse() : [];
-
     const [itemForm] = Form.useForm();
     const [form] = Form.useForm();
-    const watchedRawId = Form.useWatch("rawId", itemForm);
-
+    const watchedItemType = Form.useWatch("itemType", itemForm) || "raw_materials";
+    const watchedItemId = Form.useWatch("itemId", itemForm);
     useEffect(() => {
         if (open) {
             form.setFieldsValue({ date: dayjs() });
@@ -40,10 +41,12 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
 
     const [addPurchaseOrder, { isLoading: isSubmitting }] = useAddPurchaseOrderMutation();
     const { data: party, isLoading: isPartiesLoading } = useGetPartiesQuery({});
-    const { data: rowmaterials, isLoading: isRowMaterialsLoading } = useGetRowMaterialsQuery({});
-
-    const selectedRawMaterial = rowmaterials?.data?.find((item: any) => item?.id === watchedRawId);
-    const selectedUnitName = selectedRawMaterial?.unit?.name || "";
+    const {
+        rawMaterialOptions,
+        packingMaterialOptions,
+        productOptions,
+        isLoading: isItemsLoading,
+    } = useGetInventoryItem();
 
     const partyData = party?.data?.map((item: TParty) => {
         if (item?.partyType === "SUPPLIER") {
@@ -51,34 +54,60 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
         }
     }).filter(Boolean);
 
-    const addedRawIds = useMemo(() => {
-        return new Set(items.map((item: any) => item.rawId));
+    const addedItemIds = useMemo(() => {
+        return {
+            raw: new Set(items.map((item: any) => item.rawId).filter(Boolean)),
+            packing: new Set(items.map((item: any) => item.packingMaterialId).filter(Boolean)),
+            product: new Set(items.map((item: any) => item.productId).filter(Boolean)),
+        };
     }, [items]);
 
-    const row_materials = useMemo(() => {
-        return rowmaterials?.data?.map((item: TRawMaterial) => ({
-            key: item?.id,
-            label: item?.name,
-            value: item?.id,
-            disabled: addedRawIds.has(item?.id),
-        })) || [];
-    }, [rowmaterials, addedRawIds]);
+    const selectedItemOptions = watchedItemType === "raw_materials"
+        ? rawMaterialOptions
+        : watchedItemType === "packing_materials"
+            ? packingMaterialOptions
+            : productOptions;
+    const selectedItem = selectedItemOptions.find((item: any) => item.value === watchedItemId);
+    const selectedUnitName = selectedItem?.unitName || "";
+
+    const itemOptions = useMemo(() => {
+        if (watchedItemType === "raw_materials") {
+            return rawMaterialOptions.map((item: any) => ({
+                ...item,
+                disabled: addedItemIds.raw.has(item.value),
+            }));
+        }
+        if (watchedItemType === "packing_materials") {
+            return packingMaterialOptions.map((item: any) => ({
+                ...item,
+                disabled: addedItemIds.packing.has(item.value),
+            }));
+        }
+        return productOptions.map((item: any) => ({
+            ...item,
+            disabled: addedItemIds.product.has(item.value),
+        }));
+    }, [watchedItemType, rawMaterialOptions, packingMaterialOptions, productOptions, addedItemIds]);
 
     const handleAddItem = () => {
         itemForm.validateFields().then((values) => {
-            const selectedItem = rowmaterials?.data?.find(
-                (r: any) => r.id === values.rawId
-            );
+            const itemIdField = values.itemType === "raw_materials"
+                ? { rawId: values.itemId }
+                : values.itemType === "packing_materials"
+                    ? { packingMaterialId: values.itemId }
+                    : { productId: values.itemId };
 
             dispatch(addPurchaseOrderRMItem({
                 key: Date.now(),
-                rawId: values.rawId,
-                itemName: selectedItem?.name || "",
+                ...itemIdField,
+                itemName: selectedItem?.label || "",
                 quantity: values.quantity,
-                unit: selectedItem?.unit?.name || "",
+                unit: selectedItem?.unitName || "",
+                itemType: values.itemType
             }));
 
             itemForm.resetFields();
+            itemForm.setFieldsValue({ itemType: "raw_materials" });
         });
     };
 
@@ -87,7 +116,12 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
     };
 
     const handleSubmit = async (values: any) => {
-        const data = { ...values, inventory: items };
+        const data = {
+            ...values,
+            rawMaterials: items.filter((item) => item.rawId != null),
+            packingMaterials: items.filter((item) => item.packingMaterialId != null),
+            products: items.filter((item) => item.productId != null),
+        };
         const res = await addPurchaseOrder(data);
         const result = getResponse(res);
         if (result?.success) {
@@ -97,6 +131,7 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
 
     const handleNewVoucher = () => {
         form.resetFields();
+        itemForm.resetFields();
         dispatch(clearPurchaseOrderRMItems());
         setIsPostSubmitOpen(false);
         onClose();
@@ -104,6 +139,7 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
 
     const handleClose = () => {
         form.resetFields();
+        itemForm.resetFields();
         dispatch(clearPurchaseOrderRMItems());
         onClose();
     };
@@ -115,10 +151,9 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                 open={open}
                 onCancel={handleClose}
                 footer={null}
-                width={900}
-                centered
-            >
-                {isPartiesLoading || isRowMaterialsLoading ? (
+                width={1000}
+                centered>
+                {isPartiesLoading || isItemsLoading ? (
                     <Loading tip="Loading..." />
                 ) : (
                     <Form
@@ -128,9 +163,8 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                         onFinish={handleSubmit}
                         initialValues={{
                             date: dayjs(),
-                        }}
-                    >
-                        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-2 gap-4">
+                        }}>
+                        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 border px-2 border-gray-200 rounded-md mb-2">
                             <Form.Item name="partyId" label="Select Supplier" rules={[{ required: true, message: "Please select a party" }]}>
                                 <Select
                                     showSearch
@@ -145,16 +179,31 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                             <Form.Item label="Date" name="date" rules={[{ required: true, message: "Select a date" }]}>
                                 <DatePicker className="w-full" />
                             </Form.Item>
+                            <Form.Item label="Comments" name={"comment"}>
+                                <textarea placeholder="Write Comment... " className="border rounded border-gray-300 p-1 w-full outline-0" rows={1} />
+                            </Form.Item>
                         </div>
-                        <div>
+                        <div className="shadow px-2 border border-gray-200 rounded-lg requisitionTable">
                             <h3 className="text-lg font-semibold mb-1">Items</h3>
-                            <Form component="div" form={itemForm} layout="vertical" className="mb-3">
-                                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                                    <Form.Item name="rawId" label="Raw Material" rules={[{ required: true, message: "Required" }]}>
+                            <Form
+                                component="div"
+                                form={itemForm}
+                                layout="vertical"
+                                className="mb-3"
+                                initialValues={{ itemType: "raw_materials" }}>
+                                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                                    <Form.Item name="itemType" label="Select type" rules={[{ required: true, message: "Required" }]}>
+                                        <Select
+                                            placeholder="Select Type"
+                                            options={ItemType}
+                                            onChange={() => itemForm.setFieldValue("itemId", undefined)}
+                                        />
+                                    </Form.Item>
+                                    <Form.Item name="itemId" label={ItemType.find((type) => type.value === watchedItemType)?.label || "Item"} rules={[{ required: true, message: "Required" }]}>
                                         <Select
                                             showSearch
                                             placeholder="Select Name"
-                                            options={row_materials}
+                                            options={itemOptions}
                                             filterOption={(input, option) =>
                                                 (option?.label ?? "").toString().toLowerCase().includes(input.toLowerCase())
                                             }
@@ -165,10 +214,13 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                                         label="Qty"
                                         rules={[{ required: true, message: "Required" }]}
                                     >
-                                        <InputNumber
+                                        {/* <InputNumber
+                                            precision={2}
+                                            stringMode={false}
                                             style={{ width: "100%" }}
                                             addonAfter={<span>{selectedUnitName || "Unit"}</span>}
-                                        />
+                                        /> */}
+                                        <NumericInput addonAfter={<span>{selectedUnitName || "Unit"}</span>} />
                                     </Form.Item>
                                     <Form.Item label=" ">
                                         <Button onClick={handleAddItem} icon={<PlusOutlined />} style={{ fontSize: "12px", background: "#2d1849", color: "white", width: "100%" }}>

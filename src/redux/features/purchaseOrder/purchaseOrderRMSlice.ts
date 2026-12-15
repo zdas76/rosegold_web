@@ -5,10 +5,12 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 export type TPurchaseOrderRMItem = {
     key: number;
     rawId?: number;
+    packingMaterialId?: number;
     productId?: number;
     itemName?: string;
     quantity: number;
     unit?: string;
+    itemType?: "raw_materials" | "packing_materials" | "product";
 };
 
 type TPurchaseOrderRMState = {
