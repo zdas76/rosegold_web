@@ -26,6 +26,7 @@ import {
   updateReceiveVoucherDebitUnitPrice,
   updateAllIntegratedUnitPrice,
   clearReceiveVoucherDebitItems,
+  updateReceiveVoucherDebitQty,
 } from "../../../redux/features/purchaseReceiveVoucher/purchaseReceiveVoucherDebitSlice";
 import {
   addReceiveVoucherCreditItem,
@@ -65,7 +66,11 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCreditLedgerName, setSelectedCreditLedgerName] = useState<string>("");
   const [searchRequisitionNo, setSearchRequisitionNo] = useState<string>("");
-  const [editingKey, setEditingKey] = useState<number | null>(null);
+  // const [editingKey, setEditingKey] = useState<number | null>(null);
+  const [editingCell, setEditingCell] = useState<{
+    key: string | number;
+    field: "qty" | "unitPrice";
+  } | null>(null);
   const dispatch = useAppDispatch();
   const allDebitItems = useAppSelector((state) => state.receiveVoucherDebit.debitItems);
   const debitItems = useMemo(() => {
@@ -114,8 +119,6 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
   const debitTotalQty = debitItems?.reduce((total: number, item) => total + Number(item?.qty || 0), 0) ?? 0;
   const expenseTotal = expenseItems?.reduce((total: number, item) => total + Number(item?.amount || 0), 0) ?? 0;
   const totalDebit = debitTotal + expenseTotal;
-  const creditTotal = creditItemsRedux?.reduce((total: number, item) => total + Number(item?.amount || 0), 0) ?? 0;
-
   // Keep integratedUnitPrice in Redux slice synced with UI across all actions (add/remove item, add/remove expense, edit unit price, PO load)
   useEffect(() => {
     if (!debitItems || debitItems.length === 0) return;
@@ -508,8 +511,8 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
         </div>
 
         {/*-------------------------- Debit Items --------------------------------------------- */}
-        <div className="mb-5 bg-white border border-slate-200/80 rounded-xl p-4 pt-1 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
-          <Divider orientation="left" style={{ paddingTop: "10px" }}>
+        <div className="mb-5 bg-white border border-slate-200/80 rounded-xl p-4 pt-0 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
+          <Divider orientation="left">
             Debit Items
           </Divider>
           <Form component="div" form={debitForm} layout="vertical" className="mb-3 px-3" onValuesChange={(changed, allValues) => {
@@ -573,15 +576,52 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
                     )?.label ||
                     "-",
                 },
+                // {
+                //   title: "Qty",
+                //   dataIndex: "qty",
+                // },
                 {
                   title: "Qty",
                   dataIndex: "qty",
+                  render: (value: number, record: any) => {
+                    const isEditing = editingCell?.key === record.key && editingCell?.field === "qty";
+                    if (isEditing) {
+                      return (
+                        <EditableInput
+                          type="number"
+                          initialValue={record.qty}
+                          onSave={(newVal) => {
+                            const newqty = Math.max(0, parseFloat(newVal) || 0);
+                            dispatch(
+                              updateReceiveVoucherDebitQty({
+                                key: record.key,
+                                qty: newqty,
+                              })
+                            );
+                            setEditingCell(null);
+                          }}
+                          onCancel={() => setEditingCell(null)}
+                        />
+                      );
+                    }
+                    return (
+                      <div
+                        onDoubleClick={() => {
+                          setEditingCell({ key: record.key, field: "qty" });
+                        }}
+                        className="cursor-pointer hover:bg-blue-50 px-2 py-0.5 rounded transition-colors inline-block select-none"
+                        title="Double-click to edit">
+                        {Number(value || 0).toFixed(2)}
+                      </div>
+                    );
+                  },
                 },
+
                 {
                   title: "Unit Price",
                   dataIndex: "unitPrice",
                   render: (value: number, record: any) => {
-                    const isEditing = editingKey === record.key;
+                    const isEditing = editingCell?.key === record.key && editingCell?.field === "unitPrice";
                     if (isEditing) {
                       return (
                         <EditableInput
@@ -595,16 +635,16 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
                                 unitPrice: newPrice,
                               })
                             );
-                            setEditingKey(null);
+                            setEditingCell(null);
                           }}
-                          onCancel={() => setEditingKey(null)}
+                          onCancel={() => setEditingCell(null)}
                         />
                       );
                     }
                     return (
                       <div
                         onDoubleClick={() => {
-                          setEditingKey(record.key);
+                          setEditingCell({ key: record.key, field: "unitPrice" });
                         }}
                         className="cursor-pointer hover:bg-blue-50 px-2 py-0.5 rounded transition-colors inline-block select-none"
                         title="Double-click to edit">
@@ -614,7 +654,7 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
                   },
                 },
                 {
-                  title: "Adjusted Unit R.",
+                  title: "AJ. Unit R.",
                   dataIndex: "integratedUnitPrice",
                   key: "adjustedUnitR",
                   render: (val: number, record: any) => {
@@ -665,7 +705,7 @@ const PurchaseReceiveVoucherRM: React.FC = () => {
         </div>
 
         {/*-------------------------- Expense Items --------------------------------------------- */}
-        <div className="mb-5 bg-white border border-slate-200/80 rounded-xl p-4 pt-1 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
+        <div className="mb-2 bg-white border border-slate-200/80 rounded-xl p-4 pt-1 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
           <Divider orientation="left" style={{ paddingTop: "10px" }}>
             Expense
           </Divider>

@@ -101,6 +101,14 @@ const receiveVoucherDebitSlice = createSlice({
                 item.amount = Number(((Number(item.qty) || 0) * unitPrice).toFixed(2));
             }
         },
+        updateReceiveVoucherDebitQty: (state, action: PayloadAction<{ key: number; qty: number }>) => {
+            const { key, qty } = action.payload;
+            const item = state.debitItems.find((item) => item.key === key);
+            if (item) {
+                item.qty = qty;
+                item.amount = Number(((Number(qty) || 0) * (Number(item.unitPrice) || 0)).toFixed(2));
+            }
+        },
         updateAllIntegratedUnitPrice: (
             state,
             action: PayloadAction<number | { expenseTotal: number; itemType?: "PRODUCT" | "RAW_MATERIAL" }>
@@ -148,6 +156,7 @@ export const {
     updateReceiveVoucherDebitItem,
     updateReceiveVoucherDebitUnitPrice,
     updateAllIntegratedUnitPrice,
+    updateReceiveVoucherDebitQty,
     clearReceiveVoucherDebitItems,
 } = receiveVoucherDebitSlice.actions;
 
