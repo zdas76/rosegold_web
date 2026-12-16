@@ -34,6 +34,7 @@ export const baseApi = createApi({
     "logs",
     "grade",
     "user",
+    "designation",
     "logToRaw",
     "worker",
     "logOrderVoucher",

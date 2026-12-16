@@ -1,39 +1,20 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useParams, useNavigate } from "react-router";
-import { Table, Button, Tag, InputNumber, Input, message, Descriptions } from "antd";
-import { ArrowLeftOutlined, EditOutlined, SaveOutlined, CloseOutlined, ReloadOutlined } from "@ant-design/icons";
-import { useGetPurchaseOrderByIdQuery, useUpdatePurchaseOrderMutation } from "../../../redux/features/journal/journal.api";
+import { Table, Button, Tag, Descriptions } from "antd";
+import { ArrowLeftOutlined, ReloadOutlined } from "@ant-design/icons";
+import { useGetPurchaseOrderByIdQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
 
 const PurchaseOrderDetails: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const [isEditing, setIsEditing] = useState(false);
     const { data: orderResponse, isLoading, isFetching, refetch } = useGetPurchaseOrderByIdQuery(
         Number(id),
-        { pollingInterval: isEditing ? 0 : 10000, skipPollingIfUnfocused: true }
+        { pollingInterval: 10000, skipPollingIfUnfocused: true }
     );
-    const [updatePurchaseOrder, { isLoading: isUpdating }] = useUpdatePurchaseOrderMutation();
-
-    const [editedItems, setEditedItems] = useState<any[]>([]);
-    const [invoiceNo, setInvoiceNo] = useState("");
 
     const order = orderResponse?.data;
-
-    useEffect(() => {
-        if (order && !isEditing) {
-            setEditedItems(
-                (order.purchaseOrder || []).map((item: any) => ({
-                    ...item,
-                    quantity: item.quantity,
-                    unitPrice: item.unitPrice,
-                    amount: item.amount,
-                }))
-            );
-            setInvoiceNo(order.invoiceNo || "");
-        }
-    }, [order, isEditing]);
 
     if (isLoading && !orderResponse) {
         return <Loading tip="Loading Purchase Order..." />;
@@ -43,47 +24,8 @@ const PurchaseOrderDetails: React.FC = () => {
         return <div className="text-center py-10 text-gray-500">Order not found</div>;
     }
 
-    const handleItemChange = (index: number, field: string, value: number | null) => {
-        setEditedItems((prev) =>
-            prev.map((item, i) => {
-                if (i !== index) return item;
-                const updated = { ...item, [field]: value };
-                if (field === "quantity" || field === "unitPrice") {
-                    updated.amount = (updated.quantity || 0) * (updated.unitPrice || 0);
-                }
-                return updated;
-            })
-        );
-    };
-
-    const handleSave = async () => {
-        const payload = {
-            invoiceNo,
-            purchaseOrder: editedItems.map((item: any) => ({
-                id: item.id,
-                quantity: item.quantity,
-                unitPrice: item.unitPrice,
-                amount: item.amount,
-            })),
-        };
-        const res = await updatePurchaseOrder({ id: Number(id), data: payload });
-        if ("data" in res && res.data?.success) {
-            message.success("Purchase order updated successfully");
-            setIsEditing(false);
-        } else {
-            message.error("Failed to update purchase order");
-        }
-    };
-
-    const handleCancel = () => {
-        setEditedItems(
-            (order.purchaseOrder || []).map((item: any) => ({ ...item }))
-        );
-        setInvoiceNo(order.invoiceNo || "");
-        setIsEditing(false);
-    };
-
-    const grandTotal = editedItems.reduce((sum: number, item: any) => sum + (item.amount || 0), 0);
+    const items = order.purchaseOrder || [];
+    const grandTotal = items.reduce((sum: number, item: any) => sum + (item.amount || 0), 0);
 
     const columns = [
         {
@@ -93,49 +35,26 @@ const PurchaseOrderDetails: React.FC = () => {
             render: (_: any, __: any, index: number) => index + 1,
         },
         {
-            title: "Product Name",
+            title: "Item name",
             key: "raWMaterial",
             render: (_: any, record: any) =>
                 record?.raWMaterial?.name ||
-                record?.product?.name
+                record?.product?.name ||
+                record?.packingMaterial?.name
         },
         {
             title: "Quantity",
             dataIndex: "quantity",
             key: "quantity",
             width: 120,
-            render: (value: number, _: any, index: number) =>
-                isEditing ? (
-                    <InputNumber
-                        min={0}
-                        precision={2}
-                        value={value}
-                        onChange={(v) => handleItemChange(index, "quantity", v)}
-                        controls={false}
-                        style={{ width: "100%" }}
-                    />
-                ) : (
-                    value?.toFixed(2) || "0.00"
-                ),
+            render: (value: number) => value?.toFixed(2) || "0.00",
         },
         {
             title: "Unit Price",
             dataIndex: "unitPrice",
             key: "unitPrice",
             width: 120,
-            render: (value: number, _: any, index: number) =>
-                isEditing ? (
-                    <InputNumber
-                        min={0}
-                        precision={2}
-                        value={value}
-                        onChange={(v) => handleItemChange(index, "unitPrice", v)}
-                        controls={false}
-                        style={{ width: "100%" }}
-                    />
-                ) : (
-                    value?.toFixed(2) || "0.00"
-                ),
+            render: (value: number) => value?.toFixed(2) || "0.00",
         },
         {
             title: "Amount",
@@ -168,31 +87,6 @@ const PurchaseOrderDetails: React.FC = () => {
                         onClick={() => refetch()}
                         title="Refresh"
                     />
-                    {isEditing ? (
-                        <>
-                            <Button
-                                icon={<SaveOutlined />}
-                                type="primary"
-                                onClick={handleSave}
-                                loading={isUpdating}
-                                style={{ background: "#2d1849", color: "white" }}
-                            >
-                                Save
-                            </Button>
-                            <Button icon={<CloseOutlined />} onClick={handleCancel}>
-                                Cancel
-                            </Button>
-                        </>
-                    ) : (
-                        <Button
-                            icon={<EditOutlined />}
-                            type="primary"
-                            onClick={() => setIsEditing(true)}
-                            style={{ background: "#2d1849", color: "white" }}
-                        >
-                            Edit
-                        </Button>
-                    )}
                 </div>
             </div>
 
@@ -218,29 +112,22 @@ const PurchaseOrderDetails: React.FC = () => {
                     <Descriptions.Item label="Address">
                         {order.party?.address || "-"}
                     </Descriptions.Item>
-                    <Descriptions.Item label="Invoice No">
-                        {isEditing ? (
-                            <Input
-                                value={invoiceNo}
-                                onChange={(e) => setInvoiceNo(e.target.value)}
-                                placeholder="Invoice number"
-                            />
-                        ) : (
-                            order.invoiceNo || "-"
-                        )}
-                    </Descriptions.Item>
                 </Descriptions>
             </div>
 
             <div className="bg-white rounded-lg p-4 shadow">
                 <h3 className="font-semibold mb-3">Order Items</h3>
                 <Table
-                    dataSource={editedItems}
+
+                    dataSource={items}
                     columns={columns}
                     rowKey="id"
                     pagination={false}
                     bordered
                     size="small"
+                    locale={{
+                        emptyText: "Requisition not accepted.",
+                    }}
                 />
                 <div className="flex justify-end mt-3">
                     <div className="text-right">

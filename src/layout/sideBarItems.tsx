@@ -6,17 +6,12 @@ import Product from '../pages/inventory/product/Product';
 import { BiCategory, BiCategoryAlt, BiPackage, BiParty, BiPurchaseTag, BiReceipt, BiStore, BiStoreAlt, BiUnite } from 'react-icons/bi';
 import Category from '../pages/masterData/category/Category';
 import SubCategory from '../pages/masterData/subCategory/SubCategory';
-import Vendors from '../pages/userManagement/vendor/Vendors';
 import Employee from '../pages/userManagement/employee/Employee';
 import RowMaterial from '../pages/inventory/rowMaterial/RowMaterial';
-import Settings from '../pages/Settings/Settings';
 import Unit from '../pages/masterData/unit/Unit';
-import PurchaseVoucher from '../pages/purchase/purchaseOrder/PurchaseOrderProductList';
 import AccountsItem from '../pages/accounts_Item/AccountsItem';
 import SalesVoucher from '../pages/transactions/salesVoucher/SalesVoucher';
 import BankAccount from '../pages/bank/bank';
-import ReceivedVoucher from '../pages/transactions/receivedVoucher/ReceivedVoucher';
-import PaymentVoucher from '../pages/transactions/paymentVoucher/PaymentVoucher';
 import { LuLogs, LuReceiptText } from 'react-icons/lu';
 import { GrAed } from 'react-icons/gr'; import { BsHr, BsJournal } from 'react-icons/bs';
 import ContraVoucher from '../pages/transactions/journalAndQantra/ContraVoucher';
@@ -30,6 +25,7 @@ import { ProductStockReport } from '../pages/production/createProduction/Product
 import Grade from '../pages/logManagement/grade/Grade';
 import LogCategory from '../pages/logManagement/logs/Logs';
 import { User } from '../pages/userManagement/user/User';
+import Designation from '../pages/userManagement/designation/Designation';
 import LogVoucherList from '../pages/logManagement/logOrder/LogVoucherList';
 import Hr from '../pages/HR/Hr';
 import LedgerReport from '../pages/reports/LedgerRepors';
@@ -64,13 +60,13 @@ import ExpenseVoucher from '../pages/accounts/expenseVoucher/ExpenseVoucher';
 import GiftVoucher from '../pages/accounts/giftVoucher/GiftVoucher';
 import ProductionCreationForm from '../pages/store RMPM/production/ProductionCreationForm';
 import ProductionVoucher from '../pages/store RMPM/production/ProductionVoucher';
-import PurchaseOrderRM from '../pages/purchase/purchaseOrder/PurchaseOrderRMList';
 import ProductIngredient from '../pages/inventory/productionIngredient/ProductIngredient';
 import PackingMaterial from '../pages/inventory/packingMaterial/PackingMaterial';
 import ProductionExpItem from '../pages/inventory/productionExpItem/ProductionExpItem';
 import ProductTransfer from '../pages/store RMPM/productTransfer/ProductTranser';
 import RequestRaw from '../pages/store RMPM/requestRaw/RequestRaw';
-import RawRequestAccept from '../pages/purchase/rawRequestAccept/RawRequestAccept';
+import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/PurchaseOrderInvenList';
+import RequestedInventory from '../pages/purchase/rawRequestAccept/RawRequestAccept';
 
 
 export const sideBarRoutes = [
@@ -135,6 +131,13 @@ export const sideBarRoutes = [
                 element: <User />,
                 icon: <UserAddOutlined />,
                 label: <Link to="/dashboard/user">User</Link>,
+            },
+            {
+                key: 'user_designation',
+                path: "/dashboard/designation",
+                element: <Designation />,
+                icon: <UserAddOutlined />,
+                label: <Link to="/dashboard/designation">Designation</Link>,
             }
         ]
     },
@@ -150,19 +153,19 @@ export const sideBarRoutes = [
         icon: <BiPurchaseTag />,
         label: "Purchase Department",
         children: [
+            // {
+            //     key: "Purchase_order_Product",
+            //     icon: <BsHr />,
+            //     element: <PurchaseVoucher />,
+            //     path: "/dashboard/purchase",
+            //     label: <Link to={`/dashboard/purchase`}>Requisition Product</Link>
+            // },
             {
-                key: "Purchase_order_Product",
+                key: "Purchase_order_inventory",
                 icon: <BsHr />,
-                element: <PurchaseVoucher />,
-                path: "/dashboard/purchase",
-                label: <Link to={`/dashboard/purchase`}>Requisition Product</Link>
-            },
-            {
-                key: "Purchase_order_Raw_Material",
-                icon: <BsHr />,
-                element: <PurchaseOrderRM />,
-                path: "/dashboard/purchase-rm",
-                label: <Link to={`/dashboard/purchase-rm`}>Requisition RMPM</Link>
+                element: <PurchaseOrderInvenList />,
+                path: "/dashboard/purchase-order-inventory",
+                label: <Link to={`/dashboard/purchase-order-inventory`}>Purchase Requisition</Link>
             },
 
             {
@@ -204,9 +207,9 @@ export const sideBarRoutes = [
             {
                 key: "raw_request",
                 icon: <MdRequestPage />,
-                element: <RawRequestAccept />,
-                path: "/dashboard/raw-request",
-                label: <Link to="/dashboard/raw-request">Raw Request</Link>
+                element: <RequestedInventory />,
+                path: "/dashboard/requsted-items",
+                label: <Link to="/dashboard/requsted-items">Requested Item</Link>
             },
         ]
     },

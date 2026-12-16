@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
 import { useDeleteUserMutation, useGetUsersQuery } from "../../../redux/features/auth/authApi"
 import CommonModal from "../../../components/modals/CommonModal";
 import { UserCreateForm } from "./UserCreateForm";
 import { useState } from "react";
-import { Button, Table } from "antd";
+import { Button, Table, Tag } from "antd";
 import Column from "antd/es/table/Column";
 import { TStauffUser } from "../../../types/types";
 import Swal from "sweetalert2";
@@ -15,7 +16,7 @@ export const User = () => {
   const [deleteUser] = useDeleteUserMutation()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { data, isLoading, isFetching } = useGetUsersQuery({})
-  const [editUserData, setEditUserData] = useState<{ name: string; email: string; phone: string; id: string } | null>(null)
+  const [editUserData, setEditUserData] = useState<TStauffUser | null>(null)
   const tableData = data?.data?.map((item: TStauffUser, idx: number) => {
     return {
       key: idx,
@@ -33,7 +34,7 @@ export const User = () => {
       confirmButtonText: "Yes, delete it!"
     }).then(async (result) => {
       if (result.isConfirmed) {
-        const res = await deleteUser(Number(id));
+        const res = await deleteUser(id);
         getResponse(res);
       }
     });
@@ -45,10 +46,10 @@ export const User = () => {
           <h1 className="font-bold text-lg md:text-xl m-0">User</h1>
         </div>
         <div>
-          <CommonModal title="Add Employee" btnClass="px-4 bg-slate-800 text-white py-2" isModalOpen={isModalOpen} btnText={
+          <CommonModal title="Add User" btnClass="px-4 bg-slate-800 text-white py-2" isModalOpen={isModalOpen} btnText={
             <span className="text-xs flex items-center gap-2">
               <FaPlus size={10} />
-              Add Employee
+              Add Users
             </span>}
             setIsModalOpen={setIsModalOpen}>
             <UserCreateForm setIsModalOpen={setIsModalOpen} />
@@ -60,7 +61,7 @@ export const User = () => {
         <Table dataSource={tableData} loading={isFetching || isLoading} className="" size="small">
           <Column title="Name" dataIndex="name" key="name" />
           <Column title="Email" dataIndex="email" key="email" className="font-bold" />
-          {/* <Column title="Role" dataIndex="role" key="role" render={(role) => <Tag>{role}</Tag>} /> */}
+          <Column title="Role" dataIndex="role" key="role" render={(role) => <Tag>{role}</Tag>} />
           <Column title="Mobile" dataIndex="phone" key="Mobile" />
           <Column title="Action" render={(item) => {
             return <div className="space-x-2 text-lg flex gap-2 items-center">

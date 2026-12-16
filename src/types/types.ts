@@ -378,11 +378,38 @@ export type TRawMaterialsitem = {
     };
 }
 
+export const UserRole = {
+    SUPER_ADMIN: 'SUPER_ADMIN',
+    ADMIN1: 'ADMIN1',
+    ADMIN2: 'ADMIN2',
+    PRODUCTION: 'PRODUCTION',
+    PURCHSE: 'PURCHSE',
+    FG_STORE: 'FG_STORE',
+    ACCOUNTS: 'ACCOUNTS',
+    MARKETING: 'MARKETING',
+    SALES: 'SALES',
+} as const;
+
+export type TUserRole = typeof UserRole[keyof typeof UserRole];
+
 export type TStauffUser = {
+    id?: string;
     name: string;
     email: string;
     password?: string;
-    phone: number;
+    phone: string;
+    role: TUserRole;
+    designationId?: number;
+    designation?: TDesignation;
+}
+
+export type TDesignation = {
+    id: number;
+    name: string;
+    qualification?: string | null;
+    responsibility?: string | null;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 

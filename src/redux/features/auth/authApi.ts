@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TParty, TWorker } from "../../../types/types";
+import { TDesignation, TParty, TUserRole, TWorker } from "../../../types/types";
 import { baseApi } from "../../api/baseApi";
 
 const authApi = baseApi.injectEndpoints({
@@ -114,7 +114,14 @@ const authApi = baseApi.injectEndpoints({
         }),
         // -------------------------------------- users related -------------------------------
         addUser: builder.mutation({
-            query: (data: { name: string; password?: string; phone: number; email: string }) => {
+            query: (data: {
+                name: string;
+                password?: string;
+                phone: string;
+                email: string;
+                role: TUserRole;
+                designationId: number;
+            }) => {
                 return {
                     url: "/user",
                     method: "POST",
@@ -132,20 +139,63 @@ const authApi = baseApi.injectEndpoints({
             },
             providesTags: ["user"]
         }),
+        getUserById: builder.query({
+            query: (id: string) => ({
+                url: `/user/${id}`,
+                method: "GET",
+            }),
+            providesTags: ["user"],
+        }),
         updateUser: builder.mutation({
-            query: (info: { name?: string; phone?: string; email?: string; id: number }) => ({
+            query: (info: { data: {
+                name?: string;
+                phone?: string;
+                email?: string;
+                role?: TUserRole;
+                designationId?: number;
+            }; id: string }) => ({
                 url: `/user/${info.id}`,
                 method: "PUT",
-                body: info,
+                body: info.data,
             }),
             invalidatesTags: ["user"],
         }),
         deleteUser: builder.mutation({
-            query: (id: number) => ({
+            query: (id: string) => ({
                 url: `/user/${id}`,
                 method: "DELETE"
             }),
             invalidatesTags: ["user"]
+        }),
+        getDesignations: builder.query({
+            query: () => ({
+                url: "/designation",
+                method: "GET",
+            }),
+            providesTags: ["designation"],
+        }),
+        addDesignation: builder.mutation({
+            query: (data: Omit<TDesignation, "id" | "createdAt" | "updatedAt">) => ({
+                url: "/designation",
+                method: "POST",
+                body: data,
+            }),
+            invalidatesTags: ["designation"],
+        }),
+        updateDesignation: builder.mutation({
+            query: (info: { data: Omit<TDesignation, "id" | "createdAt" | "updatedAt">; id: number }) => ({
+                url: `/designation/${info.id}`,
+                method: "PUT",
+                body: info.data,
+            }),
+            invalidatesTags: ["designation"],
+        }),
+        deleteDesignation: builder.mutation({
+            query: (id: number) => ({
+                url: `/designation/${id}`,
+                method: "DELETE",
+            }),
+            invalidatesTags: ["designation"],
         }),
 
         // -------------------------------------- worker related -------------------------------
@@ -203,11 +253,16 @@ export const {
     useUpdateEmployeeMutation,
     useAddUserMutation,
     useGetUsersQuery,
+    useGetUserByIdQuery,
     useAddWorkerMutation,
     useGetWorkersQuery,
     useGetWorkerQuery,
     useUpdateWorkerMutation,
     useDeleteWorkerMutation,
     useUpdateUserMutation,
-    useDeleteUserMutation
+    useDeleteUserMutation,
+    useGetDesignationsQuery,
+    useAddDesignationMutation,
+    useUpdateDesignationMutation,
+    useDeleteDesignationMutation
 } = authApi
