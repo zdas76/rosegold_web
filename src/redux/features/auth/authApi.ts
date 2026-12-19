@@ -14,16 +14,15 @@ const authApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         Login: builder.mutation<
             AuthTokenResponse,
-            { email: string; password: string }
-        >({
-            query: (info: { email: string; password: string }) => {
-                return {
-                    url: "/auth/login",
-                    method: 'POST',
-                    body: info
+            { email: string; password: string }>({
+                query: (info: { email: string; password: string }) => {
+                    return {
+                        url: "/auth/login",
+                        method: 'POST',
+                        body: info
+                    }
                 }
-            }
-        }),
+            }),
         RefreshToken: builder.mutation<AuthTokenResponse, void>({
             query: () => ({
                 url: "/auth/refresh-token",
@@ -31,44 +30,7 @@ const authApi = baseApi.injectEndpoints({
             }),
         }),
         // ---------------------------------- employee related ---------------------------------
-        getEmployee: builder.query({
-            query: () => {
-                return {
-                    url: `/employee`,
-                    method: "GET"
-                }
-            },
-            providesTags: ["employee"]
-        }),
-        createEmployee: builder.mutation({
-            query: (formData) => {
-                return {
-                    url: `/employee/create-employee`,
-                    method: 'POST',
-                    body: formData
-                }
-            },
-            invalidatesTags: ["employee"]
-        }),
-        deleteEmployee: builder.mutation({
-            query: (id: number) => {
-                return {
-                    url: `/employee/${id}`,
-                    method: 'DELETE',
-                }
-            },
-            invalidatesTags: ["employee"]
-        }),
-        updateEmployee: builder.mutation({
-            query: (info: { data: any; id: number }) => {
-                return {
-                    url: `/employee/${info?.id}`,
-                    method: 'PUT',
-                    body: info?.data
-                }
-            },
-            invalidatesTags: ["employee"]
-        }),
+      
         //---------------------------------------- parties realted apis
         getParties: builder.query({
             query: (info: { partyType?: string; searchTerm?: string; sortBy?: string; sortOrder?: string; page?: number; limit?: number }) => {
@@ -164,13 +126,15 @@ const authApi = baseApi.injectEndpoints({
             providesTags: ["user"],
         }),
         updateUser: builder.mutation({
-            query: (info: { data: {
-                name?: string;
-                phone?: string;
-                email?: string;
-                role?: TUserRole;
-                designationId?: number;
-            }; id: string }) => ({
+            query: (info: {
+                data: {
+                    name?: string;
+                    phone?: string;
+                    email?: string;
+                    role?: TUserRole;
+                    designationId?: number;
+                }; id: string
+            }) => ({
                 url: `/user/${info.id}`,
                 method: "PUT",
                 body: info.data,
@@ -261,14 +225,10 @@ const authApi = baseApi.injectEndpoints({
 export const {
     useLoginMutation,
     useRefreshTokenMutation,
-    useGetEmployeeQuery,
-    useCreateEmployeeMutation,
     useGetPartiesQuery,
     useAddPartyMutation,
     useDeletePartyMutation,
     useUpdatePartyMutation,
-    useDeleteEmployeeMutation,
-    useUpdateEmployeeMutation,
     useAddUserMutation,
     useGetUsersQuery,
     useGetUserByIdQuery,

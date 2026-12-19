@@ -6,7 +6,6 @@ import Product from '../pages/inventory/product/Product';
 import { BiCategory, BiCategoryAlt, BiPackage, BiParty, BiPurchaseTag, BiReceipt, BiStore, BiStoreAlt, BiUnite } from 'react-icons/bi';
 import Category from '../pages/masterData/category/Category';
 import SubCategory from '../pages/masterData/subCategory/SubCategory';
-import Employee from '../pages/userManagement/employee/Employee';
 import RowMaterial from '../pages/inventory/rowMaterial/RowMaterial';
 import Unit from '../pages/masterData/unit/Unit';
 import AccountsItem from '../pages/accounts_Item/AccountsItem';
@@ -111,13 +110,6 @@ export const sideBarRoutes = [
         icon: <UserAddOutlined />,
         label: "User Management",
         children: [
-            {
-                key: 'user_employee',
-                path: "/dashboard/employee",
-                element: <Employee />,
-                icon: <UserAddOutlined />,
-                label: <Link to="/dashboard/employee">Employee</Link>,
-            },
             // {
             //     key: 'user_worker',
             //     path: "/dashboard/worker",

@@ -11,14 +11,13 @@ import { FaCircleUser } from 'react-icons/fa6';
 import logo from "/logo.png"
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
 import { clearCredentials } from '../redux/features/auth/authSlice';
-import { clearDepartment } from '../redux/features/department/departmentSlice';
 import { baseApi } from '../redux/api/baseApi';
 import { toast } from 'sonner';
 import '../App.css'
 const { Header, Sider, Content } = Layout;
 import useOnlineStatus from '../hook/useOnlineStatus';
 import { filterSidebarRoutes } from '../utils/routeAccess';
-import { TrouteItems } from '../types/types';
+import { TrouteItems, TUserRole } from '../types/types';
 
 const MainLayout: React.FC = () => {
     const user = useAppSelector(state => state.auth.user)
@@ -29,7 +28,6 @@ const MainLayout: React.FC = () => {
 
     const handleLogout = () => {
         dispatch(clearCredentials())
-        dispatch(clearDepartment())
         dispatch(baseApi.util.resetApiState())
         toast.success("Signed out on this device")
         navigate("/login", { replace: true })
@@ -66,7 +64,7 @@ const MainLayout: React.FC = () => {
                             // sidebar items
                             items={filterSidebarRoutes(
                                 sideBarRoutes as TrouteItems[],
-                                user?.role,
+                                user?.role as TUserRole,
                             )}
                         />
                     </Sider>

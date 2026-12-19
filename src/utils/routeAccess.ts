@@ -1,4 +1,5 @@
-import type { TrouteItems, TUserRole } from "../types/types";
+import type { TrouteItems } from "../types/types";
+import type { TUserRole } from "../types/types";
 
 export const getRequestedPath = (state: unknown): string | undefined => {
     if (typeof state !== "object" || state === null || !("from" in state)) {
@@ -27,6 +28,17 @@ export const hasRoleAccess = (
     allowedRoles?: TUserRole[],
 ) => allowedRoles === undefined || (role !== undefined && allowedRoles.includes(role));
 
+export const hasDepartmentAccess = (
+    department: string | null | undefined,
+    allowedDepartments?: string[],
+) => allowedDepartments === undefined || (
+    department !== null &&
+    department !== undefined &&
+    allowedDepartments.some((allowedDepartment) =>
+        allowedDepartment.toUpperCase() === department.toUpperCase()
+    )
+);
+
 export const combineAllowedRoles = (
     parentRoles?: TUserRole[],
     routeRoles?: TUserRole[],
@@ -42,11 +54,32 @@ export const combineAllowedRoles = (
     return parentRoles.filter((role) => routeRoles.includes(role));
 };
 
+export const combineAllowedDepartments = (
+    parentDepartments?: string[],
+    routeDepartments?: string[],
+) => {
+    if (parentDepartments === undefined) {
+        return routeDepartments;
+    }
+
+    if (routeDepartments === undefined) {
+        return parentDepartments;
+    }
+
+    return parentDepartments.filter((parentDepartment) =>
+        routeDepartments.some((routeDepartment) =>
+            parentDepartment.toUpperCase() === routeDepartment.toUpperCase()
+        )
+    );
+};
+
 export const filterSidebarRoutes = (
     routes: TrouteItems[],
-    role: TUserRole | undefined,
+    role: TUserRole | undefined
 ): TrouteItems[] => routes.flatMap((route) => {
-    if (!hasRoleAccess(role, route.allowedRoles)) {
+    if (
+        !hasRoleAccess(role, route.allowedRoles)
+    ) {
         return [];
     }
 

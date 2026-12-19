@@ -17,7 +17,6 @@ import { FaBoxOpen, FaCartFlatbed } from 'react-icons/fa6';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
-import { setDepartment, TDepartment, selectCurrentDepartment } from '../../redux/features/department/departmentSlice';
 import { departmentOptions } from '../store RMPM/productTransfer/types';
 
 interface TRecentOrder {
@@ -146,15 +145,10 @@ const columns: ColumnsType<TRecentOrder> = [
 const Home = () => {
     const dispatch = useAppDispatch();
     const user = useAppSelector(state => state.auth.user);
-    const department = useAppSelector(selectCurrentDepartment);
     const hour = dayjs().hour();
     const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
     const today = dayjs().format('dddd, DD MMMM YYYY');
 
-    const handleDepartmentChange = (value: TDepartment) => {
-        dispatch(setDepartment(value));
-        toast.success(`Department switched to ${value}`);
-    };
 
     return (
         <div className="space-y-6">
@@ -165,19 +159,6 @@ const Home = () => {
                         {greeting}, <span className="text-gold-600">{user?.name || 'there'}</span> 👋
                     </h1>
                     <p className="text-slate-400 text-sm mt-1 mb-0">{today}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 bg-brand-50 text-brand-700 px-3 py-1.5 rounded-lg text-sm font-semibold">
-                        <FaBuilding className="text-gold-600" />
-                        <span>Department:</span>
-                        <Select<TDepartment>
-                            value={department ?? undefined}
-                            placeholder="Select Department"
-                            options={departmentOptions}
-                            onChange={handleDepartmentChange}
-                            style={{ minWidth: 160 }}
-                        />
-                    </div>
                 </div>
             </div>
 

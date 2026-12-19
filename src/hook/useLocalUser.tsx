@@ -5,10 +5,10 @@ import { selectCurrentDepartment } from "../redux/features/department/department
 export const useLocalUser = () => {
     const user = useAppSelector((state) => state.auth.user);
     const token = useAppSelector((state) => state.auth.token);
-    const department = useAppSelector(selectCurrentDepartment);
+    // const department = useAppSelector(selectCurrentDepartment);
 
     return {
-        department: (department || "") as Department | string,
+        // department: (department || "") as Department | string,
         user,
         token
     };

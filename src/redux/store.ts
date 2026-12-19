@@ -6,10 +6,7 @@ import persistReducer from 'redux-persist/es/persistReducer';
 import { createMigrate } from 'redux-persist';
 import { FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE } from 'redux-persist';
 import { persistStore } from 'redux-persist';
-import logOrderReducer from './features/logAndGrade/logOrderSlice'
 import authReducer from './features/auth/authSlice';
-import departmentReducer from './features/department/departmentSlice';
-import logOrderVoucher from './features/logAndGrade/logOrderVoucherSlice'
 import purchaseOrderRMReducer from './features/purchaseOrder/purchaseOrderRMSlice'
 import purchaseCreditReducer from './features/purchaseOrder/purchaseCreditSlice'
 import receiveVoucherDebitReducer from './features/purchaseReceiveVoucher/purchaseReceiveVoucherDebitSlice'
@@ -44,20 +41,13 @@ const departmentPersistConfig = {
     key: "department",
     storage,
 }
-const LogOrderConfig = {
-    key: "logOrder",
-    storage,
-}
+
 const persistAuthReducer = persistReducer(persistConfig, authReducer)
-const persistDepartmentReducer = persistReducer(departmentPersistConfig, departmentReducer)
-const logOrderPersist = persistReducer(LogOrderConfig, logOrderVoucher)
+
 export const store = configureStore({
     reducer: {
         [baseApi.reducerPath]: baseApi.reducer,
         auth: persistAuthReducer,
-        department: persistDepartmentReducer,
-        logOrder: logOrderReducer,
-        logVoucher: logOrderPersist,
         purchaseOrderRM: purchaseOrderRMReducer,
         purchaseCredit: purchaseCreditReducer,
         receiveVoucherDebit: receiveVoucherDebitReducer,
