@@ -28,58 +28,14 @@ export const hasRoleAccess = (
     allowedRoles?: TUserRole[],
 ) => allowedRoles === undefined || (role !== undefined && allowedRoles.includes(role));
 
-export const hasDepartmentAccess = (
-    department: string | null | undefined,
-    allowedDepartments?: string[],
-) => allowedDepartments === undefined || (
-    department !== null &&
-    department !== undefined &&
-    allowedDepartments.some((allowedDepartment) =>
-        allowedDepartment.toUpperCase() === department.toUpperCase()
-    )
-);
-
-export const combineAllowedRoles = (
-    parentRoles?: TUserRole[],
-    routeRoles?: TUserRole[],
-) => {
-    if (parentRoles === undefined) {
-        return routeRoles;
-    }
-
-    if (routeRoles === undefined) {
-        return parentRoles;
-    }
-
-    return parentRoles.filter((role) => routeRoles.includes(role));
-};
-
-export const combineAllowedDepartments = (
-    parentDepartments?: string[],
-    routeDepartments?: string[],
-) => {
-    if (parentDepartments === undefined) {
-        return routeDepartments;
-    }
-
-    if (routeDepartments === undefined) {
-        return parentDepartments;
-    }
-
-    return parentDepartments.filter((parentDepartment) =>
-        routeDepartments.some((routeDepartment) =>
-            parentDepartment.toUpperCase() === routeDepartment.toUpperCase()
-        )
-    );
-};
 
 export const filterSidebarRoutes = (
     routes: TrouteItems[],
     role: TUserRole | undefined
 ): TrouteItems[] => routes.flatMap((route) => {
-    if (
-        !hasRoleAccess(role, route.allowedRoles)
-    ) {
+    const { allowedRoles, ...menuItem } = route;
+
+    if (!hasRoleAccess(role, allowedRoles)) {
         return [];
     }
 
@@ -91,5 +47,5 @@ export const filterSidebarRoutes = (
         return [];
     }
 
-    return [{ ...route, children }];
+    return [{ ...menuItem, children }];
 });

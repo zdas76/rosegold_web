@@ -1,16 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import {
   Card,
-  Descriptions,
   Table,
   Tag,
   Button,
   Spin,
   Empty,
-  DatePicker,
-  Select,
   Tooltip,
   Row,
   Col,
@@ -21,7 +18,6 @@ import {
   RiseOutlined,
   ReloadOutlined,
   PrinterOutlined,
-  SwapOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
@@ -31,40 +27,11 @@ import {
   useGetPackingMaterialStockReportByIdQuery,
 } from '../../../redux/features/packingMaterials/packingMaterials.api';
 import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
-
-interface LedgerItem {
-  id: number;
-  date: string;
-  packingMaterialId?: number;
-  transactionId?: number | string | null;
-  department?: string;
-  unitPrice?: number | string;
-  integratedUnitPrice?: number | string;
-  perUnitQty?: number | string;
-  perUnitCost?: number | string;
-  quantityAdd: number;
-  quantityLess: number;
-  debitAmount: number;
-  creditAmount: number;
-  integratedDebitAmount?: number;
-  integratedCreditAmount?: number;
-  quantityBalance?: number;
-  amountBalance?: number;
-  isOpening?: boolean;
-  status?: string;
-  chronoIndex?: number;
-}
+import type { LedgerItem } from './PackingMaterialStockReportDetails.types';
 
 export const PackingMaterialStockReportDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-
-  // Filters & State
-  const [startDate, setStartDate] = useState<string>('');
-  const [endDate, setEndDate] = useState<string>('');
-  const [selectedDept, setSelectedDept] = useState<string>('ALL');
-  const [selectedType, setSelectedType] = useState<string>('ALL');
-  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
   const {
     data: reportResponse,
@@ -72,7 +39,7 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
     isFetching: isReportFetching,
     refetch,
   } = useGetPackingMaterialStockReportByIdQuery(
-    { id: id!, startDate, endDate },
+    { id: id! },
     { skip: !id }
   );
 
@@ -115,10 +82,6 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
     return Array.isArray(list) ? list : [];
   }, [reportResponse]);
 
-  // Base opening values
-  const baseOpeningQty = useMemo(() => Number(pm?.quantity ?? 0), [pm]);
-  const baseOpeningAmount = useMemo(() => Number(pm?.openingAmount ?? 0), [pm]);
-
   // Step 1: Calculate chronological running balance (oldest to newest)
   const chronologicalReports = useMemo(() => {
     // Sort ascending by date and id for accurate running totals
@@ -151,7 +114,6 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         key: item.id || `ledger-${idx + 1}`,
         chronoIndex: idx + 1,
         date: item.date || item.createdAt,
-        department: item.department,
         transactionId: item.transactionId,
         unitPrice: uPrice,
         integratedUnitPrice: intUPrice,
@@ -165,12 +127,11 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         integratedCreditAmount: intCredit,
         quantityBalance: runningQty,
         amountBalance: runningAmount,
-        isOpening: Boolean(item.isOpening),
       };
     });
-  }, [rawReports, baseOpeningQty, baseOpeningAmount]);
+  }, [rawReports]);
 
-  // Overall Ledger Totals (all records before UI department/type filtering)
+  // Overall ledger totals across all records
   const overallTotals = useMemo(() => {
     const totals = rawReports.reduce(
       (acc, item: any) => {
@@ -203,54 +164,11 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
       closingAmount,
       avgCostPerUnit,
     };
-  }, [rawReports, baseOpeningQty, baseOpeningAmount, pm]);
+  }, [rawReports, pm]);
 
-  // Step 2: Apply department, type, and sort filters
   const displayedReports = useMemo(() => {
-    let filtered = chronologicalReports.filter((item) => {
-      // Department filter
-      if (selectedDept !== 'ALL') {
-        if (item.department !== selectedDept) return false;
-      }
-
-      // Type filter
-      if (selectedType === 'IN' && item.quantityAdd <= 0) return false;
-      if (selectedType === 'OUT' && item.quantityLess <= 0) return false;
-      if (selectedType === 'OPENING' && !item.isOpening) return false;
-
-      return true;
-    });
-
-    // Apply sort order
-    if (sortOrder === 'desc') {
-      filtered = [...filtered].reverse();
-    }
-
-    return filtered;
-  }, [chronologicalReports, selectedDept, selectedType, sortOrder]);
-
-  // Subtotal for currently displayed/filtered records
-  const filteredSubtotals = useMemo(() => {
-    return displayedReports.reduce(
-      (acc, item) => {
-        acc.quantityAdd += item.quantityAdd;
-        acc.quantityLess += item.quantityLess;
-        acc.debitAmount += item.debitAmount;
-        acc.integratedDebitAmount += Number(item.integratedDebitAmount ?? 0);
-        acc.creditAmount += item.creditAmount;
-        acc.integratedCreditAmount += Number(item.integratedCreditAmount ?? 0);
-        return acc;
-      },
-      {
-        quantityAdd: 0,
-        quantityLess: 0,
-        debitAmount: 0,
-        integratedDebitAmount: 0,
-        creditAmount: 0,
-        integratedCreditAmount: 0,
-      }
-    );
-  }, [displayedReports]);
+    return [...chronologicalReports].reverse();
+  }, [chronologicalReports]);
 
   // Stock alert threshold status
   const alertThreshold = pm?.alertQuantity != null ? Number(pm.alertQuantity) : null;
@@ -259,14 +177,6 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
   // Print handler
   const handlePrint = () => {
     window.print();
-  };
-
-  const handleResetFilters = () => {
-    setStartDate('');
-    setEndDate('');
-    setSelectedDept('ALL');
-    setSelectedType('ALL');
-    setSortOrder('desc');
   };
 
   const columns: ColumnsType<LedgerItem> = [
@@ -551,42 +461,43 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         }
       `}</style>
 
-      {/* Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-xl px-4 py-3 shadow-xs border border-gray-100 no-print">
-        <div className="flex items-center space-x-3">
+      {/* Top Header */}
+      <div className="flex flex-col gap-4 rounded-2xl border border-gray-100 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center sm:justify-between no-print">
+        <div className="flex min-w-0 items-start gap-3">
           <Button
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate(-1)}
-            className="rounded-full shadow-xs hover:shadow-sm"
+            aria-label="Go back"
+            className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border-gray-200 text-gray-600"
           />
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-gray-800 m-0">
-                Packing Material Stock Ledger Details
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="m-0 text-xl font-bold text-gray-900">
+                Packing Material Stock Ledger
               </h1>
               <Tag
                 color={pm.status === 'ACTIVE' ? 'success' : 'default'}
-                className="text-xs px-2 py-0.5 rounded-full"
+                className="m-0 rounded-full px-2 py-0.5 text-xs font-semibold"
               >
                 {pm.status || 'ACTIVE'}
               </Tag>
               {isLowStock && (
-                <Tag color="error" icon={<WarningOutlined />} className="text-xs">
+                <Tag color="error" icon={<WarningOutlined />} className="m-0 rounded-full px-2 py-0.5 text-xs font-semibold">
                   Low Stock Alert
                 </Tag>
               )}
             </div>
-            <p className="text-xs text-gray-500 m-0">
-              Complete inventory valuation, movement history, and audit ledger
+            <p className="m-0 mt-1 text-sm text-gray-500">
+              {pm.name} <span className="mx-1 text-gray-300">·</span> {unitName}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
           <Button
             icon={<ReloadOutlined spin={isReportFetching} />}
             onClick={() => refetch()}
-            size="middle"
+            className="h-9 rounded-lg px-3 text-xs font-semibold"
           >
             Refresh
           </Button>
@@ -594,9 +505,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
             type="primary"
             icon={<PrinterOutlined />}
             onClick={handlePrint}
-            className="bg-blue-600 hover:bg-blue-700"
+            className="h-9 rounded-lg px-4 text-xs font-semibold"
           >
-            Print / Export PDF
+            Print Report
           </Button>
         </div>
       </div>
@@ -611,35 +522,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
 
       {/* Metric Cards Row */}
       <Row gutter={[12, 12]} className="no-print">
-        {/* Card 1: Opening Balance */}
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-amber-50/60 to-white">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs text-amber-700 font-semibold uppercase tracking-wider mb-1">
-                  Opening Balance
-                </p>
-                <p className="text-xl font-black text-amber-900 m-0 font-mono">
-                  {baseOpeningQty.toLocaleString()}{' '}
-                  <span className="text-xs font-medium text-amber-700">{unitName}</span>
-                </p>
-                <p className="text-xs text-amber-800 font-mono mt-1 mb-0 font-semibold">
-                  ৳ {baseOpeningAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </p>
-              </div>
-              <div className="bg-amber-100 text-amber-800 p-2 rounded-lg text-xs font-semibold">
-                Initial
-              </div>
-            </div>
-            <div className="text-[11px] text-gray-500 mt-2 border-t border-amber-100/80 pt-1.5">
-              Dated: {pm.openingDate ? dayjs(pm.openingDate).format('DD MMM YYYY') : 'Initial Setup'}
-            </div>
-          </Card>
-        </Col>
-
-        {/* Card 2: Total Received (In) */}
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-emerald-50/60 to-white">
+        {/* Total Received (In) */}
+        <Col xs={24} sm={12} lg={8}>
+          <Card size="small" className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-emerald-50/60 to-white">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs text-emerald-700 font-semibold uppercase tracking-wider mb-1">
@@ -669,9 +554,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
           </Card>
         </Col>
 
-        {/* Card 3: Total Issued (Out) */}
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-rose-50/60 to-white">
+        {/* Total Issued (Out) */}
+        <Col xs={24} sm={12} lg={8}>
+          <Card size="small" className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-rose-50/60 to-white">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs text-rose-700 font-semibold uppercase tracking-wider mb-1">
@@ -701,9 +586,9 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
           </Card>
         </Col>
 
-        {/* Card 4: Closing Balance (Current Stock) */}
-        <Col xs={24} sm={12} lg={6}>
-          <Card className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-blue-50/70 to-indigo-50/40">
+        {/* Closing Balance (Current Stock) */}
+        <Col xs={24} sm={12} lg={8}>
+          <Card size="small" className="rounded-xl border border-gray-100 shadow-xs hover:shadow-sm transition-shadow h-full bg-linear-to-br from-blue-50/70 to-indigo-50/40">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs text-blue-700 font-semibold uppercase tracking-wider mb-1">
@@ -740,117 +625,19 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Material Specification Details */}
-      <Card className="shadow-xs rounded-xl border border-gray-100 overflow-hidden">
-        <Descriptions
-          column={4}
-          size="small"
-          layout="vertical"
-          className="m-0 p-0"
-        >
-          <Descriptions.Item label={<span className="text-gray-400 text-xs">Material Name</span>}>
-            <span className="text-sm font-bold text-gray-900">{pm.name}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={<span className="text-gray-400 text-xs">Unit Type</span>}>
-            <span className="text-sm font-semibold text-gray-700">{unitName}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={<span className="text-gray-400 text-xs">Base Unit Price</span>}>
-            <span className="text-sm font-bold text-gray-800 font-mono">
-              ৳ {Number(pm.unitPrice || 0).toLocaleString()}
-            </span>
-          </Descriptions.Item>
-          <Descriptions.Item label={<span className="text-gray-400 text-xs">Opening Date</span>}>
-            <span className="text-sm text-gray-700 font-medium">
-              {pm.openingDate ? dayjs(pm.openingDate).format('DD MMM YYYY') : '-'}
-            </span>
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
-
-      {/* Transaction History & Filter Section */}
+      {/* Transaction History */}
       <Card
         title={
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 py-1">
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-gray-800">
-                Ledger Transaction History
-              </span>
-              <Tag color="cyan" className="rounded-full px-2 text-xs">
-                {displayedReports.length} {displayedReports.length === 1 ? 'Entry' : 'Entries'}
-              </Tag>
+          <div className="flex items-center justify-between gap-3 py-1">
+            <div>
+              <span className="text-base font-bold text-gray-800">Ledger Transaction History</span>
+              <p className="m-0 mt-0.5 text-xs font-normal text-gray-500">
+                Complete movement history, newest first
+              </p>
             </div>
-
-            {/* Filter Controls */}
-            <div className="flex flex-wrap items-center gap-2 no-print">
-              {/* Department Filter */}
-              <Select
-                size="small"
-                value={selectedDept}
-                onChange={setSelectedDept}
-                style={{ width: 140 }}
-                options={[
-                  { label: 'All Departments', value: 'ALL' },
-                  { label: 'RMPM Store', value: 'RMPM_STORE' },
-                  { label: 'Production', value: 'PRODUCTION' },
-                ]}
-              />
-
-              {/* Movement Type Filter */}
-              <Select
-                size="small"
-                value={selectedType}
-                onChange={setSelectedType}
-                style={{ width: 130 }}
-                options={[
-                  { label: 'All Types', value: 'ALL' },
-                  { label: 'Stock In (+)', value: 'IN' },
-                  { label: 'Stock Out (-)', value: 'OUT' },
-                  { label: 'Opening Only', value: 'OPENING' },
-                ]}
-              />
-
-              {/* Date Filters */}
-              <DatePicker
-                placeholder="Start Date"
-                size="small"
-                value={startDate ? dayjs(startDate) : null}
-                onChange={(e) => setStartDate(e?.format('YYYY-MM-DD') || '')}
-                className="w-32"
-              />
-              <DatePicker
-                placeholder="End Date"
-                size="small"
-                value={endDate ? dayjs(endDate) : null}
-                onChange={(e) => setEndDate(e?.format('YYYY-MM-DD') || '')}
-                className="w-32"
-              />
-
-              {/* Sort Order Toggle */}
-              <Button
-                size="small"
-                icon={<SwapOutlined rotate={90} />}
-                onClick={() => setSortOrder(sortOrder === 'desc' ? 'asc' : 'desc')}
-                title="Toggle Sort Order"
-              >
-                {sortOrder === 'desc' ? 'Newest First' : 'Oldest First'}
-              </Button>
-
-              {/* Reset Button */}
-              {(startDate ||
-                endDate ||
-                selectedDept !== 'ALL' ||
-                selectedType !== 'ALL' ||
-                sortOrder !== 'desc') && (
-                  <Button
-                    size="small"
-                    icon={<ReloadOutlined />}
-                    onClick={handleResetFilters}
-                    danger
-                  >
-                    Reset
-                  </Button>
-                )}
-            </div>
+            <Tag color="cyan" className="m-0 shrink-0 rounded-full px-2.5 text-xs font-semibold">
+              {displayedReports.length} {displayedReports.length === 1 ? 'Entry' : 'Entries'}
+            </Tag>
           </div>
         }
         className="shadow-xs rounded-xl border border-gray-100"
@@ -871,40 +658,40 @@ export const PackingMaterialStockReportDetails: React.FC = () => {
           bordered={false}
           size="middle"
           rowClassName="hover:bg-blue-50/30 transition-colors"
-          locale={{ emptyText: 'No transactions found for the selected criteria' }}
+          locale={{ emptyText: 'No transaction history available' }}
           summary={() => (
             <Table.Summary fixed>
               <Table.Summary.Row className="bg-amber-50/90 font-bold text-xs border-t border-amber-200">
                 <Table.Summary.Cell index={0} colSpan={4} className="text-center font-bold text-amber-900">
-                  Filtered Subtotal ({displayedReports.length} records)
+                  Ledger Total ({displayedReports.length} records)
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={1} className="text-right font-bold text-emerald-700 font-mono">
-                  +{filteredSubtotals.quantityAdd.toLocaleString()}
+                  +{overallTotals.quantityAdd.toLocaleString()}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={2} className="text-right font-bold text-rose-700 font-mono">
-                  -{filteredSubtotals.quantityLess.toLocaleString()}
+                  -{overallTotals.quantityLess.toLocaleString()}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={3} className="text-right font-extrabold text-blue-900 font-mono text-sm">
-                  {(filteredSubtotals.quantityAdd - filteredSubtotals.quantityLess).toLocaleString()} {unitName}
+                  {(overallTotals.quantityAdd - overallTotals.quantityLess).toLocaleString()} {unitName}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={4} className="text-right font-bold text-emerald-800 font-mono">
-                  ৳ {filteredSubtotals.debitAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ৳ {overallTotals.debitAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={5} className="text-right font-bold text-rose-800 font-mono">
-                  ৳ {filteredSubtotals.creditAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ৳ {overallTotals.creditAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={6} className="text-right font-bold text-purple-800 font-mono">
-                  ৳ {filteredSubtotals.integratedDebitAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ৳ {overallTotals.integratedDebitAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell index={7} className="text-right font-bold text-purple-800 font-mono">
-                  ৳ {filteredSubtotals.integratedCreditAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ৳ {overallTotals.integratedCreditAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Table.Summary.Cell>
                 <Table.Summary.Cell
                   index={8}
-                  className={`text-right font-black font-mono text-sm ${(filteredSubtotals.debitAmount - filteredSubtotals.creditAmount) >= 0 ? 'text-emerald-800' : 'text-rose-700'
+                  className={`text-right font-black font-mono text-sm ${(overallTotals.debitAmount - overallTotals.creditAmount) >= 0 ? 'text-emerald-800' : 'text-rose-700'
                     }`}
                 >
-                  ৳ {(filteredSubtotals.debitAmount - filteredSubtotals.creditAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  ৳ {(overallTotals.debitAmount - overallTotals.creditAmount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </Table.Summary.Cell>
               </Table.Summary.Row>
             </Table.Summary>

@@ -46,7 +46,6 @@ const MainLayout: React.FC = () => {
             });
         }
     }, [isOnline]);
-
     return (
         <>
             <Layout style={{ height: "100vh" }}>

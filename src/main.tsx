@@ -32,7 +32,6 @@ import RequestAcceptDetails from './pages/store FG/requestAccept/RequestAcceptDe
 import RawRequestAccept from './pages/purchase/rawRequestAccept/RawRequestAccept'
 import RawRequestAcceptDetails from './pages/purchase/rawRequestAccept/RawRequestAcceptDetails'
 import { ConfigProvider } from 'antd'
-import { combineAllowedRoles } from './utils/routeAccess'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -108,16 +107,16 @@ createRoot(document.getElementById('root')!).render(
                     ): React.ReactNode[] => {
                       return routes.flatMap((route) => {
                         const routesList: React.ReactNode[] = [];
-                        const allowedRoles = combineAllowedRoles(parentRoles, route.allowedRoles);
+                        const allowedRoles = parentRoles && route.allowedRoles
+                          ? parentRoles.filter(role => route.allowedRoles?.includes(role))
+                          : route.allowedRoles ?? parentRoles;
                         if (route?.path && route?.element) {
                           routesList.push(
                             <Route
                               key={route.key}
                               path={route.path}
                               element={
-                                <ProtectedRoute
-                                  allowedRoles={allowedRoles}
-                                >
+                                <ProtectedRoute allowedRoles={allowedRoles}>
                                   {route.element}
                                 </ProtectedRoute>
                               }

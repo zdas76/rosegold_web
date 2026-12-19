@@ -17,11 +17,13 @@ import { useGetPartiesQuery } from "../../../redux/features/auth/authApi";
 import { useGetBankQuery } from "../../../redux/features/bank/bank.api";
 import PostSubmitModal from "../../../components/shared/PostSubmitModal";
 import Loading from "../../../components/shared/Loading";
+import EditableInput from "../../../components/shared/EditableInput";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import {
     addPackingMaterialDebitItem,
     setPackingMaterialDebitItems,
     removePackingMaterialDebitItem,
+    updatePackingMaterialDebitQty,
     updateAllIntegratedUnitPrice,
     clearPackingMaterialDebitItems,
 } from "../../../redux/features/packingMaterials/packingMaterialDebitSlice";
@@ -51,6 +53,7 @@ const PurchasePackingMaterial: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedCreditLedgerName, setSelectedCreditLedgerName] = useState<string>("");
     const [searchRequisitionNo, setSearchRequisitionNo] = useState<string>("");
+    const [editingQtyKey, setEditingQtyKey] = useState<number | null>(null);
 
     const [purchasepmaterials] = usePurchasePackingMaterialsMutation()
     const dispatch = useAppDispatch();
@@ -522,6 +525,35 @@ const PurchasePackingMaterial: React.FC = () => {
                                 {
                                     title: "Qty",
                                     dataIndex: "qty",
+                                    render: (value: number, record: any) => {
+                                        const isEditing = editingQtyKey === record.key;
+                                        if (isEditing) {
+                                            return (
+                                                <EditableInput
+                                                    type="number"
+                                                    initialValue={record.qty}
+                                                    onSave={(newVal) => {
+                                                        const qty = Math.max(0, parseFloat(newVal) || 0);
+                                                        dispatch(updatePackingMaterialDebitQty({
+                                                            key: record.key,
+                                                            qty,
+                                                        }));
+                                                        setEditingQtyKey(null);
+                                                    }}
+                                                    onCancel={() => setEditingQtyKey(null)}
+                                                />
+                                            );
+                                        }
+                                        return (
+                                            <div
+                                                onDoubleClick={() => setEditingQtyKey(record.key)}
+                                                className="cursor-pointer hover:bg-blue-50 px-2 py-0.5 rounded transition-colors inline-block select-none"
+                                                title="Double-click to edit"
+                                            >
+                                                {Number(value || 0).toFixed(2)}
+                                            </div>
+                                        );
+                                    },
                                 },
                                 {
                                     title: "Unit Price",

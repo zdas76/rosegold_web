@@ -1,0 +1,11 @@
+export const UserRoles = {
+    SUPER_ADMIN: "SUPER_ADMIN",
+    ADMIN1: "ADMIN1",
+    ADMIN2: "ADMIN2",
+    PRODUCTION: "PRODUCTION",
+    PURCHSE: "PURCHSE",
+    FG_STORE: "FG_STORE",
+    ACCOUNTS: "ACCOUNTS",
+    MARKETING: "MARKETING",
+    SALES: "SALES",
+} as const;

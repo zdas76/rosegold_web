@@ -34,6 +34,14 @@ const packingMaterialDebitSlice = createSlice({
         removePackingMaterialDebitItem: (state, action: PayloadAction<number>) => {
             state.debitItems = state.debitItems.filter((item) => item.key !== action.payload);
         },
+        updatePackingMaterialDebitQty: (state, action: PayloadAction<{ key: number; qty: number }>) => {
+            const { key, qty } = action.payload;
+            const item = state.debitItems.find((item) => item.key === key);
+            if (item) {
+                item.qty = qty;
+                item.amount = Number((qty * (Number(item.unitPrice) || 0)).toFixed(2));
+            }
+        },
         updatePackingMaterialDebitItem: (state, action: PayloadAction<{ key: number; field: string; value: any }>) => {
             const { key, field, value } = action.payload;
             const item = state.debitItems.find((item) => item.key === key);
@@ -59,6 +67,7 @@ export const {
     addPackingMaterialDebitItem,
     setPackingMaterialDebitItems,
     removePackingMaterialDebitItem,
+    updatePackingMaterialDebitQty,
     updatePackingMaterialDebitItem,
     updateAllIntegratedUnitPrice,
     clearPackingMaterialDebitItems,

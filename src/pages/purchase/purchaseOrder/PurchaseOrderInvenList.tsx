@@ -5,7 +5,9 @@ import { CopyOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
+import RoleBasedAccess from "../../../components/shared/RoleBasedAccess";
 import PurchaseOrderRMModal from "./PurchaseOrderRMPM";
+import { UserRole } from "../../../types/types";
 
 const PurchaseOrderInvenList: React.FC = () => {
     const [messageApi, contextHolder] = message.useMessage();
@@ -13,10 +15,14 @@ const PurchaseOrderInvenList: React.FC = () => {
     const navigate = useNavigate();
     const { data: orders, isLoading, isFetching, refetch } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
 
+
     if (isLoading && !orders) {
         return <Loading tip="Loading Purchase Orders..." />;
     }
-
+    const handleAccept = (e: React.MouseEvent<HTMLElement>) => {
+        e.stopPropagation();
+        console.log("handle accepted ");
+    };
     const columns = [
         {
             title: "Requisition No",
@@ -68,8 +74,7 @@ const PurchaseOrderInvenList: React.FC = () => {
                 const content = (
                     <div
                         className="max-h-60 max-w-xs overflow-y-auto min-w-[200px]"
-                        onClick={(e) => e.stopPropagation()}
-                    >
+                        onClick={(e) => e.stopPropagation()}>
                         {items.length > 0 ? (
                             <div className="divide-y divide-slate-100">
                                 {items.map((item: any, idx: number) => {
@@ -107,12 +112,10 @@ const PurchaseOrderInvenList: React.FC = () => {
                     <Popover
                         content={content}
                         trigger={["click", "hover"]}
-                        placement="bottom"
-                    >
+                        placement="bottom">
                         <span
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer border border-slate-200 transition-colors"
-                        >
+                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer border border-slate-200 transition-colors">
                             {items.length}
                         </span>
                     </Popover>
@@ -142,6 +145,17 @@ const PurchaseOrderInvenList: React.FC = () => {
                 </Tag>
             ),
         },
+        {
+            title: "Action",
+            dataIndex: "status",
+            key: "status",
+            align: "center" as const,
+            render: () => (
+                <RoleBasedAccess allowedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
+                    <Button onClick={handleAccept} className="btn">Accept</Button>
+                </RoleBasedAccess>
+            ),
+        },
     ];
 
     return (
@@ -160,14 +174,15 @@ const PurchaseOrderInvenList: React.FC = () => {
                     >
                         Refresh
                     </Button>
-                    <Button
-                        type="primary"
-                        icon={<PlusOutlined />}
-                        onClick={() => setIsModalOpen(true)}
-                        className="bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white font-semibold rounded-lg px-5 h-9 text-xs shadow-[0_3px_12px_rgba(197,141,47,0.3)] hover:shadow-[0_4px_16px_rgba(197,141,47,0.45)] transition-all"
-                    >
-                        Create Order
-                    </Button>
+                    <RoleBasedAccess excludedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
+                        <Button
+                            type="primary"
+                            icon={<PlusOutlined />}
+                            onClick={() => setIsModalOpen(true)}
+                            className="bg-[#C58D2F] hover:bg-[#b07d28] border-none text-white font-semibold rounded-lg px-5 h-9 text-xs shadow-[0_3px_12px_rgba(197,141,47,0.3)] hover:shadow-[0_4px_16px_rgba(197,141,47,0.45)] transition-all">
+                            Create Order
+                        </Button>
+                    </RoleBasedAccess>
                 </div>
             </div>
             <div className="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-[0_2px_12px_-3px_rgba(15,23,42,0.05)]">
@@ -185,7 +200,9 @@ const PurchaseOrderInvenList: React.FC = () => {
                     })}
                 />
             </div>
-            <PurchaseOrderRMModal open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+            <RoleBasedAccess excludedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
+                <PurchaseOrderRMModal open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+            </RoleBasedAccess>
         </div>
     );
 };

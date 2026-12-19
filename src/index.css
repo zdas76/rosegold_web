@@ -67,6 +67,21 @@
 }
 
 /* ===== Ant Design Component Overrides ===== */
+.ant-btn:not(.ant-btn-circle):not(.ant-btn-round):not(.rounded-full) {
+  border-radius: 8px;
+}
+
+.ant-btn.ant-btn:not(:disabled),
+.ant-btn.ant-btn:disabled {
+  font-weight: 600;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ant-btn.ant-btn:focus-visible {
+  outline: 2px solid rgba(197, 141, 47, 0.4);
+  outline-offset: 2px;
+}
+
 .ant-btn-primary {
   background-color: #C58D2F !important;
   border-color: #C58D2F !important;
@@ -75,6 +90,11 @@
 .ant-btn-primary:hover {
   background-color: #d49e3f !important;
   border-color: #d49e3f !important;
+}
+
+.ant-btn-default:not(.ant-btn-dangerous):not(:disabled):hover {
+  color: #a57325;
+  border-color: #C58D2F;
 }
 
 .ant-menu-dark {

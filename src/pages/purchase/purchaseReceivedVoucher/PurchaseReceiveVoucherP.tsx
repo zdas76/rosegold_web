@@ -24,6 +24,7 @@ import {
   setReceiveVoucherDebitItems,
   removeReceiveVoucherDebitItem,
   updateReceiveVoucherDebitUnitPrice,
+  updateReceiveVoucherDebitQty,
   updateAllIntegratedUnitPrice,
   clearReceiveVoucherDebitItems,
 } from "../../../redux/features/purchaseReceiveVoucher/purchaseReceiveVoucherDebitSlice";
@@ -64,7 +65,10 @@ const PurchaseReceiveVoucherP: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCreditLedgerName, setSelectedCreditLedgerName] = useState<string>("");
   const [searchRequisitionNo, setSearchRequisitionNo] = useState<string>("");
-  const [editingKey, setEditingKey] = useState<number | null>(null);
+  const [editingCell, setEditingCell] = useState<{
+    key: number;
+    field: "qty" | "unitPrice";
+  } | null>(null);
   const dispatch = useAppDispatch();
   const allDebitItems = useAppSelector((state) => state.receiveVoucherDebit.debitItems);
   const debitItems = useMemo(() => {
@@ -580,12 +584,43 @@ const PurchaseReceiveVoucherP: React.FC = () => {
                 {
                   title: "Qty",
                   dataIndex: "qty",
+                  render: (value: number, record: any) => {
+                    const isEditing = editingCell?.key === record.key && editingCell.field === "qty";
+                    if (isEditing) {
+                      return (
+                        <EditableInput
+                          type="number"
+                          initialValue={record.qty}
+                          onSave={(newVal) => {
+                            const newQty = Math.max(0, parseFloat(newVal) || 0);
+                            dispatch(
+                              updateReceiveVoucherDebitQty({
+                                key: record.key,
+                                qty: newQty,
+                              })
+                            );
+                            setEditingCell(null);
+                          }}
+                          onCancel={() => setEditingCell(null)}
+                        />
+                      );
+                    }
+                    return (
+                      <div
+                        onDoubleClick={() => setEditingCell({ key: record.key, field: "qty" })}
+                        className="cursor-pointer hover:bg-blue-50 px-2 py-0.5 rounded transition-colors inline-block select-none"
+                        title="Double-click to edit"
+                      >
+                        {Number(value || 0).toFixed(2)}
+                      </div>
+                    );
+                  },
                 },
                 {
                   title: "Unit Price",
                   dataIndex: "unitPrice",
                   render: (value: number, record: any) => {
-                    const isEditing = editingKey === record.key;
+                    const isEditing = editingCell?.key === record.key && editingCell.field === "unitPrice";
                     if (isEditing) {
                       return (
                         <EditableInput
@@ -599,17 +634,15 @@ const PurchaseReceiveVoucherP: React.FC = () => {
                                 unitPrice: newPrice,
                               })
                             );
-                            setEditingKey(null);
+                            setEditingCell(null);
                           }}
-                          onCancel={() => setEditingKey(null)}
+                          onCancel={() => setEditingCell(null)}
                         />
                       );
                     }
                     return (
                       <div
-                        onDoubleClick={() => {
-                          setEditingKey(record.key);
-                        }}
+                        onDoubleClick={() => setEditingCell({ key: record.key, field: "unitPrice" })}
                         className="cursor-pointer hover:bg-blue-50 px-2 py-0.5 rounded transition-colors inline-block select-none"
                         title="Double-click to edit">
                         {Number(value || 0).toFixed(2)}

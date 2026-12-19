@@ -143,7 +143,6 @@ const columns: ColumnsType<TRecentOrder> = [
 ];
 
 const Home = () => {
-    const dispatch = useAppDispatch();
     const user = useAppSelector(state => state.auth.user);
     const hour = dayjs().hour();
     const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';

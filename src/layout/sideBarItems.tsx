@@ -26,7 +26,6 @@ import LogCategory from '../pages/logManagement/logs/Logs';
 import { User } from '../pages/userManagement/user/User';
 import Designation from '../pages/userManagement/designation/Designation';
 import LogVoucherList from '../pages/logManagement/logOrder/LogVoucherList';
-import Hr from '../pages/HR/Hr';
 import LedgerReport from '../pages/reports/LedgerRepors';
 import ProductionSales from '../pages/sales/productionSales/ProductionSales';
 import Challan from '../pages/sales/challan/Challan';
@@ -66,6 +65,7 @@ import ProductTransfer from '../pages/store RMPM/productTransfer/ProductTranser'
 import RequestRaw from '../pages/store RMPM/requestRaw/RequestRaw';
 import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/PurchaseOrderInvenList';
 import RequestedInventory from '../pages/purchase/rawRequestAccept/RawRequestAccept';
+import { UserRole } from '../types/types';
 
 
 export const sideBarRoutes = [
@@ -80,6 +80,7 @@ export const sideBarRoutes = [
         key: 'Inventory',
         icon: <InsertRowRightOutlined />,
         label: "Inventory",
+        allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHSE],
         children: [
             {
                 key: 'inventory_stock_report',
@@ -87,6 +88,7 @@ export const sideBarRoutes = [
                 element: <MaterialStockReport />,
                 icon: <GoReport />,
                 label: <Link to="/dashboard/raw_stock_report">Material</Link>,
+                allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHSE],
             },
             {
                 key: 'inventory_product',
@@ -94,13 +96,14 @@ export const sideBarRoutes = [
                 element: <ProductStockReport />,
                 icon: <MdRawOn />,
                 label: <Link to="/dashboard/product_stock_report">Product</Link>,
+                allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHSE],
             },
             {
                 key: 'inventory_packing_material',
                 path: "/dashboard/packing_material_stock_report",
                 element: <PackingMaterialStockReport />,
                 icon: <BiPackage />,
-                label: <Link to="/dashboard/packing_material_stock_report">Packing Material</Link>,
+                label: <Link to="/dashboard/packing_material_stock_report">Packing Material</Link>
             },
         ]
     },
@@ -109,14 +112,8 @@ export const sideBarRoutes = [
         path: "dashboard/user",
         icon: <UserAddOutlined />,
         label: "User Management",
+        allowedRoles: [UserRole.SUPER_ADMIN],
         children: [
-            // {
-            //     key: 'user_worker',
-            //     path: "/dashboard/worker",
-            //     element: <Worker />,
-            //     icon: <UserAddOutlined />,
-            //     label: <Link to="/dashboard/worker">Worker</Link>,
-            // },
             {
                 key: 'user_user',
                 path: "/dashboard/user",
@@ -130,34 +127,21 @@ export const sideBarRoutes = [
                 element: <Designation />,
                 icon: <UserAddOutlined />,
                 label: <Link to="/dashboard/designation">Designation</Link>,
-            }
+            },
         ]
     },
-    // {
-    //     key: "HR",
-    //     icon: <BsHr />,
-    //     element: <Hr />,
-    //     path: "/dashboard/hr",
-    //     label: <Link to={`/dashboard/hr`}>HR</Link>
-    // },
     {
         key: 'Purchase_Department',
         icon: <BiPurchaseTag />,
         label: "Purchase Department",
         children: [
-            // {
-            //     key: "Purchase_order_Product",
-            //     icon: <BsHr />,
-            //     element: <PurchaseVoucher />,
-            //     path: "/dashboard/purchase",
-            //     label: <Link to={`/dashboard/purchase`}>Requisition Product</Link>
-            // },
             {
                 key: "Purchase_order_inventory",
                 icon: <BsHr />,
                 element: <PurchaseOrderInvenList />,
                 path: "/dashboard/purchase-order-inventory",
-                label: <Link to={`/dashboard/purchase-order-inventory`}>Purchase Requisition</Link>
+                label: <Link to={`/dashboard/purchase-order-inventory`}>Purchase Requisition</Link>,
+                allowedRoles: [UserRole.PURCHSE, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.SUPER_ADMIN]
             },
 
             {
@@ -179,29 +163,24 @@ export const sideBarRoutes = [
                 path: "/dashboard/purchase-packing-material",
                 element: <PurchasePackingMaterial />,
                 icon: <BiPurchaseTag />,
-                label: <Link to="/dashboard/purchase-packing-material">Purchase Packing Material</Link>,
+                label: <Link to="/dashboard/purchase-packing-material">Purchase Packing Material</Link>
             },
-            // {
-            //     key: 'purchase_vendor',
-            //     path: "/dashboard/vendor",
-            //     element: <Vendors />,
-            //     icon: <UserAddOutlined />,
-            //     label: <Link to="/dashboard/vendor">Vendor</Link>,
-            // },
 
-            {
-                key: 'purchase_supplier',
-                path: "/dashboard/supplier",
-                element: <Supplier />,
-                icon: <UserAddOutlined />,
-                label: <Link to="/dashboard/supplier">Supplier</Link>,
-            },
             {
                 key: "raw_request",
                 icon: <MdRequestPage />,
                 element: <RequestedInventory />,
                 path: "/dashboard/requsted-items",
                 label: <Link to="/dashboard/requsted-items">Requested Item</Link>
+            }, {
+                key: 'purchase_supplier',
+                path: "/dashboard/supplier",
+                element: <Supplier />,
+                icon: <UserAddOutlined />,
+                label: <Link to="/dashboard/supplier">Supplier</Link>,
+                allowedRoles: [UserRole.PURCHSE, UserRole.SUPER_ADMIN, UserRole.ADMIN1,
+                UserRole.ADMIN2
+                ]
             },
         ]
     },
@@ -209,6 +188,7 @@ export const sideBarRoutes = [
         key: "PRODUCTION",
         icon: <BiStore />,
         label: "PRODUCTION",
+        allowedRoles: [UserRole.PRODUCTION],
         children: [
             {
                 key: "store_rmpm_production_creation",
@@ -236,28 +216,15 @@ export const sideBarRoutes = [
                 path: "/dashboard/product_transfer",
                 icon: <BiPackage />,
                 element: <ProductTransfer />,
-                label: <Link to="/dashboard/product_transfer">Product Transfer</Link>,
+                label: <Link to="/dashboard/product_transfer">Product Transfer req</Link>,
             },
-            // {
-            //     key: "store_rmpm_request_sent_fg",
-            //     path: "/dashboard/store_rmpm_request_sent_fg",
-            //     icon: <MdRequestPage />,
-            //     element: <RequestSendFG />,
-            //     label: <Link to="/dashboard/store_rmpm_request_sent_fg">Request sent(FG)</Link>,
-            // },
-            // {
-            //     key: "store_rmpm_requisition_slip",
-            //     path: "/dashboard/store_rmpm_requisition_slip",
-            //     icon: <MdRequestPage />,
-            //     element: <RequsitionSlip />,
-            //     label: <Link to="/dashboard/store_rmpm_requisition_slip">Requisition Slip</Link>,
-            // },
         ]
     },
     {
         key: "store_fg",
         icon: <BiStoreAlt />,
         label: "Store (FG)",
+        allowedRoles: [UserRole.SUPER_ADMIN, UserRole.FG_STORE, UserRole.ADMIN1, UserRole.ADMIN2],
         children: [
             {
                 key: "store_fg_product_request",
@@ -293,6 +260,7 @@ export const sideBarRoutes = [
         key: "so",
         icon: <FaUndoAlt />,
         label: "SO",
+        allowedRoles: [UserRole.SALES],
         children: [
             {
                 key: "so_",
@@ -314,6 +282,7 @@ export const sideBarRoutes = [
         key: "accounts",
         icon: <MdAccountBalance />,
         label: "Accounts",
+        allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.ACCOUNTS],
         children: [
             {
                 key: "accounts_all_voucher",
