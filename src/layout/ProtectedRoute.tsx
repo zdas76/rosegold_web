@@ -27,7 +27,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
         return <Navigate to="/login" state={{ from: location }} replace />;
     }
 
-    if (!hasRoleAccess(user.role, allowedRoles)) {
+    if (!hasRoleAccess(user.role as TUserRole, allowedRoles)) {
         return (
             <Result
                 status="403"
