@@ -1,55 +1,54 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Input, Button, Form, Checkbox, Divider } from 'antd';
 import { LockOutlined, MailOutlined } from '@ant-design/icons';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useLoginMutation } from '../../redux/features/auth/authApi';
 import { getResponse } from '../../utils/getResponse';
 import { decodeToken } from '../../utils/decodeToken';
 import { useAppDispatch } from '../../redux/hooks';
-import { addUser } from '../../redux/features/auth/authSlice';
-import cookies from "js-cookie"
+import { setCredentials } from '../../redux/features/auth/authSlice';
+import { toast } from 'sonner';
+import { getRequestedPath } from '../../utils/routeAccess';
 
 export default function LoginPage() {
     const dispatch = useAppDispatch()
     const [login, { isLoading }] = useLoginMutation()
     const navigate = useNavigate()
+    const location = useLocation()
 
     interface LoginFormValues {
         email: string;
         password: string;
     }
-
-
     const onFinish = async (values: LoginFormValues) => {
-        dispatch(addUser({
-            user: null,
-            token: null,
-            department: "PRODUCTION",
+        const result = await login(values);
+
+        if ("error" in result) {
+            getResponse(result);
+            return;
+        }
+
+        const response = result.data;
+        const token = response.data?.accessToken;
+
+        if (!response.success || !token) {
+            toast.error(response.message || "Login response did not include an access token.");
+            return;
+        }
+
+        let user;
+        try {
+            user = decodeToken(token);
+        } catch {
+            toast.error("Login returned an invalid access token.");
+            return;
+        }
+
+        dispatch(setCredentials({
+            user,
+            token,
         }));
-        navigate("/dashboard");
-        // try {
-        //     const res: any = await login(values);
-        //     const data = getResponse(res);
-        //     const token =
-        //         data?.data?.accessToken ||
-        //         data?.accessToken ||
-        //         res?.data?.data?.accessToken ||
-        //         res?.data?.accessToken;
-
-        //     if (data?.success && token) {
-        //         const decodeData = decodeToken(token);
-        //         cookies.set("accessToken", token);
-        //         dispatch(addUser({
-        //             user: decodeData,
-        //             token: token,
-        //             department: "PRODUCTION",
-        //         }));
-
-        //         navigate("/dashboard");
-        //     }
-        // } catch (error) {
-        //     console.error("Login error:", error);
-        // }
+        toast.success(response.message || "Login successful");
+        navigate(getRequestedPath(location.state) ?? "/dashboard", { replace: true });
     };
 
     return (

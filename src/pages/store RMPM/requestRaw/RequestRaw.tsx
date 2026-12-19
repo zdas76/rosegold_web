@@ -319,8 +319,6 @@ const RequestRaw: React.FC = () => {
       packingMaterials: packingMaterialsList,
     };
 
-    console.log('Request Raw Material Payload Submitted:', payload);
-
     try {
       const res: any = await createInternalTransaction(payload);
       const response = getResponse(res);

@@ -1,8 +1,13 @@
-import { Button, Form, Input } from "antd";
-import { TStauffUser } from "../../../types/types";
-import { useAddUserMutation } from "../../../redux/features/auth/authApi";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { Button, Form, Input, Select } from "antd";
+import { TDesignation, TStauffUser, UserRole } from "../../../types/types";
+import { useAddUserMutation, useGetDesignationsQuery } from "../../../redux/features/auth/authApi";
 import { getResponse } from "../../../utils/getResponse";
 import { toast } from "sonner";
+
+type TUserCreatePayload = Omit<TStauffUser, "id" | "designation" | "designationId"> & {
+    designationId: number;
+};
 
 type TProps = {
     setIsModalOpen: any;
@@ -10,9 +15,14 @@ type TProps = {
 }
 
 export const UserCreateForm = ({ setIsModalOpen }: TProps) => {
-    const [form] = Form.useForm<TStauffUser>();
+    const [form] = Form.useForm<TUserCreatePayload>();
     const [addUser, { isLoading }] = useAddUserMutation()
-    const onFinish = async (values: TStauffUser) => {
+    const { data: designations, isLoading: isDesignationsLoading } = useGetDesignationsQuery({});
+    const designationOptions = designations?.data?.map((item: TDesignation) => ({
+        label: item.name,
+        value: item.id,
+    })) || [];
+    const onFinish = async (values: TUserCreatePayload) => {
         const res = await addUser(values)
         const result = getResponse(res)
         if (result.success) {
@@ -70,6 +80,29 @@ export const UserCreateForm = ({ setIsModalOpen }: TProps) => {
                         },
                     ]}>
                     <Input placeholder="Enter mobile number" />
+                </Form.Item>
+
+                <Form.Item
+                    label="Role"
+                    name="role"
+                    rules={[{ required: true, message: "Please select a role" }]}
+                >
+                    <Select
+                        placeholder="Select role"
+                        options={Object.values(UserRole).map((role) => ({ label: role, value: role }))}
+                    />
+                </Form.Item>
+
+                <Form.Item
+                    label="Designation"
+                    name="designationId"
+                    rules={[{ required: true, message: "Please select a designation" }]}
+                >
+                    <Select
+                        loading={isDesignationsLoading}
+                        placeholder="Select designation"
+                        options={designationOptions}
+                    />
                 </Form.Item>
 
                 <Form.Item>

@@ -10,12 +10,15 @@ import { sideBarRoutes } from './sideBarItems';
 import { FaCircleUser } from 'react-icons/fa6';
 import logo from "/logo.png"
 import { useAppDispatch, useAppSelector } from '../redux/hooks';
-import { logOut } from '../redux/features/auth/authSlice';
+import { clearCredentials } from '../redux/features/auth/authSlice';
+import { clearDepartment } from '../redux/features/department/departmentSlice';
+import { baseApi } from '../redux/api/baseApi';
 import { toast } from 'sonner';
-import Cookies from 'js-cookie';
 import '../App.css'
 const { Header, Sider, Content } = Layout;
 import useOnlineStatus from '../hook/useOnlineStatus';
+import { filterSidebarRoutes } from '../utils/routeAccess';
+import { TrouteItems } from '../types/types';
 
 const MainLayout: React.FC = () => {
     const user = useAppSelector(state => state.auth.user)
@@ -25,10 +28,11 @@ const MainLayout: React.FC = () => {
     const { token: { borderRadiusLG } } = theme.useToken();
 
     const handleLogout = () => {
-        dispatch(logOut())
-        Cookies.remove("accessToken")
-        toast.success("Logout Successfully")
-        navigate("/")
+        dispatch(clearCredentials())
+        dispatch(clearDepartment())
+        dispatch(baseApi.util.resetApiState())
+        toast.success("Signed out on this device")
+        navigate("/login", { replace: true })
     }
     const isOnline = useOnlineStatus()
     const toastId = "network-status";
@@ -60,7 +64,10 @@ const MainLayout: React.FC = () => {
                             mode="inline"
                             defaultSelectedKeys={['1']}
                             // sidebar items
-                            items={sideBarRoutes}
+                            items={filterSidebarRoutes(
+                                sideBarRoutes as TrouteItems[],
+                                user?.role,
+                            )}
                         />
                     </Sider>
                     {/* <div className='py-2 px-4 absolute bottom-0 bg-white w-full'>

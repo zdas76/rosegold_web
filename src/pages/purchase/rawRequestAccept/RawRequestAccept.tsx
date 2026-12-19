@@ -32,7 +32,7 @@ import { VoucherType } from '../../../types/types';
 import { showSuccessAlert, showErrorAlert } from '../../../utils/sweetAlert';
 import { getResponse } from '../../../utils/getResponse';
 
-const RawRequestAccept: React.FC = () => {
+const RequestedInventory: React.FC = () => {
   const navigate = useNavigate();
 
   // Search and filter states
@@ -647,4 +647,4 @@ const RawRequestAccept: React.FC = () => {
   );
 };
 
-export default RawRequestAccept;
+export default RequestedInventory;

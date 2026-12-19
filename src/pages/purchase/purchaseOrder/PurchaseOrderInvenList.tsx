@@ -5,9 +5,9 @@ import { CopyOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
-import PurchaseOrderRMModal from "./PurchaseOrderRMModal";
+import PurchaseOrderRMModal from "./PurchaseOrderRMPM";
 
-const PurchaseOrderRMList: React.FC = () => {
+const PurchaseOrderInvenList: React.FC = () => {
     const [messageApi, contextHolder] = message.useMessage();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
@@ -190,4 +190,4 @@ const PurchaseOrderRMList: React.FC = () => {
     );
 };
 
-export default PurchaseOrderRMList;
+export default PurchaseOrderInvenList;

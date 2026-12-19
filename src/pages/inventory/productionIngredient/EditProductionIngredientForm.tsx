@@ -2,11 +2,9 @@
 import { useEffect, useMemo } from "react";
 import { Form, Button, Select, Divider } from "antd";
 import { useUpdateProductionIngredientMutation } from "../../../redux/features/productionIngredient/productionIngredient.api";
-import { useGetRowMaterialsQuery } from "../../../redux/features/rowMaterials/rowMaterials.api";
-import { useGetPackingMaterialsQuery } from "../../../redux/features/packingMaterials/packingMaterials.api";
-import { useGetProductsQuery } from "../../../redux/features/product/product.api";
 import { useGetProductionExpItemsQuery } from "../../../redux/features/productionExpItem/productionExpItem.api";
 import { getResponse } from "../../../utils/getResponse";
+import { useGetInventoryItem } from "../../../hook/useGetInventoryItem";
 
 const EditProductionIngredientForm = ({
     item,
@@ -17,25 +15,25 @@ const EditProductionIngredientForm = ({
 }) => {
     const [form] = Form.useForm();
     const [updateIngredient, { isLoading }] = useUpdateProductionIngredientMutation();
-    const { data: rawMaterialsData, isLoading: isRawLoading } = useGetRowMaterialsQuery({});
-    const { data: packingMaterialsData, isLoading: isPackingLoading } = useGetPackingMaterialsQuery({});
-    const { data: productsData, isLoading: isProductsLoading } = useGetProductsQuery({});
+    const {
+        rawMaterialOptions: rawMaterialItems,
+        packingMaterialOptions: packingMaterialItems,
+        productOptions,
+        isRawMaterialsLoading: isRawLoading,
+        isPackingMaterialsLoading: isPackingLoading,
+        isProductsLoading,
+    } = useGetInventoryItem();
     const { data: expItemsData, isLoading: isExpLoading } = useGetProductionExpItemsQuery({});
 
-    const productOptions = productsData?.data?.map((p: any) => ({
-        label: p.name,
-        value: p.id,
-    })) || [];
+    const rawMaterialOptions = rawMaterialItems.map((item) => ({
+        ...item,
+        label: `${item.label} (${item.unitName || "Unit"})`,
+    }));
 
-    const rawMaterialOptions = rawMaterialsData?.data?.map((rm: any) => ({
-        label: `${rm.name} (${rm.unit?.name || "Unit"})`,
-        value: rm.id,
-    })) || [];
-
-    const packingMaterialOptions = packingMaterialsData?.data?.map((pm: any) => ({
-        label: `${pm.name} (${pm.unit?.name || "Unit"})`,
-        value: pm.id,
-    })) || [];
+    const packingMaterialOptions = packingMaterialItems.map((item) => ({
+        ...item,
+        label: `${item.label} (${item.unitName || "Unit"})`,
+    }));
 
     const expItemOptions = useMemo(() => {
         return (expItemsData?.data || []).map((exp: any) => ({

@@ -1,40 +1,78 @@
-import { createSlice } from '@reduxjs/toolkit'
-import type { PayloadAction } from '@reduxjs/toolkit'
-import { RootState } from '../../store';
 
-export type TDepartment = "PRODUCTION" | "RMPM_STORE" | "FG_STORE";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import type { RootState } from "../../store";
 
-interface TAuthInfo {
-    user: { email: string; exp: number; iat: number; role: string, id: string, name: string; } | null;
-    token: string | null;
-    department: TDepartment | null;
+export interface IUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  exp: number;
+  iat: number;
 }
-const initialState = { user: null, token: null, department: null } satisfies TAuthInfo as TAuthInfo
+
+interface IAuthState {
+  user: IUser | null;
+  token: string | null;
+  status: "checking" | "authenticated" | "unauthenticated";
+}
+
+const initialState: IAuthState = {
+  user: null,
+  token: null,
+  status: "checking",
+};
 
 const authSlice = createSlice({
-    name: 'auth',
-    initialState,
-    reducers: {
-        addUser: (state, action: PayloadAction<TAuthInfo>) => {
-            state.user = action.payload?.user;
-            state.token = action.payload.token;
-            state.department = action.payload.department;
-        },
-        setDepartment: (state, action: PayloadAction<TDepartment | null>) => {
-            state.department = action.payload;
-        },
-        logOut: (state) => {
-            state.user = null;
-            state.token = null;
-            state.department = null;
-        }
+  name: "auth",
+  initialState,
+
+  reducers: {
+    setCredentials: (
+      state,
+      action: PayloadAction<{
+        user: IUser;
+        token: string;
+      }>
+    ) => {
+      state.user = action.payload.user;
+      state.token = action.payload.token;
+      state.status = "authenticated";
     },
-})
 
-export const { addUser, setDepartment, logOut } = authSlice.actions
+    setAuthStatus: (
+      state,
+      action: PayloadAction<IAuthState["status"]>
+    ) => {
+      state.status = action.payload;
+    },
 
-export default authSlice.reducer
+    clearCredentials: (state) => {
+      state.user = null;
+      state.token = null;
+      state.status = "unauthenticated";
+    },
+  },
+});
 
-export const useCurrentUser = (state: RootState) => state.auth.user
-export const selectCurrentUser = (state: RootState) => state.auth.token
-export const selectCurrentDepartment = (state: RootState) => state.auth.department
+export const {
+  setCredentials,
+  setAuthStatus,
+  clearCredentials,
+} = authSlice.actions;
+
+export default authSlice.reducer;
+
+// Selectors
+export const selectCurrentUser = (state: RootState) =>
+  state.auth.user;
+
+export const selectCurrentToken = (state: RootState) =>
+  state.auth.token;
+
+export const selectIsAuthenticated = (state: RootState) =>
+  state.auth.status === "authenticated" &&
+  Boolean(state.auth.user && state.auth.token);
+
+export const selectAuthStatus = (state: RootState) =>
+  state.auth.status;

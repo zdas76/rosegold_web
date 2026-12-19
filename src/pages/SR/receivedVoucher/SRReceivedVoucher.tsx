@@ -40,7 +40,7 @@ export type TCreditItem = {
     narration?: string;
     id?: number; // Optional field for existing items
 }
-const SRReceivedVoucher: React.FC = () => {
+const SoOrderGenerate: React.FC = () => {
     const [form] = Form.useForm();
     const [totalDebitAmount, settotalDebitAmount] = useState(0)
     const [creditTotalAmount, setCreditToalAmount] = useState(0)
@@ -56,8 +56,6 @@ const SRReceivedVoucher: React.FC = () => {
         value: item?.id,
         label: item?.name,
     }));
-
-
     const { data: banks, isLoading: isBanksLoading } = useGetBankQuery({})
     const allBanks = banks?.data?.map((item: TBankAccount) => {
         return {
@@ -346,4 +344,4 @@ const SRReceivedVoucher: React.FC = () => {
     );
 };
 
-export default SRReceivedVoucher;
+export default SoOrderGenerate;

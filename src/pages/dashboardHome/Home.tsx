@@ -17,7 +17,7 @@ import { FaBoxOpen, FaCartFlatbed } from 'react-icons/fa6';
 import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
-import { setDepartment, TDepartment } from '../../redux/features/auth/authSlice';
+import { setDepartment, TDepartment, selectCurrentDepartment } from '../../redux/features/department/departmentSlice';
 import { departmentOptions } from '../store RMPM/productTransfer/types';
 
 interface TRecentOrder {
@@ -146,7 +146,7 @@ const columns: ColumnsType<TRecentOrder> = [
 const Home = () => {
     const dispatch = useAppDispatch();
     const user = useAppSelector(state => state.auth.user);
-    const department = useAppSelector(state => state.auth.department);
+    const department = useAppSelector(selectCurrentDepartment);
     const hour = dayjs().hour();
     const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
     const today = dayjs().format('dddd, DD MMMM YYYY');
