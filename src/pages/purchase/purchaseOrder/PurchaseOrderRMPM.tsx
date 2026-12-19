@@ -19,6 +19,12 @@ import { ItemType } from "./purchase.const";
 import { useGetInventoryItem } from "../../../hook/useGetInventoryItem";
 import NumericInput from "../../../components/shared/InputNumber";
 
+const requisitionTypeByItemType = {
+    raw_materials: "RAW",
+    product: "PRODUCT",
+    packing_materials: "PACKING",
+} as const;
+
 interface Props {
     open: boolean;
     onClose: () => void;
@@ -110,11 +116,10 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
         if (key !== undefined) dispatch(removePurchaseOrderRMItem(key));
     };
     const handleSubmit = async (values: any) => {
-        console.log(values)
-        const orderValues = { ...values };
-        delete orderValues.itemType;
+        const { itemType, ...orderValues } = values;
         const data = {
             ...orderValues,
+            requisitionType: requisitionTypeByItemType[itemType as keyof typeof requisitionTypeByItemType],
             requisitionInventoryItems: items.map(({ quantity, rawId, packingMaterialId, productId }) => ({
                 quantity,
                 ...(rawId != null && { rawId }),
@@ -186,8 +191,8 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                                 <DatePicker className="w-full" />
                             </Form.Item>
                         </div>
-                        <Form.Item name="note" className="w-full">
-                            <Input.TextArea placeholder="Write Comment..." rows={1} style={{ margin: 0 }} />
+                        <Form.Item name="note" className="w-full" label="Write Note">
+                            <Input.TextArea placeholder="Write Comment..." rows={2} style={{ margin: 0 }} />
                         </Form.Item>
                         <div className="shadow px-2 border border-gray-200 rounded-lg requisitionTable">
                             {/* <h3 className="text-lg font-semibold mb-1">Items</h3> */}

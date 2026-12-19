@@ -2,9 +2,20 @@
 import { TDesignation, TParty, TUserRole, TWorker } from "../../../types/types";
 import { baseApi } from "../../api/baseApi";
 
+export interface AuthTokenResponse {
+    success: boolean;
+    message?: string;
+    data?: {
+        accessToken?: string;
+    };
+}
+
 const authApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        Login: builder.mutation({
+        Login: builder.mutation<
+            AuthTokenResponse,
+            { email: string; password: string }
+        >({
             query: (info: { email: string; password: string }) => {
                 return {
                     url: "/auth/login",
@@ -12,6 +23,12 @@ const authApi = baseApi.injectEndpoints({
                     body: info
                 }
             }
+        }),
+        RefreshToken: builder.mutation<AuthTokenResponse, void>({
+            query: () => ({
+                url: "/auth/refresh-token",
+                method: "POST",
+            }),
         }),
         // ---------------------------------- employee related ---------------------------------
         getEmployee: builder.query({
@@ -243,6 +260,7 @@ const authApi = baseApi.injectEndpoints({
 })
 export const {
     useLoginMutation,
+    useRefreshTokenMutation,
     useGetEmployeeQuery,
     useCreateEmployeeMutation,
     useGetPartiesQuery,

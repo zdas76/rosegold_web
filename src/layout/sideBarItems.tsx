@@ -298,16 +298,16 @@ export const sideBarRoutes = [
         ]
     },
     {
-        key: "sr",
+        key: "so",
         icon: <FaUndoAlt />,
-        label: "SR",
+        label: "SO",
         children: [
             {
-                key: "sr_received_voucher",
-                path: "/dashboard/sr_received_voucher",
+                key: "so_",
+                path: "/dashboard/so_order_generate",
                 icon: <LuReceiptText />,
                 element: <SRReceivedVoucher />,
-                label: <Link to="/dashboard/sr_received_voucher">Received Voucher</Link>,
+                label: <Link to="/dashboard/so_order_generate">Order Generate</Link>,
             },
             {
                 key: "sr_payment_voucher",

@@ -1,25 +1,43 @@
+import { Result } from "antd";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { useAppSelector } from "../redux/hooks";
+import Loading from "../components/shared/Loading";
+import { hasRoleAccess } from "../utils/routeAccess";
+import type { TUserRole } from "../types/types";
 
 interface ProtectedRouteProps {
-    allowedRoles: string[];
-    children: React.ReactNode;
+    allowedRoles?: TUserRole[];
+    children?: React.ReactNode;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({  children }) => {
-    // const navigate = useNavigate()
-    // const user = useSelector((state: RootState) => state.auth.user);
-    // useEffect(() => {
-    //     if (!user || !allowedRoles.includes(user.role)) {
-    //         navigate("/")
-    //     }
-    // }, [user, allowedRoles, navigate]);
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
+    children,
+    allowedRoles,
+}) => {
+    const user = useAppSelector((state) => state.auth.user);
+    const token = useAppSelector((state) => state.auth.token);
+    const status = useAppSelector((state) => state.auth.status);
+    const location = useLocation();
 
-    // if (!user || !allowedRoles.includes(user.role)) {
-    //     navigate("/"); // Prevent rendering unauthorized content
-    // }
-    // else {
-    //     return <>{children}</>;
-    // }
-    return <>{children}</>; // Placeholder for actual implementation
+    if (status === "checking") {
+        return <Loading tip="Checking your session..." minHeight="100vh" />;
+    }
+
+    if (status !== "authenticated" || !user || !token) {
+        return <Navigate to="/login" state={{ from: location }} replace />;
+    }
+
+    if (!hasRoleAccess(user.role, allowedRoles)) {
+        return (
+            <Result
+                status="403"
+                title="403"
+                subTitle="You do not have permission to access this page."
+            />
+        );
+    }
+
+    return children ? <>{children}</> : <Outlet />;
 };
 
 export default ProtectedRoute;

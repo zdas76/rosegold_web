@@ -7,6 +7,7 @@ export type TrouteItems = {
     key: string;
     element?: ReactNode,
     icon: ReactNode,
+    allowedRoles?: TUserRole[];
     children?: TrouteItems[];
 }
 export type TEmployee = {

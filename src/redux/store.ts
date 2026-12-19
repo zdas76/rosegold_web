@@ -3,10 +3,12 @@ import { setupListeners } from '@reduxjs/toolkit/query'
 import { baseApi } from './api/baseApi'
 import storage from "redux-persist/lib/storage";
 import persistReducer from 'redux-persist/es/persistReducer';
+import { createMigrate } from 'redux-persist';
 import { FLUSH, PAUSE, PERSIST, PURGE, REGISTER, REHYDRATE } from 'redux-persist';
 import { persistStore } from 'redux-persist';
 import logOrderReducer from './features/logAndGrade/logOrderSlice'
 import authReducer from './features/auth/authSlice';
+import departmentReducer from './features/department/departmentSlice';
 import logOrderVoucher from './features/logAndGrade/logOrderVoucherSlice'
 import purchaseOrderRMReducer from './features/purchaseOrder/purchaseOrderRMSlice'
 import purchaseCreditReducer from './features/purchaseOrder/purchaseCreditSlice'
@@ -24,17 +26,36 @@ import accountsReceiveVoucherReducer from '../pages/accounts/receivedVoucher/Acc
 const persistConfig = {
     key: "auth",
     storage,
+    version: 1,
+    whitelist: ["user", "token", "status"],
+    migrate: createMigrate({
+        1: (state) => {
+            if (!state) {
+                return state;
+            }
+
+            const migratedState = { ...state } as typeof state & { department?: unknown };
+            delete migratedState.department;
+            return migratedState;
+        },
+    }),
+}
+const departmentPersistConfig = {
+    key: "department",
+    storage,
 }
 const LogOrderConfig = {
     key: "logOrder",
     storage,
 }
 const persistAuthReducer = persistReducer(persistConfig, authReducer)
+const persistDepartmentReducer = persistReducer(departmentPersistConfig, departmentReducer)
 const logOrderPersist = persistReducer(LogOrderConfig, logOrderVoucher)
 export const store = configureStore({
     reducer: {
         [baseApi.reducerPath]: baseApi.reducer,
         auth: persistAuthReducer,
+        department: persistDepartmentReducer,
         logOrder: logOrderReducer,
         logVoucher: logOrderPersist,
         purchaseOrderRM: purchaseOrderRMReducer,
