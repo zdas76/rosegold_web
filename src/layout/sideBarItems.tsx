@@ -112,7 +112,7 @@ export const sideBarRoutes = [
         path: "dashboard/user",
         icon: <UserAddOutlined />,
         label: "User Management",
-        allowedRoles: [UserRole.SUPER_ADMIN],
+        // allowedRoles: [UserRole.SUPER_ADMIN],
         children: [
             {
                 key: 'user_user',
@@ -141,9 +141,8 @@ export const sideBarRoutes = [
                 element: <PurchaseOrderInvenList />,
                 path: "/dashboard/purchase-order-inventory",
                 label: <Link to={`/dashboard/purchase-order-inventory`}>Purchase Requisition</Link>,
-                allowedRoles: [UserRole.PURCHSE, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.SUPER_ADMIN]
+                allowedRoles: [UserRole.PURCHASE, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.SUPER_ADMIN, UserRole.ACCOUNTS]
             },
-
             {
                 key: 'purchase_p',
                 path: "/dashboard/purchase-receive-voucher",

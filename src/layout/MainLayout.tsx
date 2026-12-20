@@ -67,9 +67,6 @@ const MainLayout: React.FC = () => {
                             )}
                         />
                     </Sider>
-                    {/* <div className='py-2 px-4 absolute bottom-0 bg-white w-full'>
-                    <h3 className=''>Email: <b>{user?.email}</b></h3>
-                </div> */}
                 </div>
                 <Layout>
                     <Header style={{ padding: 0, background: "#2d1849", }} className='flex items-center'>

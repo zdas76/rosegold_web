@@ -1,58 +1,80 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 import { Table, Button, Tag, message, Popover } from "antd";
-import { CopyOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import {
+    CheckOutlined,
+    ClockCircleOutlined,
+    CloseOutlined,
+    CopyOutlined,
+    PlusOutlined,
+    ReloadOutlined,
+} from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
 import RoleBasedAccess from "../../../components/shared/RoleBasedAccess";
 import PurchaseOrderRMModal from "./PurchaseOrderRMPM";
 import { UserRole } from "../../../types/types";
+import dayjs from "dayjs";
+import { useAppSelector } from "../../../redux/hooks";
 
 const PurchaseOrderInvenList: React.FC = () => {
     const [messageApi, contextHolder] = message.useMessage();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const navigate = useNavigate();
+    const userRole = useAppSelector((state) => state.auth.user?.role);
+    const canOpenPendingOrders =
+        userRole === UserRole.ADMIN1 || userRole === UserRole.ADMIN2;
     const { data: orders, isLoading, isFetching, refetch } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
 
+    const isPendingOrderLocked = (record: any) =>
+        record?.status === "PENDING" && !canOpenPendingOrders;
 
     if (isLoading && !orders) {
         return <Loading tip="Loading Purchase Orders..." />;
     }
-    const handleAccept = (e: React.MouseEvent<HTMLElement>) => {
-        e.stopPropagation();
-        console.log("handle accepted ");
-    };
     const columns = [
+        {
+            title: "Item Type",
+            key: "requisitionType",
+            render: (_: any, record: any) => <span className="text-xs text-slate-700 font-medium">{record?.requisitionType || "-"}</span>,
+        },
         {
             title: "Requisition No",
             dataIndex: "orderNo",
             key: "orderNo",
-            render: (value: string) => (
-                <div className="flex items-center gap-2">
-                    <b className="font-mono text-xs text-slate-800">
-                        {value || "-"}
-                    </b>
+            render: (value: string, record: any) => {
+                const isLocked = isPendingOrderLocked(record);
 
-                    {value && (
-                        <Button
-                            type="text"
-                            size="small"
-                            icon={<CopyOutlined />}
-                            title="Copy Order No"
-                            onClick={async (e) => {
-                                e.stopPropagation();
-                                try {
-                                    await navigator.clipboard.writeText(value);
-                                    messageApi.success("Order No copied!");
-                                } catch {
-                                    messageApi.error("Copy failed!");
-                                }
-                            }}
-                        />
-                    )}
-                </div>
-            ),
+                return (
+                    <div className="flex items-center gap-2">
+                        <b className="font-mono text-xs text-slate-800">
+                            {value || "-"}
+                        </b>
+
+                        {value && (
+                            <Button
+                                type="text"
+                                size="small"
+                                icon={<CopyOutlined />}
+                                title="Copy Order No"
+                                disabled={isLocked}
+                                onClick={async (e) => {
+                                    e.stopPropagation();
+                                    if (isLocked) return;
+
+                                    try {
+                                        await navigator.clipboard.writeText(value);
+                                        messageApi.success("Order No copied!");
+                                    } catch {
+                                        messageApi.error("Copy failed!");
+                                    }
+                                }}
+                            />
+                        )}
+                    </div>
+                );
+            },
         },
         {
             title: "Supplier",
@@ -63,98 +85,101 @@ const PurchaseOrderInvenList: React.FC = () => {
             title: "Date",
             dataIndex: "date",
             key: "date",
-            render: (date: any) => <span className="text-xs text-slate-500 font-medium">{date || "-"}</span>,
+            render: (date: any) => <span className="text-xs text-slate-500 font-medium">{dayjs(date).format("DD-MMM-YY") || "-"}</span>,
         },
-        {
-            title: "Total Items",
-            key: "totalItems",
-            align: "center" as const,
-            render: (_: any, record: any) => {
-                const items = record?.purchaseOrder || [];
-                const content = (
-                    <div
-                        className="max-h-60 max-w-xs overflow-y-auto min-w-[200px]"
-                        onClick={(e) => e.stopPropagation()}>
-                        {items.length > 0 ? (
-                            <div className="divide-y divide-slate-100">
-                                {items.map((item: any, idx: number) => {
-                                    const itemName =
-                                        item?.raWMaterial?.name ||
-                                        item?.rawMaterial?.name ||
-                                        item?.product?.name ||
-                                        item?.packingMaterial?.name ||
-                                        item?.name ||
-                                        `Item ${idx + 1}`;
-                                    return (
-                                        <div
-                                            key={item.id || idx}
-                                            className="py-1.5 flex items-center justify-between gap-4 text-xs"
-                                        >
-                                            <span className="font-medium text-slate-800">
-                                                {itemName}
-                                            </span>
-                                            {item.quantity != null && (
-                                                <span className="text-slate-500 font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
-                                                    Qty: {item.quantity}
-                                                </span>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        ) : (
-                            <span className="text-xs text-slate-400">No items</span>
-                        )}
-                    </div>
-                );
 
-                return (
-                    <Popover
-                        content={content}
-                        trigger={["click", "hover"]}
-                        placement="bottom">
-                        <span
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer border border-slate-200 transition-colors">
-                            {items.length}
-                        </span>
-                    </Popover>
-                );
-            },
-        },
-        {
-            title: "Total Amount",
-            key: "totalAmount",
-            align: "right" as const,
-            render: (_: any, record: any) => {
-                const total = record?.purchaseOrder?.reduce((sum: number, item: any) => sum + (item.amount || 0), 0) || 0;
-                return <span className="font-bold font-mono text-xs text-[#C58D2F]">{total.toFixed(2)} ৳</span>;
-            },
-        },
         {
             title: "Status",
             dataIndex: "status",
             key: "status",
             align: "center" as const,
-            render: (status: string) => (
-                <Tag
-                    className="rounded text-[11px] font-medium"
-                    color={status === "APPROVED" ? "success" : status === "PENDING" ? "warning" : "processing"}
-                >
-                    {status || "PENDING"}
-                </Tag>
-            ),
+            render: (status: string, record: any) => {
+                const notes = Array.isArray(record?.notes) ? record.notes : [];
+                const hasApprovalNote = notes.some(
+                    (note: any) =>
+                        note?.user?.role === UserRole.ADMIN1 ||
+                        note?.user?.role === UserRole.ADMIN2,
+                );
+                const latestStatusForRole = (role: string) => {
+                    const roleNotes = notes.filter(
+                        (note: any) => note?.user?.role === role,
+                    );
+                    return roleNotes[roleNotes.length - 1]?.status || "PENDING";
+                };
+                const admin1Status = latestStatusForRole(UserRole.ADMIN1);
+                const admin2Status = latestStatusForRole(UserRole.ADMIN2);
+
+                return (
+                    <div className="flex flex-row items-center justify-center gap-2">
+                        <Tag
+                            className="rounded text-[11px] font-medium"
+                            color={status === "APPROVED" ? "success" : status === "PENDING" ? "warning" : "processing"}>
+                            {status || "PENDING"}
+                        </Tag>
+                        {hasApprovalNote && (
+                            <div className="flex flex-col gap-0 leading-3">
+                                <span
+                                    className={`flex items-center gap-1 text-[11px] ${admin1Status === "APPROVED"
+                                        ? "text-green-600"
+                                        : admin1Status === "REJECTED"
+                                            ? "text-red-500"
+                                            : "text-amber-600"
+                                        }`}
+                                    title={`GM ${admin1Status.toLowerCase()}`}>
+                                    GM
+                                    {admin1Status === "APPROVED" ? (
+                                        <CheckOutlined style={{ fontSize: 12 }} />
+                                    ) : admin1Status === "REJECTED" ? (
+                                        <CloseOutlined style={{ fontSize: 12 }} />
+                                    ) : (
+                                        <ClockCircleOutlined style={{ fontSize: 12 }} />
+                                    )}
+                                </span>
+                                <span
+                                    className={`flex items-center gap-1 text-[11px] ${admin2Status === "APPROVED"
+                                        ? "text-green-600"
+                                        : admin2Status === "REJECTED"
+                                            ? "text-red-500"
+                                            : "text-amber-600"
+                                        }`}
+                                    title={`DGM ${admin2Status.toLowerCase()}`}>
+                                    DGM
+                                    {admin2Status === "APPROVED" ? (
+                                        <CheckOutlined style={{ fontSize: 12 }} />
+                                    ) : admin2Status === "REJECTED" ? (
+                                        <CloseOutlined style={{ fontSize: 12 }} />
+                                    ) : (
+                                        <ClockCircleOutlined style={{ fontSize: 12 }} />
+                                    )}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                );
+            },
         },
         {
             title: "Action",
             dataIndex: "status",
             key: "status",
             align: "center" as const,
-            render: () => (
-                <RoleBasedAccess allowedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
-                    <Button onClick={handleAccept} className="btn">Accept</Button>
-                </RoleBasedAccess>
-            ),
+            render: (_: any, record: any) => {
+                const isLocked = isPendingOrderLocked(record);
+                return (
+                    <button
+                        disabled={isLocked}
+                        className={isLocked ? "cursor-not-allowed" : "cursor-pointer"}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            if (!isLocked) {
+                                navigate(`/dashboard/purchase-order/${record.id}`);
+                            }
+                        }}
+                    >
+                        View
+                    </button>
+                );
+            },
         },
     ];
 
@@ -170,8 +195,7 @@ const PurchaseOrderInvenList: React.FC = () => {
                     <Button
                         icon={<ReloadOutlined spin={isFetching} />}
                         onClick={() => refetch()}
-                        className="rounded-lg h-9 text-xs font-semibold"
-                    >
+                        className="rounded-lg h-9 text-xs font-semibold">
                         Refresh
                     </Button>
                     <RoleBasedAccess excludedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
@@ -193,11 +217,25 @@ const PurchaseOrderInvenList: React.FC = () => {
                     rowKey="id"
                     size="small"
                     pagination={{ pageSize: 10, showTotal: (total) => `Total ${total} orders` }}
-                    onRow={(record) => ({
-                        onClick: () => navigate(`/dashboard/purchase-order/${record.id}`),
-                        style: { cursor: "pointer" },
-                        className: "hover:bg-slate-50/70 transition-colors",
-                    })}
+                    onRow={(record) => {
+                        const isLocked = isPendingOrderLocked(record);
+
+                        return {
+                            onClick: () => {
+                                if (!isLocked) {
+                                    navigate(`/dashboard/purchase-order/${record.id}`);
+                                }
+                            },
+                            style: {
+                                cursor: isLocked ? "not-allowed" : "pointer",
+                                filter: isLocked ? "blur(0.5px)" : undefined,
+                                opacity: isLocked ? 0.65 : 1,
+                            },
+                            className: isLocked
+                                ? ""
+                                : "hover:bg-slate-50/70 transition-colors",
+                        };
+                    }}
                 />
             </div>
             <RoleBasedAccess excludedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>

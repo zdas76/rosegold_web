@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { TDesignation, TParty, TUserRole, TWorker } from "../../../types/types";
+import type { IUser } from "./authSlice";
 import { baseApi } from "../../api/baseApi";
 
 export interface AuthTokenResponse {
@@ -9,6 +10,33 @@ export interface AuthTokenResponse {
         accessToken?: string;
     };
 }
+
+export interface AuthMeResponse {
+    success: boolean;
+    message?: string;
+    data?: {
+        user?: IUser;
+        data?: {
+            user?: IUser;
+        };
+    };
+}
+
+export const getAuthUserFromMeResponse = (
+    response: AuthMeResponse,
+): IUser | null => {
+    const profile = response.data?.user ?? response.data?.data?.user;
+    if (!profile) {
+        return null;
+    }
+
+    return {
+        id: profile.id,
+        name: profile.name,
+        email: profile.email,
+        role: profile.role,
+    };
+};
 
 const authApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -29,8 +57,12 @@ const authApi = baseApi.injectEndpoints({
                 method: "POST",
             }),
         }),
-        // ---------------------------------- employee related ---------------------------------
-      
+        getMe: builder.query<AuthMeResponse, void>({
+            query: () => ({
+                url: "/auth/me",
+                method: "GET",
+            }),
+        }),
         //---------------------------------------- parties realted apis
         getParties: builder.query({
             query: (info: { partyType?: string; searchTerm?: string; sortBy?: string; sortOrder?: string; page?: number; limit?: number }) => {
@@ -225,6 +257,7 @@ const authApi = baseApi.injectEndpoints({
 export const {
     useLoginMutation,
     useRefreshTokenMutation,
+    useLazyGetMeQuery,
     useGetPartiesQuery,
     useAddPartyMutation,
     useDeletePartyMutation,
@@ -242,5 +275,6 @@ export const {
     useGetDesignationsQuery,
     useAddDesignationMutation,
     useUpdateDesignationMutation,
-    useDeleteDesignationMutation
+    useDeleteDesignationMutation,
+    useGetMeQuery
 } = authApi

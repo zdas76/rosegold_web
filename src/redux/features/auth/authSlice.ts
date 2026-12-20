@@ -3,11 +3,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "../../store";
 
 export interface IUser {
+    id: string;
     name: string;
     email: string;
     role: string;
-    exp: number;
-    iat: number;
+    designation?: {
+        name: string;
+    };
+    exp?: number;
+    iat?: number;
 }
 
 interface IAuthState {
@@ -26,6 +30,11 @@ const authSlice = createSlice({
     name: "auth",
     initialState,
     reducers: {
+        setToken: (state, action: PayloadAction<string>) => {
+            state.user = null;
+            state.token = action.payload;
+            state.status = "checking";
+        },
         setCredentials: (
             state,
             action: PayloadAction<{
@@ -54,6 +63,7 @@ const authSlice = createSlice({
 });
 
 export const {
+    setToken,
     setCredentials,
     setAuthStatus,
     clearCredentials,

@@ -1,10 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { useParams, useNavigate } from "react-router";
-import { Table, Button, Tag, Descriptions } from "antd";
+import { Button, Descriptions, Table, Tag } from "antd";
 import { ArrowLeftOutlined, ReloadOutlined } from "@ant-design/icons";
-import { useGetPurchaseOrderByIdQuery } from "../../../redux/features/journal/journal.api";
+import {
+    useGetPurchaseOrderByIdQuery,
+} from "../../../redux/features/journal/journal.api";
 import Loading from "../../../components/shared/Loading";
+import NotesDrawer from "./notesDrawer/NotesDrawer";
+import { TNote } from "./notesDrawer/note.type";
+import { PurchaseOrNotes } from "./notesDrawer/PurchaseOrNotes";
 
 const PurchaseOrderDetails: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -15,7 +20,7 @@ const PurchaseOrderDetails: React.FC = () => {
     );
 
     const order = orderResponse?.data;
-
+    const notes: TNote[] = order?.notes || [];
     if (isLoading && !orderResponse) {
         return <Loading tip="Loading Purchase Order..." />;
     }
@@ -78,6 +83,8 @@ const PurchaseOrderDetails: React.FC = () => {
 
     return (
         <div className="p-1">
+            {/* <NotesDrawer orderId={order.id} orderNo={order.orderNo} notes={notes} /> */}
+
             <div className="flex items-center gap-3 mb-4">
                 <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)} />
                 <h2 className="text-xl font-bold m-0">Purchase Requisition Order Details</h2>
@@ -136,7 +143,14 @@ const PurchaseOrderDetails: React.FC = () => {
                         </p>
                     </div>
                 </div>
+                <PurchaseOrNotes
+                    notes={notes}
+                    purchaseOrderInfoId={order.id}
+                    referenceNo={order.orderNo}
+                />
             </div>
+
+
         </div>
     );
 };
