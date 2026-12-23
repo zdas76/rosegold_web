@@ -2,6 +2,59 @@
 import { TPurchaseVaouchar } from "../../../types/types";
 import { baseApi } from "../../api/baseApi";
 
+export type TSalesOrderProduct = {
+    productId: number;
+    requestQty: number;
+    unitPrice: number;
+};
+
+export type TSalesOrderRecord = {
+    id: number;
+    orderDate: string;
+    requestQty: number;
+    approvedQty: number;
+    unitPrice: string | number;
+    status: string;
+    product?: {
+        id: number;
+        name: string;
+    };
+    user?: {
+        name: string;
+    };
+    transactionInfo?: {
+        voucherNo: string;
+        party?: {
+            name: string;
+        };
+    };
+};
+
+type TGetSalesOrdersResponse = {
+    success: boolean;
+    message: string;
+    data: {
+        meta: {
+            page: number;
+            limit: number;
+            total: number;
+        };
+        data: TSalesOrderRecord[];
+    };
+};
+
+type TCreateSalesOrderRequest = {
+    partyId: number;
+    orderDate: string;
+    orderCreatedBy: string;
+    products: TSalesOrderProduct[];
+};
+
+type TCreateSalesOrderResponse = {
+    success?: boolean;
+    message?: string;
+};
+
 const journalApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         addPurchaseReceive: builder.mutation({
@@ -35,6 +88,28 @@ const journalApi = baseApi.injectEndpoints({
                     body: data
                 }
             }
+        }),
+        createSalesOrder: builder.mutation<
+            TCreateSalesOrderResponse,
+            TCreateSalesOrderRequest
+        >({
+            query: (data) => ({
+                url: "/sales-order",
+                method: "POST",
+                body: data,
+            }),
+            invalidatesTags: ["salesOrder"],
+        }),
+        getSalesOrders: builder.query<
+            TGetSalesOrdersResponse,
+            { page: number; limit: number }
+        >({
+            query: (params) => ({
+                url: "/sales-order",
+                method: "GET",
+                params,
+            }),
+            providesTags: ["salesOrder"],
         }),
         createReceiveVoucher: builder.mutation({
             query: (data: any) => {
@@ -111,6 +186,8 @@ export const {
     useAddContraVoucherMutation,
     useAddJournalVoucherMutation,
     useCreateMaterialSalesVoucherMutation,
+    useCreateSalesOrderMutation,
+    useGetSalesOrdersQuery,
     useAddPurchaseOrderMutation,
     useGetPurchaseOrdersQuery,
     useGetPurchaseOrderByIdQuery,

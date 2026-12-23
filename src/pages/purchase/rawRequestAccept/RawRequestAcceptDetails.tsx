@@ -8,6 +8,7 @@ import {
   Badge,
   Spin,
   Alert,
+  InputNumber,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -24,7 +25,6 @@ import { useGetRowMaterialsQuery } from '../../../redux/features/rowMaterials/ro
 import { useGetPackingMaterialsQuery } from '../../../redux/features/packingMaterials/packingMaterials.api';
 import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
 import { useLazyGetTotalQuantityAndUnitPriceQuery } from '../../../redux/features/transactions/transactons.api';
-import { useLocalUser } from '../../../hook/useLocalUser';
 import {
   useGetRequestByIdQuery,
   useApproveRawRequestMutation,
@@ -161,8 +161,48 @@ const RawRequestAcceptDetails: React.FC = () => {
   const [liveStocks, setLiveStocks] = useState<Record<string, number | null>>({});
   const [isStocksLoading, setIsStocksLoading] = useState<boolean>(false);
 
+  // Editable approved quantities keyed by item key
+  const [approvedQuantities, setApprovedQuantities] = useState<Record<string | number, number>>({});
+
   // Approve mutation
   const [approveRawRequest, { isLoading: isApproving }] = useApproveRawRequestMutation();
+
+  const getItemQtyKey = (it: any, index?: number): string | number => {
+    const rawId = it?.rawId ?? it?.raWMaterial?.id;
+    const pmId = it?.packingMaterialId ?? it?.packingMaterial?.id;
+    const isPM = Boolean(it?.packingMaterial || it?.packingMaterialId);
+    return it?.id ?? (isPM ? `pm_${pmId}` : rawId ? `raw_${rawId}` : `idx_${index ?? 0}`);
+  };
+
+  // Reset editable quantities when route id changes
+  useEffect(() => {
+    setApprovedQuantities({});
+  }, [id]);
+
+  // Initialize editable quantities when request items load (preserve user edits across polling)
+  useEffect(() => {
+    if (!detailItemsList || detailItemsList.length === 0) return;
+
+    setApprovedQuantities((prev) => {
+      const next: Record<string | number, number> = { ...prev };
+      let changed = false;
+      detailItemsList.forEach((it: any, idx: number) => {
+        const key = getItemQtyKey(it, idx);
+        if (next[key] === undefined) {
+          const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
+          const appQty =
+            it?.approvalQty != null
+              ? Number(it.approvalQty)
+              : it?.approvedQty != null
+                ? Number(it.approvedQty)
+                : reqQty;
+          next[key] = appQty;
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [detailItemsList]);
 
   // Fetch live stocks
   useEffect(() => {
@@ -242,15 +282,33 @@ const RawRequestAcceptDetails: React.FC = () => {
     }, 0);
   }, [detailItemsList]);
 
-  // Handle Accept / Approve Request in Purchase Department
+  // Total editable/approved sums
+  const totalApprovedQty = useMemo(() => {
+    return detailItemsList.reduce((sum: number, it: any, idx: number) => {
+      const key = getItemQtyKey(it, idx);
+      const fallback =
+        it?.approvalQty != null
+          ? Number(it.approvalQty)
+          : it?.approvedQty != null
+            ? Number(it.approvedQty)
+            : Number(it?.requestQty ?? it?.quantity ?? 0);
+      const val = approvedQuantities[key] !== undefined ? approvedQuantities[key] : fallback;
+      return sum + (isNaN(val) ? 0 : Number(val));
+    }, 0);
+  }, [detailItemsList, approvedQuantities]);
+
+  // Handle Approve Request in Purchase Department
   const handleAcceptRequest = async () => {
     const targetId = detailData?.id || detailData?.transactionId || Number(id);
 
     const rawMaterialsList = detailItemsList
-      .filter((it: any) => it.rawId != null || it.raWMaterial != null || (!it.packingMaterial && !it.packingMaterialId))
-      .map((it: any) => {
+      .map((it: any, idx: number) => ({ it, idx }))
+      .filter(({ it }) => it.rawId != null || it.raWMaterial != null || (!it.packingMaterial && !it.packingMaterialId))
+      .map(({ it, idx }) => {
         const rawId = it?.rawId ?? it?.raWMaterial?.id ?? it?.id;
+        const key = getItemQtyKey(it, idx);
         const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
+        const approvedQty = approvedQuantities[key] !== undefined ? Number(approvedQuantities[key]) : reqQty;
 
         return {
           id: rawId,
@@ -262,16 +320,19 @@ const RawRequestAcceptDetails: React.FC = () => {
           unitId: it?.raWMaterial?.unitId ?? it?.unitId ?? null,
           requestQty: reqQty,
           quantity: reqQty,
-          approvedQty: reqQty,
+          approvedQty,
           remarks: it?.remarks || '',
         };
       });
 
     const packingMaterialsList = detailItemsList
-      .filter((it: any) => it.packingMaterialId != null || it.packingMaterial != null)
-      .map((it: any) => {
+      .map((it: any, idx: number) => ({ it, idx }))
+      .filter(({ it }) => it.packingMaterialId != null || it.packingMaterial != null)
+      .map(({ it, idx }) => {
         const pmId = it?.packingMaterialId ?? it?.packingMaterial?.id ?? it?.id;
+        const key = getItemQtyKey(it, idx);
         const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
+        const approvedQty = approvedQuantities[key] !== undefined ? Number(approvedQuantities[key]) : reqQty;
 
         return {
           id: pmId,
@@ -283,7 +344,7 @@ const RawRequestAcceptDetails: React.FC = () => {
           unitId: it?.packingMaterial?.unitId ?? it?.unitId ?? null,
           requestQty: reqQty,
           quantity: reqQty,
-          approvedQty: reqQty,
+          approvedQty,
           remarks: it?.remarks || '',
         };
       });
@@ -421,11 +482,11 @@ const RawRequestAcceptDetails: React.FC = () => {
               loading={isApproving}
               className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold px-4 h-9 rounded-lg shadow-sm"
             >
-              Accept Request
+              Approve
             </Button>
           ) : (
             <Tag color="green" className="text-xs font-semibold px-3 py-1 rounded-lg uppercase">
-              Approved & Accepted
+              Approved
             </Tag>
           )}
         </div>
@@ -509,7 +570,7 @@ const RawRequestAcceptDetails: React.FC = () => {
           }
           description={
             <span className="text-[11px] text-blue-700">
-              Review the requested raw materials below from Production. Click "Accept Request" to approve.
+              Review and adjust the approved quantities below from Production. Click "Approve" to approve.
             </span>
           }
           className="border-blue-200 bg-blue-50/80 rounded-xl shadow-2xs"
@@ -530,7 +591,7 @@ const RawRequestAcceptDetails: React.FC = () => {
             />
           </div>
           <span className="text-xs text-slate-400 font-medium">
-            Read-only raw request view
+            {isConfirmed ? 'Approved raw request view' : 'Adjust approved quantity before approving'}
           </span>
         </div>
 
@@ -667,6 +728,44 @@ const RawRequestAcceptDetails: React.FC = () => {
                 },
               },
               {
+                title: 'Approved Qty',
+                key: 'approvedQty',
+                width: 150,
+                align: 'right' as const,
+                render: (_: any, item: any, idx: number) => {
+                  const key = getItemQtyKey(item, idx);
+                  const fallbackQty =
+                    item.approvalQty != null
+                      ? Number(item.approvalQty)
+                      : item.approvedQty != null
+                        ? Number(item.approvedQty)
+                        : Number(item.requestQty ?? item.quantity ?? 0);
+                  const val = approvedQuantities[key] !== undefined ? approvedQuantities[key] : fallbackQty;
+
+                  if (isConfirmed) {
+                    return (
+                      <span className="font-mono font-bold text-emerald-700 text-xs">
+                        {Number(val).toLocaleString()}
+                      </span>
+                    );
+                  }
+
+                  return (
+                    <InputNumber
+                      min={0}
+                      value={val}
+                      onChange={(v) =>
+                        setApprovedQuantities((prev) => ({
+                          ...prev,
+                          [key]: v === null || v === undefined ? 0 : Number(v),
+                        }))
+                      }
+                      className="w-28 text-right font-mono font-bold text-xs rounded-lg"
+                    />
+                  );
+                },
+              },
+              {
                 title: 'Status',
                 key: 'status',
                 width: 110,
@@ -688,7 +787,7 @@ const RawRequestAcceptDetails: React.FC = () => {
               <Table.Summary fixed>
                 <Table.Summary.Row className="bg-slate-50/80 font-bold text-xs">
                   <Table.Summary.Cell index={0} colSpan={4} className="text-slate-700">
-                    Total Requested
+                    Total
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={1} className="text-right text-slate-600">
                     -
@@ -696,7 +795,10 @@ const RawRequestAcceptDetails: React.FC = () => {
                   <Table.Summary.Cell index={2} className="text-right font-mono text-[#C58D2F]">
                     {totalRequestedQty.toLocaleString()}
                   </Table.Summary.Cell>
-                  <Table.Summary.Cell index={3} className="text-center">
+                  <Table.Summary.Cell index={3} className="text-right font-mono text-emerald-700">
+                    {totalApprovedQty.toLocaleString()}
+                  </Table.Summary.Cell>
+                  <Table.Summary.Cell index={4} className="text-center">
                     -
                   </Table.Summary.Cell>
                 </Table.Summary.Row>
@@ -706,12 +808,12 @@ const RawRequestAcceptDetails: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Accept Action Bar */}
+      {/* Bottom Approve Action Bar */}
       {!isConfirmed && (
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 bg-slate-50/70 border border-slate-200/70 rounded-xl shadow-xs">
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <span className="font-semibold">Action Required:</span>
-            <span>Review materials requested by Production and click "Accept Request" to approve this request.</span>
+            <span>Review and edit approved quantities if needed, then click "Approve" to approve this request.</span>
           </div>
           <Button
             type="primary"
@@ -720,7 +822,7 @@ const RawRequestAcceptDetails: React.FC = () => {
             loading={isApproving}
             className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold px-5 h-9 rounded-lg shadow-sm"
           >
-            Accept Request
+            Accept
           </Button>
         </div>
       )}

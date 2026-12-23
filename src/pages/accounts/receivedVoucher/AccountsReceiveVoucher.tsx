@@ -24,7 +24,7 @@ export type TAccountsReceiveVoucherCreditItem = {
     bankAccountId?: number | null;
     amount: number;
     narration?: string;
-    checkOrRTGS?: string | number | null;
+    checkOrRTGS?: string | null;
 };
 
 // Aliases for compatibility

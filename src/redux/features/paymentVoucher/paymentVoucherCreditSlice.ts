@@ -9,7 +9,7 @@ export type TPaymentVoucherCreditItem = {
     bankAccountId: number | null;
     amount: number;
     narration: string;
-    checkOrRTGS?: number | null;
+    checkOrRTGS?: string | null;
 };
 
 type TPaymentVoucherCreditState = {

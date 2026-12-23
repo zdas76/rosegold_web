@@ -21,7 +21,7 @@ export const PurchaseOrNotes = ({
     const [hasApproved, setHasApproved] = useState(false);
     const { user, userId } = useLocalUser();
     const [createNote, { isLoading: isSubmitting }] = useCreateNoteMutation();
-    const isApproved = Boolean(
+    const isMyApproved = Boolean(
         user?.role &&
         (hasApproved ||
             notes.some(
@@ -30,7 +30,17 @@ export const PurchaseOrNotes = ({
                     item.user?.role === user.role,
             )),
     );
-
+    const isApproved = Boolean(
+        hasApproved &&
+        ["ADMIN1", "ADMIN2"].every((role) =>
+            notes.some(
+                (item) =>
+                    item.status === "APPROVED" &&
+                    item.user?.role === role,
+            ),
+        ),
+    );
+    console.log(isApproved, "isApproved", notes)
     const columns: ColumnsType<TNote> = [
         {
             title: "Name",
@@ -38,7 +48,7 @@ export const PurchaseOrNotes = ({
             width: 160,
             render: (_, item) => <div>
                 <h6>{item.user?.name || "Unknown user"}</h6>
-                <Tag color="green">{ item.user.designation!.name || "Unknown"}</Tag>
+                <Tag color="green">{item.user.designation!.name || "Unknown"}</Tag>
             </div>,
         },
         {
@@ -72,7 +82,7 @@ export const PurchaseOrNotes = ({
 
     const handleDecision = async (status: "APPROVED" | "REJECTED") => {
         const noteText = reply.trim();
-        if (!noteText || !userId || isApproved) {
+        if (!noteText || !userId || isApproved || isMyApproved) {
             return;
         }
         try {
@@ -125,7 +135,7 @@ export const PurchaseOrNotes = ({
             />
 
             <div className="mt-4 border-t border-slate-200 pt-4">
-                {isApproved ? (
+                {isApproved || isMyApproved ? (
                     <p className="m-0 text-center text-sm font-medium text-green-700">
                         Approved — replies are closed.
                     </p>

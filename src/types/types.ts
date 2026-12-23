@@ -78,7 +78,7 @@ export type TParty = {
     name: string;
     contactNo: string;
     address: string;
-    partyType: "VENDOR" | "PARTY" | "SUPPLIER" | "DISTRIBUTOR"; // Adjust based on possible party types
+    partyType: "VENDOR" | "PARTY" | "SUPPLIER" | "DISTRIBUTOR" | "DEALER";
     openingAmount: number;
     openingDate: string;
 }
@@ -97,6 +97,7 @@ export type TProduct = {
     description: string;
     subCategoryId: number;
     minPrice: number;
+    minimumUnitPrice?: number;
     color: string;
     size: string; // If size has fixed values, use: 'Small' | 'Medium' | 'Large'
     alertQuantity?: number;

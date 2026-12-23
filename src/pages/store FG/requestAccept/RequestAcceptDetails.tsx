@@ -24,7 +24,6 @@ import dayjs from 'dayjs';
 import { useGetProductsQuery } from '../../../redux/features/product/product.api';
 import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
 import { useLazyGetTotalQuantityAndUnitPriceQuery } from '../../../redux/features/transactions/transactons.api';
-import { useLocalUser } from '../../../hook/useLocalUser';
 import {
   useGetRequestByIdQuery,
   useApproveProductRequestMutation,
@@ -274,9 +273,9 @@ const RequestAcceptDetails: React.FC = () => {
         );
         refetch();
       } else {
-        await showSuccessAlert(
-          response?.message || 'Transfer request accepted successfully!',
-          'Accepted'
+        await showErrorAlert(
+          response?.error?.data?.message || response?.message || 'Transfer request not accepted!',
+          'Accept Failed'
         );
         refetch();
       }
@@ -375,6 +374,21 @@ const RequestAcceptDetails: React.FC = () => {
           >
             Print
           </Button>
+          {!isConfirmed ? (
+            <Button
+              type="primary"
+              icon={<CheckCircleOutlined />}
+              onClick={handleAcceptRequest}
+              loading={isAccepting}
+              className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold px-4 h-9 rounded-lg shadow-sm no-print"
+            >
+              Accept
+            </Button>
+          ) : (
+            <Tag color="green" icon={<CheckCircleOutlined />} className="text-xs font-semibold px-3 py-1 rounded-lg uppercase m-0">
+              Accepted
+            </Tag>
+          )}
         </div>
       </div>
 
@@ -459,7 +473,7 @@ const RequestAcceptDetails: React.FC = () => {
           }
           description={
             <span className="text-[11px] text-blue-800">
-              This product transfer was sent from Production and is awaiting acceptance by FG Store. Review the requested products below and click &ldquo;Accept Transfer&rdquo; to complete receipt into Finished Goods Store.
+              This product transfer was sent from Production and is awaiting acceptance by FG Store. Review the requested products below and click &ldquo;Accept&rdquo; to complete receipt into Finished Goods Store.
             </span>
           }
           className="border-blue-200 bg-blue-50/70 rounded-xl shadow-2xs"
@@ -658,7 +672,7 @@ const RequestAcceptDetails: React.FC = () => {
                   const cAt = item.createdAt || detailData?.createdAt;
                   return (
                     <span className="text-slate-500 text-xs">
-                      {cAt ? dayjs(cAt).format('DD-MMM-YYYY HH:mm') : '-'}
+                      {cAt ? dayjs(cAt).format('DD-MMM-YY') : '-'}
                     </span>
                   );
                 },
@@ -688,11 +702,21 @@ const RequestAcceptDetails: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          {
-            isConfirmed && <Tag color="green" icon={<CheckCircleOutlined />} className="px-3 py-1 font-semibold text-xs rounded-lg m-0">
+          {isConfirmed ? (
+            <Tag color="green" icon={<CheckCircleOutlined />} className="px-3 py-1 font-semibold text-xs rounded-lg m-0">
               Accepted into FG Store
             </Tag>
-          }
+          ) : (
+            <Button
+              type="primary"
+              icon={<CheckCircleOutlined />}
+              onClick={handleAcceptRequest}
+              loading={isAccepting}
+              className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold px-5 h-9 rounded-lg shadow-sm no-print"
+            >
+              Accept
+            </Button>
+          )}
         </div>
       </div>
     </div>

@@ -214,7 +214,7 @@ const PurchasePackingMaterial: React.FC = () => {
                     accountsItemName: selected?.accountsItemName || "",
                     amount: Number(values.amount) || 0,
                     bankId: values.bankAccountId || null,
-                    checkOrRTGS: values.checkOrRTGS || "",
+                    checkOrRTGS: String(values.checkOrRTGS ?? "").trim(),
                     narration: values.narration || "",
                 })
             );

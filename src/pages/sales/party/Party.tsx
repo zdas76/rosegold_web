@@ -30,7 +30,7 @@ const Party = () => {
   }, [searchTerm]);
 
   const { data, isLoading, isFetching } = useGetPartiesQuery({
-    partyType: "DISTRIBUTOR",
+    partyType: "DEALER",
     searchTerm: debouncedSearch,
     sortBy: "createdAt",
     sortOrder: sortOrder,
@@ -91,9 +91,7 @@ const Party = () => {
               btnText={
                 <span className="flex items-center gap-1 justify-center">
                   <FaPlus size={10} /> <small>Create Distributor</small>
-                </span>
-              }
-            >
+                </span>}>
               <AddSupplierForm setIsModalOpen={setIsAddModalOpen} />
             </CommonModal>
           </div>

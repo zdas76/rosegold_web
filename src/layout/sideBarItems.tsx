@@ -45,7 +45,7 @@ import RequsitionSlip from '../pages/store RMPM/requisitionSlip/RequsitionSlip';
 import RequestAccept from '../pages/store FG/requestAccept/RequestAccept';
 import SalesVoucherView from '../pages/store FG/salesVoucherView/SalesVoucherView';
 import SalesReturn from '../pages/store FG/salesReturn/SalesReturn';
-import SRReceivedVoucher from '../pages/SR/receivedVoucher/SRReceivedVoucher';
+import SRReceivedVoucher from '../pages/SR/salesOrder/SoOrderGenerate';
 import SRPaymentVoucher from '../pages/SR/paymentVoucher/SRPaymentVoucher';
 import AllVoucher from '../pages/accounts/allVoucher/AllVoucher';
 import AccountsSalesVoucher from '../pages/accounts/salesVoucher/AccountsSalesVoucher';
@@ -80,7 +80,7 @@ export const sideBarRoutes = [
         key: 'Inventory',
         icon: <InsertRowRightOutlined />,
         label: "Inventory",
-        allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHSE],
+        allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHASE],
         children: [
             {
                 key: 'inventory_stock_report',
@@ -88,7 +88,7 @@ export const sideBarRoutes = [
                 element: <MaterialStockReport />,
                 icon: <GoReport />,
                 label: <Link to="/dashboard/raw_stock_report">Material</Link>,
-                allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHSE],
+                allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHASE],
             },
             {
                 key: 'inventory_product',
@@ -96,7 +96,7 @@ export const sideBarRoutes = [
                 element: <ProductStockReport />,
                 icon: <MdRawOn />,
                 label: <Link to="/dashboard/product_stock_report">Product</Link>,
-                allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHSE],
+                allowedRoles: [UserRole.SUPER_ADMIN, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.FG_STORE, UserRole.PRODUCTION, UserRole.PURCHASE],
             },
             {
                 key: 'inventory_packing_material',
@@ -177,7 +177,7 @@ export const sideBarRoutes = [
                 element: <Supplier />,
                 icon: <UserAddOutlined />,
                 label: <Link to="/dashboard/supplier">Supplier</Link>,
-                allowedRoles: [UserRole.PURCHSE, UserRole.SUPER_ADMIN, UserRole.ADMIN1,
+                allowedRoles: [UserRole.PURCHASE, UserRole.SUPER_ADMIN, UserRole.ADMIN1,
                 UserRole.ADMIN2
                 ]
             },
@@ -215,7 +215,7 @@ export const sideBarRoutes = [
                 path: "/dashboard/product_transfer",
                 icon: <BiPackage />,
                 element: <ProductTransfer />,
-                label: <Link to="/dashboard/product_transfer">Product Transfer req</Link>,
+                label: <Link to="/dashboard/product_transfer">Product Transfer</Link>,
             },
         ]
     },
@@ -259,7 +259,7 @@ export const sideBarRoutes = [
         key: "so",
         icon: <FaUndoAlt />,
         label: "SO",
-        allowedRoles: [UserRole.SALES],
+        allowedRoles: [UserRole.MARKETING, UserRole.SUPER_ADMIN],
         children: [
             {
                 key: "so_",

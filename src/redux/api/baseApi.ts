@@ -200,6 +200,7 @@ export const baseApi = createApi({
     "internalTransaction",
     "product-request",
     "requisiton",
+    "salesOrder",
   ],
 
   endpoints: () => ({}),

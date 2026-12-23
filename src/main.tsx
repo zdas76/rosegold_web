@@ -90,82 +90,81 @@ createRoot(document.getElementById('root')!).render(
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <BrowserRouter>
-            {/* <AuthInitializer>
-          
-            </AuthInitializer> */}
-            <Routes>
-              <Route path='/' element={<PublicRoute><Welcome /></PublicRoute>} />
-              <Route path='/login' element={<PublicRoute><Welcome /></PublicRoute>} />
-              <Route path='/register' element={<PublicRoute><Register /></PublicRoute>} />
-              <Route path='/dashboard' element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
-                <Route index={true} element={<Home />} />
-                {
-                  (() => {
-                    const generateRoutes = (
-                      routes: TrouteItems[],
-                      parentRoles?: TUserRole[],
-                    ): React.ReactNode[] => {
-                      return routes.flatMap((route) => {
-                        const routesList: React.ReactNode[] = [];
-                        const allowedRoles = parentRoles && route.allowedRoles
-                          ? parentRoles.filter(role => route.allowedRoles?.includes(role))
-                          : route.allowedRoles ?? parentRoles;
-                        if (route?.path && route?.element) {
-                          routesList.push(
-                            <Route
-                              key={route.key}
-                              path={route.path}
-                              element={
-                                <ProtectedRoute allowedRoles={allowedRoles}>
-                                  {route.element}
-                                </ProtectedRoute>
-                              }
-                            />
-                          );
-                        }
-                        if (route?.children) {
-                          routesList.push(
-                            ...generateRoutes(route.children, allowedRoles)
-                          );
-                        }
-                        return routesList;
-                      });
-                    };
-                    return generateRoutes(sideBarRoutes as TrouteItems[]);
-                  })()
-                }
-                <Route path="/dashboard/party" element={<Party />} />
-                <Route path="/dashboard/log-order/logorder-voucher" element={<LogVoucherPrint />} />
-                <Route path="/dashboard/row-material/:id" element={<RawMaterialsDetails />} />
-                <Route path="/dashboard/product_stock_report/:productId" element={<ProductStockReportDetails />} />
-                <Route path="/dashboard/packing_material_stock_report/:id" element={<PackingMaterialStockReportDetails />} />
-                <Route path="/dashboard/purchase-order/:id" element={<PurchaseOrderDetails />} />
-                <Route path="/dashboard/store_rmpm_production_soap" element={<ProductionCreationForm />} />
-                <Route path="/dashboard/store_rmpm_production_detergent" element={<ProductionCreationForm />} />
-                <Route path="/dashboard/store_rmpm_production_Kitchenbar" element={<ProductionCreationForm />} />
-                <Route path="/dashboard/production-voucher" element={<ProductionVoucher />} />
-                <Route path="/dashboard/store_rmpm_production_voucher" element={<ProductionVoucher />} />
-                <Route path="/dashboard/production-step-two" element={<ProductionStep2Page />} />
-                <Route path="/dashboard/production-step-two/:id" element={<ProductionStep2Page />} />
-                <Route path="/dashboard/request-raw/:id" element={<RequestRawDetails />} />
-                <Route path="/dashboard/product-transfer/:id" element={<ProductTransferDetails />} />
-                <Route path="/dashboard/product_transfer/:id" element={<ProductTransferDetails />} />
-                <Route path="/dashboard/store_fg_request_accept/:id" element={<RequestAcceptDetails />} />
-                <Route path="/dashboard/store-fg-request-accept/:id" element={<RequestAcceptDetails />} />
-                <Route path="/dashboard/raw-request-accept" element={<RawRequestAccept />} />
-                <Route path="/dashboard/raw_request_accept" element={<RawRequestAccept />} />
-                <Route path="/dashboard/raw-request-accept/:id" element={<RawRequestAcceptDetails />} />
-                <Route path="/dashboard/raw_request_accept/:id" element={<RawRequestAcceptDetails />} />
-                <Route path="/dashboard/purchase-request-accept" element={<RawRequestAccept />} />
-                <Route path="/dashboard/purchase_request_accept" element={<RawRequestAccept />} />
-                <Route path="/dashboard/purchase-request-accept/:id" element={<RawRequestAcceptDetails />} />
-                <Route path="/dashboard/purchase_request_accept/:id" element={<RawRequestAcceptDetails />} />
-              </Route>
-              <Route path="/dashboard/sales/challan/:voucherNo" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
-              <Route path="/dashboard/sales/challan/*" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
-              <Route path="/dashboard/voucher-details/:voucherNo" element={<ProtectedRoute><VoucherDetails /></ProtectedRoute>} />
-              <Route path="/dashboard/voucher-details/*" element={<ProtectedRoute><VoucherDetails /></ProtectedRoute>} />
-            </Routes>
+            <AuthInitializer>
+              <Routes>
+                <Route path='/' element={<PublicRoute><Welcome /></PublicRoute>} />
+                <Route path='/login' element={<PublicRoute><Welcome /></PublicRoute>} />
+                <Route path='/register' element={<PublicRoute><Register /></PublicRoute>} />
+                <Route path='/dashboard' element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+                  <Route index={true} element={<Home />} />
+                  {
+                    (() => {
+                      const generateRoutes = (
+                        routes: TrouteItems[],
+                        parentRoles?: TUserRole[],
+                      ): React.ReactNode[] => {
+                        return routes.flatMap((route) => {
+                          const routesList: React.ReactNode[] = [];
+                          const allowedRoles = parentRoles && route.allowedRoles
+                            ? parentRoles.filter(role => route.allowedRoles?.includes(role))
+                            : route.allowedRoles ?? parentRoles;
+                          if (route?.path && route?.element) {
+                            routesList.push(
+                              <Route
+                                key={route.key}
+                                path={route.path}
+                                element={
+                                  <ProtectedRoute allowedRoles={allowedRoles}>
+                                    {route.element}
+                                  </ProtectedRoute>
+                                }
+                              />
+                            );
+                          }
+                          if (route?.children) {
+                            routesList.push(
+                              ...generateRoutes(route.children, allowedRoles)
+                            );
+                          }
+                          return routesList;
+                        });
+                      };
+                      return generateRoutes(sideBarRoutes as TrouteItems[]);
+                    })()
+                  }
+                  <Route path="/dashboard/party" element={<Party />} />
+                  <Route path="/dashboard/log-order/logorder-voucher" element={<LogVoucherPrint />} />
+                  <Route path="/dashboard/row-material/:id" element={<RawMaterialsDetails />} />
+                  <Route path="/dashboard/product_stock_report/:productId" element={<ProductStockReportDetails />} />
+                  <Route path="/dashboard/packing_material_stock_report/:id" element={<PackingMaterialStockReportDetails />} />
+                  <Route path="/dashboard/purchase-order/:id" element={<PurchaseOrderDetails />} />
+                  <Route path="/dashboard/store_rmpm_production_soap" element={<ProductionCreationForm />} />
+                  <Route path="/dashboard/store_rmpm_production_detergent" element={<ProductionCreationForm />} />
+                  <Route path="/dashboard/store_rmpm_production_Kitchenbar" element={<ProductionCreationForm />} />
+                  <Route path="/dashboard/production-voucher" element={<ProductionVoucher />} />
+                  <Route path="/dashboard/store_rmpm_production_voucher" element={<ProductionVoucher />} />
+                  <Route path="/dashboard/production-step-two" element={<ProductionStep2Page />} />
+                  <Route path="/dashboard/production-step-two/:id" element={<ProductionStep2Page />} />
+                  <Route path="/dashboard/request-raw/:id" element={<RequestRawDetails />} />
+                  <Route path="/dashboard/product-transfer/:id" element={<ProductTransferDetails />} />
+                  <Route path="/dashboard/product_transfer/:id" element={<ProductTransferDetails />} />
+                  <Route path="/dashboard/store_fg_request_accept/:id" element={<RequestAcceptDetails />} />
+                  <Route path="/dashboard/store-fg-request-accept/:id" element={<RequestAcceptDetails />} />
+                  <Route path="/dashboard/raw-request-accept" element={<RawRequestAccept />} />
+                  <Route path="/dashboard/raw_request_accept" element={<RawRequestAccept />} />
+                  <Route path="/dashboard/raw-request-accept/:id" element={<RawRequestAcceptDetails />} />
+                  <Route path="/dashboard/raw_request_accept/:id" element={<RawRequestAcceptDetails />} />
+                  <Route path="/dashboard/purchase-request-accept" element={<RawRequestAccept />} />
+                  <Route path="/dashboard/purchase_request_accept" element={<RawRequestAccept />} />
+                  <Route path="/dashboard/purchase-request-accept/:id" element={<RawRequestAcceptDetails />} />
+                  <Route path="/dashboard/purchase_request_accept/:id" element={<RawRequestAcceptDetails />} />
+                </Route>
+                <Route path="/dashboard/sales/challan/:voucherNo" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
+                <Route path="/dashboard/sales/challan/*" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
+                <Route path="/dashboard/voucher-details/:voucherNo" element={<ProtectedRoute><VoucherDetails /></ProtectedRoute>} />
+                <Route path="/dashboard/voucher-details/*" element={<ProtectedRoute><VoucherDetails /></ProtectedRoute>} />
+              </Routes>
+            </AuthInitializer>
           </BrowserRouter>
           <Toaster position="top-center" />
         </PersistGate>

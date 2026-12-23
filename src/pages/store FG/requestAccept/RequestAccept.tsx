@@ -8,10 +8,7 @@ import {
   Select,
   Tag,
   Badge,
-  Modal,
   Tooltip,
-  InputNumber,
-  Spin,
 } from 'antd';
 import {
   EyeOutlined,
@@ -21,18 +18,14 @@ import {
   InboxOutlined,
   ClockCircleOutlined,
   ArrowRightOutlined,
-  ShoppingOutlined,
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import {
   useGetRequestAllQuery,
-  useApproveProductRequestMutation,
 } from '../../../redux/features/internalTranscation/internalTranscation.api';
 import { useGetProductsQuery } from '../../../redux/features/product/product.api';
 import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
 import { VoucherType } from '../../../types/types';
-import { showSuccessAlert, showWarningAlert, showErrorAlert } from '../../../utils/sweetAlert';
-import { getResponse } from '../../../utils/getResponse';
 
 const RequestAccept: React.FC = () => {
   const navigate = useNavigate();
@@ -41,11 +34,6 @@ const RequestAccept: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
-  // Quick Accept Modal states
-  const [acceptModalOpen, setAcceptModalOpen] = useState<boolean>(false);
-  const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
-  const [approvedQuantities, setApprovedQuantities] = useState<Record<string | number, number>>({});
-
   // RTK Query: fetch TRANSFER requests from /internal-transaction/request?voucherType=TRANSFER
   const {
     data: internalTxRes,
@@ -53,9 +41,6 @@ const RequestAccept: React.FC = () => {
     isFetching: isTxFetching,
     refetch,
   } = useGetRequestAllQuery(VoucherType.TRANSFER, { pollingInterval: 10000, skipPollingIfUnfocused: true });
-
-  // Approve mutation
-  const [approveProductRequest, { isLoading: isApproving }] = useApproveProductRequestMutation();
 
   // Master products & units lookup
   const { data: productsData } = useGetProductsQuery({});
@@ -83,13 +68,7 @@ const RequestAccept: React.FC = () => {
     const prod = it?.product || masterProd;
     const name = prod?.name || it?.productName || (pId != null ? `Product #${pId}` : (it?.id ? `Item #${it.id}` : '-'));
     const unitName = prod?.unit?.name || (prod?.unitId && unitsMap.get(prod.unitId)) || it?.unit || 'Pcs';
-    const unitId = prod?.unitId ?? prod?.unit?.id ?? it?.unitId ?? null;
-    const categoryName =
-      prod?.subCategory?.category?.categoryName ||
-      prod?.category?.categoryName ||
-      prod?.subCategory?.subCategoryName ||
-      '';
-    return { pId, prod, name, unitName, unitId, categoryName };
+    return { pId, prod, name, unitName };
   };
 
   // Raw vouchers array from backend
@@ -155,92 +134,6 @@ const RequestAccept: React.FC = () => {
 
     return { total, pending, approved, totalQty };
   }, [allVouchers]);
-
-  // Open Quick Accept Modal
-  const handleOpenAcceptModal = (record: any) => {
-    setSelectedRecord(record);
-    const items = record?.requestInventories || record?.items || record?.products || [];
-    const initialApproved: Record<string | number, number> = {};
-    items.forEach((it: any) => {
-      const { pId } = getProductInfo(it);
-      const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
-      const appQty = it?.approvalQty != null ? Number(it.approvalQty) : reqQty;
-      const key = it?.id != null ? it.id : (pId != null ? `prod_${pId}` : Math.random());
-      initialApproved[key] = appQty;
-    });
-    setApprovedQuantities(initialApproved);
-    setAcceptModalOpen(true);
-  };
-  // Submit Quick Accept
-  const handleConfirmAccept = async () => {
-    if (!selectedRecord) return;
-
-    const items = selectedRecord?.requestInventories || selectedRecord?.items || selectedRecord?.products || [];
-    const targetId = selectedRecord?.id || selectedRecord?.transactionId;
-    const voucherNo = selectedRecord?.voucherNo || (targetId ? `TRANS-${targetId}` : '-');
-    const mappedProducts = items.map((it: any) => {
-      const { pId, name, unitId } = getProductInfo(it);
-      const key = it?.id != null ? it.id : (pId != null ? `prod_${pId}` : Math.random());
-      const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
-      const approvedQty = approvedQuantities[key] !== undefined ? approvedQuantities[key] : reqQty;
-
-      return {
-        id: pId,
-        productId: pId,
-        requestInvetoryId: it?.id,
-        requestInventoryId: it?.id,
-        inventoryId: it?.id,
-        productName: name,
-        unitId: unitId,
-        requestQty: Number(reqQty),
-        quantity: Number(reqQty),
-        approvedQty: Number(approvedQty),
-        remarks: it?.remarks || '',
-      };
-    });
-
-
-    const totalApproved = mappedProducts.reduce((sum: number, p: any) => sum + p.approvedQty, 0);
-
-    const payload = {
-      transactionId: targetId,
-      id: targetId,
-      requisitionNo: voucherNo,
-      voucherNo,
-      date: selectedRecord?.date ? dayjs(selectedRecord.date).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD'),
-      fromDepartment: selectedRecord?.fromDepartment || 'PRODUCTION',
-      toDepartment: selectedRecord?.toDepartment || 'FG_STORE',
-      status: 'APPROVED',
-      totalQuantity: totalApproved,
-      products: mappedProducts,
-    };
-
-    try {
-      const res: any = await approveProductRequest(payload);
-      const response = getResponse(res);
-      console.log(response)
-      if (response?.success || res?.data?.success) {
-        await showSuccessAlert(
-          `Product Transfer Request ${voucherNo} accepted and approved successfully!`,
-          'Request Accepted'
-        );
-        setAcceptModalOpen(false);
-        refetch();
-      } else if (response.error.data.message) {
-        await showErrorAlert(
-          response.error.data.message || 'Transfer request Not accepted',
-        );
-        setAcceptModalOpen(false);
-        refetch();
-      }
-    } catch (err: any) {
-      console.error('Failed to accept request:', err);
-      showErrorAlert(
-        err?.data?.message || 'Failed to accept product transfer request. Please try again.',
-        'Acceptance Failed'
-      );
-    }
-  };
 
   // Main table columns
   const columns = [
@@ -397,7 +290,7 @@ const RequestAccept: React.FC = () => {
           );
         }
         return (
-          <Tag color="gold" icon={<ClockCircleOutlined />} className="font-semibold text-[11px] uppercase m-0 px-2 py-0.5 rounded">
+          <Tag color="gold" icon={<ClockCircleOutlined />} className="font-semibold text-[11px] uppercase m-0 px-2 py-0.5 rounded inline-flex items-center gap-1.5">
             Pending
           </Tag>
         );
@@ -406,12 +299,10 @@ const RequestAccept: React.FC = () => {
     {
       title: 'Action',
       key: 'action',
-      width: 150,
+      width: 110,
       align: 'center' as const,
       render: (_: any, record: any) => {
         const targetId = record?.id ?? record?.transactionId;
-        const s = (record?.status || 'PENDING').toUpperCase();
-        const isPending = s === 'PENDING';
 
         return (
           <div className="flex items-center justify-center gap-1.5">
@@ -424,18 +315,6 @@ const RequestAccept: React.FC = () => {
             >
               Details
             </Button>
-            {isPending && (
-              <Button
-                type="primary"
-                size="small"
-                icon={<CheckCircleOutlined />}
-                className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold rounded-lg shadow-xs"
-                onClick={() => handleOpenAcceptModal(record)}
-                title="Quick Accept this requisition"
-              >
-                Accept
-              </Button>
-            )}
           </div>
         );
       },
@@ -444,6 +323,17 @@ const RequestAccept: React.FC = () => {
 
   return (
     <div className="p-4 md:p-6 space-y-5 max-w-[1400px] mx-auto text-xs">
+      <style>{`
+        .fg-request-table .ant-table-tbody > tr.row-pending > td {
+          background-color: rgba(254, 243, 199, 0.65) !important;
+        }
+        .fg-request-table .ant-table-tbody > tr.row-pending:hover > td {
+          background-color: rgba(253, 230, 138, 0.7) !important;
+        }
+        .fg-request-table .ant-table-tbody > tr.row-pending > td:first-child {
+          box-shadow: inset 3px 0 0 #d97706;
+        }
+      `}</style>
       {/* Top Header Card */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-[0_4px_24px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
@@ -529,7 +419,7 @@ const RequestAccept: React.FC = () => {
 
       {/* Search & Filter Toolbar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <Input
             placeholder="Search voucher no, product name..."
             prefix={<SearchOutlined className="text-slate-400 text-xs" />}
@@ -581,178 +471,20 @@ const RequestAccept: React.FC = () => {
           }
           loading={isTxLoading}
           size="small"
+          className="fg-request-table"
+          rowClassName={(record: any) => {
+            const s = (record?.status || 'PENDING').toUpperCase();
+            return s === 'PENDING' ? 'row-pending' : '';
+          }}
           scroll={{ x: 950 }}
           locale={{
             emptyText: isTxLoading
               ? 'Loading transfer requisitions...'
               : 'No transfer requisitions found matching the selected criteria.',
           }}
-          pagination={{ pageSize: 10, showSizeChanger: true }}
+          pagination={{ pageSize: 20, showSizeChanger: true }}
         />
       </div>
-
-      {/* Quick Accept Modal */}
-      <Modal
-        title={
-          <div className="flex items-center justify-between pr-6 border-b border-slate-100 pb-2.5">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-slate-800">Accept Transfer Request</span>
-              <Tag color="gold" className="m-0 font-semibold text-[11px] font-mono">
-                {selectedRecord?.voucherNo || selectedRecord?.requisitionNo || `TRANS-${selectedRecord?.id || ''}`}
-              </Tag>
-            </div>
-            <Tag color="cyan" className="m-0 font-semibold text-[11px] font-mono">
-              PRODUCTION → FG_STORE
-            </Tag>
-          </div>
-        }
-        open={acceptModalOpen}
-        onCancel={() => setAcceptModalOpen(false)}
-        width={750}
-        footer={[
-          <Button
-            key="cancel"
-            onClick={() => setAcceptModalOpen(false)}
-            className="rounded-lg text-xs"
-          >
-            Cancel
-          </Button>,
-          <Button
-            key="details"
-            onClick={() => {
-              const targetId = selectedRecord?.id || selectedRecord?.transactionId;
-              setAcceptModalOpen(false);
-              navigate(`/dashboard/product_transfer/${targetId}`);
-            }}
-            className="rounded-lg text-xs font-semibold"
-          >
-            Open Full Inspection
-          </Button>,
-          <Button
-            key="accept"
-            type="primary"
-            icon={<CheckCircleOutlined />}
-            loading={isApproving}
-            onClick={handleConfirmAccept}
-            className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold rounded-lg shadow-sm">
-            Accept & Receive Requisition
-          </Button>,
-        ]}
-      >
-        <div className="py-2 space-y-4 text-xs">
-          {/* Quick info bar */}
-          <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80 grid grid-cols-3 gap-3">
-            <div>
-              <span className="text-[10px] text-slate-400 font-semibold uppercase block">Requisition Date</span>
-              <span className="font-medium text-slate-800 text-xs">
-                {selectedRecord?.date ? dayjs(selectedRecord.date).format('DD-MMM-YYYY') : '-'}
-              </span>
-            </div>
-            <div>
-              <span className="text-[10px] text-slate-400 font-semibold uppercase block">Source Department</span>
-              <span className="font-medium text-slate-800 text-xs">
-                {selectedRecord?.fromDepartment || 'PRODUCTION'}
-              </span>
-            </div>
-            <div>
-              <span className="text-[10px] text-slate-400 font-semibold uppercase block">Destination</span>
-              <span className="font-medium text-emerald-700 text-xs font-bold">
-                {selectedRecord?.toDepartment || 'FG_STORE'}
-              </span>
-            </div>
-          </div>
-
-          {/* Table of items to accept */}
-          <div>
-            <h4 className="font-bold text-slate-800 text-xs uppercase mb-2">
-              Products to be Received
-            </h4>
-            <div className="border border-slate-200/80 rounded-xl overflow-hidden">
-              <Table
-                dataSource={
-                  selectedRecord?.requestInventories ||
-                  selectedRecord?.items ||
-                  selectedRecord?.products ||
-                  []
-                }
-                rowKey={(it: any) => it?.id || it?.productId || Math.random()}
-                pagination={false}
-                size="small"
-                columns={[
-                  {
-                    title: 'SI',
-                    key: 'si',
-                    width: 45,
-                    align: 'center' as const,
-                    render: (_: any, __: any, idx: number) => (
-                      <span className="font-mono text-slate-500 font-semibold">{idx + 1}</span>
-                    ),
-                  },
-                  {
-                    title: 'Product Name',
-                    key: 'name',
-                    render: (_: any, it: any) => {
-                      const { name, categoryName } = getProductInfo(it);
-                      return (
-                        <div className="flex items-center gap-1.5">
-                          <ShoppingOutlined className="text-amber-600 text-xs" />
-                          <div>
-                            <span className="font-semibold text-slate-800 text-xs block">{name}</span>
-                            {categoryName && (
-                              <span className="text-[10px] text-slate-400 block">{categoryName}</span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    },
-                  },
-                  {
-                    title: 'Requested Qty',
-                    key: 'requestQty',
-                    width: 120,
-                    align: 'right' as const,
-                    render: (_: any, it: any) => {
-                      const { unitName } = getProductInfo(it);
-                      const req = Number(it?.requestQty ?? it?.quantity ?? 0);
-                      return (
-                        <span className="font-mono font-bold text-slate-800 text-xs">
-                          {req.toLocaleString()} {unitName}
-                        </span>
-                      );
-                    },
-                  },
-                  {
-                    title: 'Approved / Received Qty',
-                    key: 'approvedQty',
-                    width: 160,
-                    align: 'right' as const,
-                    render: (_: any, it: any) => {
-                      const { pId } = getProductInfo(it);
-                      const key = it?.id != null ? it.id : (pId != null ? `prod_${pId}` : Math.random());
-                      const req = Number(it?.requestQty ?? it?.quantity ?? 0);
-                      const currentVal = approvedQuantities[key] !== undefined ? approvedQuantities[key] : req;
-
-                      return (
-                        <InputNumber
-                          min={0}
-                          value={currentVal}
-                          onChange={(val) => {
-                            setApprovedQuantities((prev) => ({
-                              ...prev,
-                              [key]: Number(val) || 0,
-                            }));
-                          }}
-                          className="w-28 text-right font-mono font-bold text-xs"
-                        />
-                      );
-                    },
-                  },
-                ]}
-              />
-            </div>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 };

@@ -25,17 +25,17 @@ const AddPartyForm = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
             layout="vertical"
             onFinish={onFinish}>
             <Form.Item label="Name" name="name" rules={[{ required: true, message: "Name is required" }]}>
-                <Input placeholder="Enter distributor name" />
+                <Input placeholder="Enter dealer name" />
             </Form.Item>
             <Form.Item label="Contact Number" name="contactNo" rules={[{ required: true, message: "Contact Number is required" }]}>
                 <Input placeholder="Enter Contact Number" maxLength={14} />
             </Form.Item>
-            <Form.Item label="Distributor Type" name="partyType" initialValue="DISTRIBUTOR" rules={[{ required: true, message: "Please select a type" }]}>
+            <Form.Item label="Type" name="partyType" initialValue="DEALER" rules={[{ required: true, message: "Please select a type" }]}>
                 <Select
                     placeholder="Select Type"
                     disabled
                     options={[
-                        { value: 'DISTRIBUTOR', label: 'DISTRIBUTOR' },
+                        { value: 'DEALER', label: 'DEALER' },
                     ]} />
             </Form.Item>
             <Form.Item label="Address" name="address" rules={[{ required: true, message: "Address is required" }]}>

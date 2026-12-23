@@ -7,9 +7,7 @@ import {
   Input,
   Select,
   Tag,
-  Modal,
   Tooltip,
-  InputNumber,
 } from 'antd';
 import {
   EyeOutlined,
@@ -24,13 +22,10 @@ import {
 import dayjs from 'dayjs';
 import {
   useGetRequestAllQuery,
-  useApproveRawRequestMutation,
 } from '../../../redux/features/internalTranscation/internalTranscation.api';
 import { useGetRowMaterialsQuery } from '../../../redux/features/rowMaterials/rowMaterials.api';
 import { useGetPackingMaterialsQuery } from '../../../redux/features/packingMaterials/packingMaterials.api';
 import { VoucherType } from '../../../types/types';
-import { showSuccessAlert, showErrorAlert } from '../../../utils/sweetAlert';
-import { getResponse } from '../../../utils/getResponse';
 
 const RequestedInventory: React.FC = () => {
   const navigate = useNavigate();
@@ -39,11 +34,6 @@ const RequestedInventory: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
 
-  // Quick Accept Modal states
-  const [acceptModalOpen, setAcceptModalOpen] = useState<boolean>(false);
-  const [selectedRecord, setSelectedRecord] = useState<any | null>(null);
-  const [approvedQuantities, setApprovedQuantities] = useState<Record<string | number, number>>({});
-
   // RTK Query: fetch REQUEST vouchers from /internal-transaction/request?voucherType=REQUEST
   const {
     data: internalTxRes,
@@ -51,9 +41,6 @@ const RequestedInventory: React.FC = () => {
     isFetching: isTxFetching,
     refetch,
   } = useGetRequestAllQuery(VoucherType.REQUEST, { pollingInterval: 10000, skipPollingIfUnfocused: true });
-
-  // Approve mutation
-  const [approveRawRequest, { isLoading: isApproving }] = useApproveRawRequestMutation();
 
   // Master lookup data
   const { data: rawMaterialsData } = useGetRowMaterialsQuery({});
@@ -148,127 +135,6 @@ const RequestedInventory: React.FC = () => {
     return { total, pending, approved, totalQty };
   }, [allVouchers]);
 
-  // Open Quick Accept Modal
-  const handleOpenAcceptModal = (record: any) => {
-    setSelectedRecord(record);
-    const items = record?.requestInventories || record?.items || record?.rawMaterials || record?.packingMaterials || [];
-    const initialApproved: Record<string | number, number> = {};
-    items.forEach((it: any) => {
-      const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
-      const appQty = it?.approvalQty != null ? Number(it.approvalQty) : reqQty;
-      const rawId = it?.rawId ?? it?.raWMaterial?.id;
-      const pmId = it?.packingMaterialId ?? it?.packingMaterial?.id;
-      const isPM = Boolean(it?.packingMaterial || it?.packingMaterialId);
-      const key = it?.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
-      initialApproved[key] = appQty;
-    });
-    setApprovedQuantities(initialApproved);
-    setAcceptModalOpen(true);
-  };
-  // Submit Quick Accept
-  const handleConfirmAccept = async () => {
-    if (!selectedRecord) return;
-
-    const items = selectedRecord?.requestInventories || selectedRecord?.items || selectedRecord?.rawMaterials || selectedRecord?.packingMaterials || [];
-    const targetId = selectedRecord?.id || selectedRecord?.transactionId;
-    const voucherNo =
-      selectedRecord?.voucherNo ||
-      selectedRecord?.requestNo ||
-      selectedRecord?.requisitionNo ||
-      selectedRecord?.transactionInfo?.voucherNo ||
-      (targetId ? `REQ-${targetId}` : '-');
-    const rawMaterialsList = items
-      .filter((it: any) => it.rawId != null || it.raWMaterial != null || (!it.packingMaterial && !it.packingMaterialId))
-      .map((it: any) => {
-        const rawId = it?.rawId ?? it?.raWMaterial?.id ?? it?.id;
-        const key = it?.id || `raw_${rawId}`;
-        const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
-        const approvedQty = approvedQuantities[key] !== undefined ? approvedQuantities[key] : reqQty;
-
-        return {
-          id: rawId,
-          rawMaterialId: rawId,
-          requestInvetoryId: it?.id,
-          requestInventoryId: it?.id,
-          inventoryId: it?.id,
-          name: it?.raWMaterial?.name || rawMaterialsMap.get(rawId) || `Raw Material #${rawId}`,
-          unitId: it?.raWMaterial?.unitId ?? it?.unitId ?? null,
-          requestQty: Number(reqQty),
-          quantity: Number(reqQty),
-          approvedQty: Number(approvedQty),
-          remarks: it?.remarks || '',
-        };
-      });
-
-    const packingMaterialsList = items
-      .filter((it: any) => it.packingMaterialId != null || it.packingMaterial != null)
-      .map((it: any) => {
-        const pmId = it?.packingMaterialId ?? it?.packingMaterial?.id ?? it?.id;
-        const key = it?.id || `pm_${pmId}`;
-        const reqQty = Number(it?.requestQty ?? it?.quantity ?? 0);
-        const approvedQty = approvedQuantities[key] !== undefined ? approvedQuantities[key] : reqQty;
-
-        return {
-          id: pmId,
-          packingMaterialId: pmId,
-          requestInvetoryId: it?.id,
-          requestInventoryId: it?.id,
-          inventoryId: it?.id,
-          name: it?.packingMaterial?.name || packingMaterialsMap.get(pmId) || `Packing Material #${pmId}`,
-          unitId: it?.packingMaterial?.unitId ?? it?.unitId ?? null,
-          requestQty: Number(reqQty),
-          quantity: Number(reqQty),
-          approvedQty: Number(approvedQty),
-          remarks: it?.remarks || '',
-        };
-      });
-
-    const totalApproved =
-      rawMaterialsList.reduce((sum: number, r: any) => sum + r.approvedQty, 0) +
-      packingMaterialsList.reduce((sum: number, p: any) => sum + p.approvedQty, 0);
-
-    const payload = {
-      transactionId: targetId,
-      id: targetId,
-      requisitionNo: voucherNo,
-      voucherNo,
-      date: selectedRecord?.date ? dayjs(selectedRecord.date).format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD'),
-      fromDepartment: selectedRecord?.fromDepartment || 'PRODUCTION',
-      toDepartment: selectedRecord?.toDepartment || 'PURCHASE',
-      status: 'APPROVED',
-      totalQuantity: totalApproved,
-      rawMaterials: rawMaterialsList,
-      packingMaterials: packingMaterialsList,
-    };
-
-
-    try {
-      const res: any = await approveRawRequest(payload);
-      const response = getResponse(res);
-      if (response?.success || res?.data?.success) {
-        await showSuccessAlert(
-          `Raw Material Request ${voucherNo} accepted and approved successfully!`,
-          'Request Accepted'
-        );
-        setAcceptModalOpen(false);
-        refetch();
-      } else {
-        await showErrorAlert(
-          response?.message || 'Raw request Not Accepted!',
-          'Accepted'
-        );
-        setAcceptModalOpen(false);
-        refetch();
-      }
-    } catch (err: any) {
-      console.error('Failed to accept request:', err);
-      showErrorAlert(
-        err?.data?.message || err?.message || 'Failed to accept request. Please try again.',
-        'Accept Failed'
-      );
-    }
-  };
-
   const getStatusTag = (status: string) => {
     const s = (status || 'PENDING').toUpperCase();
     if (s === 'APPROVED' || s === 'CONFIRMED' || s === 'ACTIVE') {
@@ -286,7 +152,11 @@ const RequestedInventory: React.FC = () => {
       );
     }
     return (
-      <Tag color="gold" className="text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase">
+      <Tag color="gold" className="text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase inline-flex items-center gap-1.5">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+        </span>
         Pending
       </Tag>
     );
@@ -400,11 +270,8 @@ const RequestedInventory: React.FC = () => {
       title: 'Action',
       key: 'action',
       align: 'center' as const,
-      width: 180,
+      width: 110,
       render: (_: any, record: any) => {
-        const s = (record?.status || 'PENDING').toUpperCase();
-        const isApproved = s === 'APPROVED' || s === 'CONFIRMED' || s === 'ACTIVE';
-
         return (
           <div className="flex items-center justify-center gap-1.5" onClick={e => e.stopPropagation()}>
             <Tooltip title="View raw request details">
@@ -417,19 +284,6 @@ const RequestedInventory: React.FC = () => {
                 Details
               </Button>
             </Tooltip>
-            {!isApproved && (
-              <Tooltip title="Accept & approve requisition">
-                <Button
-                  size="small"
-                  type="primary"
-                  icon={<CheckCircleOutlined />}
-                  onClick={() => handleOpenAcceptModal(record)}
-                  className="bg-emerald-600 hover:bg-emerald-500 border-none text-white text-xs font-semibold rounded-lg h-7 shadow-xs"
-                >
-                  Accept
-                </Button>
-              </Tooltip>
-            )}
           </div>
         );
       },
@@ -438,6 +292,17 @@ const RequestedInventory: React.FC = () => {
 
   return (
     <div className="p-4 md:p-6 space-y-5 max-w-[1400px] mx-auto text-xs">
+      <style>{`
+        .raw-request-table .ant-table-tbody > tr.row-pending > td {
+          background-color: rgba(254, 243, 199, 0.65) !important;
+        }
+        .raw-request-table .ant-table-tbody > tr.row-pending:hover > td {
+          background-color: rgba(253, 230, 138, 0.7) !important;
+        }
+        .raw-request-table .ant-table-tbody > tr.row-pending > td:first-child {
+          box-shadow: inset 3px 0 0 #d97706;
+        }
+      `}</style>
       {/* Top Banner Header */}
       <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
@@ -459,8 +324,7 @@ const RequestedInventory: React.FC = () => {
             icon={<ReloadOutlined />}
             onClick={() => refetch()}
             loading={isTxFetching}
-            className="rounded-lg h-9 text-xs font-semibold"
-          >
+            className="rounded-lg h-9 text-xs font-semibold">
             Refresh
           </Button>
         </div>
@@ -548,6 +412,11 @@ const RequestedInventory: React.FC = () => {
             rowKey={record => record.id || `req_${Math.random()}`}
             loading={isTxLoading}
             size="small"
+            className="raw-request-table"
+            rowClassName={record => {
+              const s = (record?.status || 'PENDING').toUpperCase();
+              return s === 'PENDING' ? 'row-pending' : '';
+            }}
             pagination={{
               pageSize: 10,
               showSizeChanger: true,
@@ -561,88 +430,6 @@ const RequestedInventory: React.FC = () => {
           />
         </div>
       </div>
-
-      {/* Quick Accept Modal */}
-      <Modal
-        title={
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
-            <CheckCircleOutlined className="text-emerald-600" />
-            <span>Accept Raw Material Request: {selectedRecord?.voucherNo || selectedRecord?.requestNo || `REQ-${selectedRecord?.id}`}</span>
-          </div>
-        }
-        open={acceptModalOpen}
-        onCancel={() => setAcceptModalOpen(false)}
-        onOk={handleConfirmAccept}
-        confirmLoading={isApproving}
-        okText="Confirm & Accept"
-        okButtonProps={{ className: 'bg-emerald-600 hover:bg-emerald-500 font-semibold' }}
-        width={700}
-        destroyOnClose
-      >
-        <div className="py-3 space-y-4 text-xs">
-          <p className="text-slate-600 m-0">
-            You are about to accept and approve this raw material request from Production into Purchase Department.
-          </p>
-
-          <div className="border border-slate-200/80 rounded-xl overflow-hidden">
-            <Table
-              dataSource={selectedRecord?.requestInventories || selectedRecord?.items || selectedRecord?.rawMaterials || selectedRecord?.packingMaterials || []}
-              pagination={false}
-              size="small"
-              rowKey={(it: any, i) => it?.id || `modal_item_${i}`}
-              columns={[
-                {
-                  title: 'Material Name',
-                  key: 'name',
-                  render: (_: any, it: any) => {
-                    const rawId = it?.rawId ?? it?.raWMaterial?.id;
-                    const pmId = it?.packingMaterialId ?? it?.packingMaterial?.id;
-                    return (
-                      <span className="font-semibold text-slate-800">
-                        {it?.raWMaterial?.name || it?.packingMaterial?.name || it?.name || (rawId ? rawMaterialsMap.get(rawId) : '') || (pmId ? packingMaterialsMap.get(pmId) : '') || `Item #${it?.id}`}
-                      </span>
-                    );
-                  },
-                },
-                {
-                  title: 'Requested Qty',
-                  key: 'reqQty',
-                  width: 130,
-                  align: 'right' as const,
-                  render: (_: any, it: any) => (
-                    <span className="font-mono font-bold text-slate-700">
-                      {Number(it?.requestQty ?? it?.quantity ?? 0).toLocaleString()}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Approved Qty',
-                  key: 'approvedQty',
-                  width: 150,
-                  align: 'right' as const,
-                  render: (_: any, it: any) => {
-                    const rawId = it?.rawId ?? it?.raWMaterial?.id;
-                    const pmId = it?.packingMaterialId ?? it?.packingMaterial?.id;
-                    const isPM = Boolean(it?.packingMaterial || it?.packingMaterialId);
-                    const key = it?.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
-                    const val = approvedQuantities[key] ?? Number(it?.requestQty ?? it?.quantity ?? 0);
-
-                    return (
-                      <InputNumber
-                        min={0}
-                        step={1}
-                        value={val}
-                        onChange={v => setApprovedQuantities(prev => ({ ...prev, [key]: Number(v) || 0 }))}
-                        className="w-28 text-right font-mono font-bold text-xs rounded-lg"
-                      />
-                    );
-                  },
-                },
-              ]}
-            />
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 };
