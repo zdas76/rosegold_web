@@ -509,14 +509,10 @@ const ProductTransfer: React.FC = () => {
       render: (_: any, record: any) => {
         return (
           <Button
-            icon={<EyeOutlined />}
-            size="small"
-            className="text-xs font-medium"
-            onClick={() => {
+            icon={<EyeOutlined />} size="small" className="text-xs font-medium" onClick={() => {
               const targetId = record?.id ?? record?.transactionId;
               navigate(`/dashboard/product_transfer/${targetId}`);
-            }}
-          >
+            }}>
             View
           </Button>
         );
@@ -565,11 +561,8 @@ const ProductTransfer: React.FC = () => {
             <h3 className="text-xs font-bold text-slate-800 m-0 uppercase tracking-wider">
               Product Transfer Requisitions
             </h3>
-            <Badge
-              count={`${vouchers.length} request(s)`}
-              className="font-semibold text-[11px]"
-              style={{ backgroundColor: '#F3F4F6', color: '#4B5563', border: '1px solid #E5E7EB' }}
-            />
+            <Badge count={`${vouchers.length} request(s)`} className="font-semibold text-[11px]"
+              style={{ backgroundColor: '#F3F4F6', color: '#4B5563', border: '1px solid #E5E7EB' }} />
           </div>
         </div>
 

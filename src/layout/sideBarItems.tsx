@@ -187,7 +187,7 @@ export const sideBarRoutes = [
         key: "PRODUCTION",
         icon: <BiStore />,
         label: "PRODUCTION",
-        allowedRoles: [UserRole.PRODUCTION],
+        allowedRoles: [UserRole.PRODUCTION, UserRole.SUPER_ADMIN],
         children: [
             {
                 key: "store_rmpm_production_creation",
@@ -216,7 +216,7 @@ export const sideBarRoutes = [
                 icon: <BiPackage />,
                 element: <ProductTransfer />,
                 label: <Link to="/dashboard/product_transfer">Product Transfer</Link>,
-            },
+            }
         ]
     },
     {
