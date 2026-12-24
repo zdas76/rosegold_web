@@ -111,6 +111,23 @@ const journalApi = baseApi.injectEndpoints({
             }),
             providesTags: ["salesOrder"],
         }),
+        getSalesOrderById: builder.query<TGetSalesOrdersResponse, { page: number; limit: number, id:number }>({
+            query: (params) => ({
+                url: `/sales-order/${params.id}`,
+                method: "GET",
+                params,
+            }),
+            providesTags: ["salesOrder"],
+        }),
+        //  updateSalesOrder: builder.mutation({
+        //     query: ({data: any}) => {
+        //         return {
+        //             url: `/journal/received`,
+        //             method: "POST",
+        //             body: data
+        //         }
+        //     }
+        // }),
         createReceiveVoucher: builder.mutation({
             query: (data: any) => {
                 return {

@@ -66,6 +66,7 @@ import RequestRaw from '../pages/store RMPM/requestRaw/RequestRaw';
 import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/PurchaseOrderInvenList';
 import RequestedInventory from '../pages/purchase/rawRequestAccept/RawRequestAccept';
 import { UserRole } from '../types/types';
+import Billing from '../pages/Billings/Billing';
 
 
 export const sideBarRoutes = [
@@ -274,6 +275,21 @@ export const sideBarRoutes = [
                 icon: <MdPayments />,
                 element: <SRPaymentVoucher />,
                 label: <Link to="/dashboard/sr_payment_voucher">Payment Voucher</Link>,
+            },
+        ]
+    },
+    {
+        key: "Billing",
+        icon: <FaUndoAlt />,
+        label: "Billing",
+        // allowedRoles: [UserRole.MARKETING, UserRole.SUPER_ADMIN],
+        children: [
+            {
+                key: "billing_marketing",
+                path: "/dashboard/billing_marketing",
+                icon: <MdPayments />,
+                element: <Billing />,
+                label: <Link to="/dashboard/billing_marketing">Billing</Link>,
             },
         ]
     },
