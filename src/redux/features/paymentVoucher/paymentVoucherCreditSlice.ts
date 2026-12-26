@@ -5,7 +5,7 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 export type TPaymentVoucherCreditItem = {
     key: number;
     accountsItemId: number | null;
-    accountsItemName: string;
+    accountsItemName?: string;
     bankAccountId: number | null;
     amount: number;
     narration: string;
@@ -13,7 +13,7 @@ export type TPaymentVoucherCreditItem = {
 };
 
 type TPaymentVoucherCreditState = {
-    creditItems: TPaymentVoucherCreditItem[];
+    creditItems?: TPaymentVoucherCreditItem[];
 };
 
 const initialState: TPaymentVoucherCreditState = {
@@ -25,14 +25,17 @@ const paymentVoucherCreditSlice = createSlice({
     initialState,
     reducers: {
         addPaymentVoucherCreditItem: (state, action: PayloadAction<TPaymentVoucherCreditItem>) => {
+            if (!state.creditItems) {
+                state.creditItems = [];
+            }
             state.creditItems.push(action.payload);
         },
         removePaymentVoucherCreditItem: (state, action: PayloadAction<number>) => {
-            state.creditItems = state.creditItems.filter((item) => item.key !== action.payload);
+            state.creditItems = (state.creditItems ?? []).filter((item) => item.key !== action.payload);
         },
         updatePaymentVoucherCreditItem: (state, action: PayloadAction<{ key: number; field: string; value: any }>) => {
             const { key, field, value } = action.payload;
-            const item = state.creditItems.find((item) => item.key === key);
+            const item = state.creditItems?.find((item) => item.key === key);
             if (item) {
                 (item as any)[field] = value;
             }

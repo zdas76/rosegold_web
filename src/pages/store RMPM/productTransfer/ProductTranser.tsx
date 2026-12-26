@@ -624,8 +624,7 @@ const ProductTransfer: React.FC = () => {
           >
             Submit Request ({totalModalQuantity.toLocaleString()})
           </Button>,
-        ]}
-      >
+        ]}>
         <div className="space-y-3.5 pt-2 text-xs">
           {/* Voucher Header Meta */}
           <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/70 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
@@ -782,8 +781,7 @@ const ProductTransfer: React.FC = () => {
                   onChange={e => setItemRemarks(e.target.value)}
                   placeholder="Note / Remark"
                   disabled={!selectedProductId || isOutOfStock || isModalItemStockLoading}
-                  className="w-full rounded-lg text-xs h-8"
-                />
+                  className="w-full rounded-lg text-xs h-8" />
               </div>
               {/* 5. Add Button */}
               <div className="">
@@ -812,8 +810,6 @@ const ProductTransfer: React.FC = () => {
                 </Button>
               </div>
             </div>
-
-
           </div>
 
           {/* Temporary Items Table in Modal */}

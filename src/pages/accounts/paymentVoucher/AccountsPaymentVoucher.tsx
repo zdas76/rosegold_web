@@ -45,7 +45,6 @@ const AccountsPaymentVoucher: React.FC = () => {
             ...item,
         };
     });
-
     const [createPayment, { isLoading: isSubmitting }] = useCreatePaymentVoucherMutation();
     const { data: party, isLoading: isPartyLoading } = useGetPartiesQuery({});
     const paymentParty = party?.data?.map((item: TParty) => {
@@ -61,14 +60,14 @@ const AccountsPaymentVoucher: React.FC = () => {
     const { data: debitAccounts, isLoading: isDebitAccountsLoading } = useGetAccountItemQuery({ accountMainPillerId: ["01", "03"] });
 
     const debitaccountItem = debitAccounts?.data;
-    const creditAccountItem = accountItems?.data;
+    // const creditAccountItem = accountItems?.data;
 
     const debitTotal = useMemo(() => {
         return debitItems.reduce((acc, item) => acc + (Number(item?.amount) || 0), 0);
     }, [debitItems]);
 
     const creditTotal = useMemo(() => {
-        return creditItems.reduce((acc, item) => acc + (Number(item?.amount) || 0), 0);
+        return (creditItems ?? []).reduce((acc, item) => acc + (Number(item?.amount) || 0), 0);
     }, [creditItems]);
 
     if (isLoading || isPartyLoading || isAccountItemsLoading || isDebitAccountsLoading) {
@@ -91,11 +90,10 @@ const AccountsPaymentVoucher: React.FC = () => {
 
     const handleAddCreditItem = () => {
         creditForm.validateFields().then((values) => {
-            const selected = creditAccountItem?.find((item: TAccountsItem) => item?.id === values.accountsItemId);
+            // const selected = creditAccountItem?.find((item: TAccountsItem) => item?.id === values.accountsItemId);
             dispatch(addPaymentVoucherCreditItem({
                 key: Date.now(),
                 accountsItemId: values.accountsItemId,
-                accountsItemName: selected?.accountsItemName || "",
                 bankAccountId: values.bankAccountId || null,
                 amount: Number(values.amount) || 0,
                 narration: values.narration || "",
@@ -110,7 +108,9 @@ const AccountsPaymentVoucher: React.FC = () => {
             ...values,
             // voucherNo,
             debitItem: debitItems.map(({ key, ...rest }) => rest),
-            creditItem: creditItems.map(({ key, ...rest }) => rest),
+            ...(creditItems?.length
+                ? { creditItem: creditItems.map(({ key, ...rest }) => rest) }
+                : {}),
         };
         const res = await createPayment(data);
         const result = getResponse(res);
@@ -126,7 +126,7 @@ const AccountsPaymentVoucher: React.FC = () => {
         setIsModalOpen(false);
     };
 
-    const isSubmitDisabled = debitTotal !== creditTotal || debitItems.length === 0 || creditItems.length === 0;
+    const isSubmitDisabled = debitItems.length === 0;
 
     return (
         <div className="rounded-2xl">
@@ -208,7 +208,7 @@ const AccountsPaymentVoucher: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="bg-white shadow rounded-lg p-4 mt-5 pt-0">
+                {/* <div className="bg-white shadow rounded-lg p-4 mt-5 pt-0">
                     <h3 className="text-lg font-semibold mb-1">Credit Items</h3>
                     <Form component="div" form={creditForm} layout="vertical" className="mb-3">
                         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -281,16 +281,16 @@ const AccountsPaymentVoucher: React.FC = () => {
                     <div className="text-right font-bold text-lg mb-4 mt-2">
                         <b>Total Credit Amount: {Number(creditTotal).toFixed(2)}</b>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="flex items-center justify-end gap-3 mt-4">
-                    <div>
+                    {/* <div>
                         {
                             debitTotal !== creditTotal ?
                                 <span className="font-bold text-sm text-slate-900">Debit or credit Required {Number(debitTotal - creditTotal || 0).toFixed(2)}</span> :
                                 <span className="font-bold text-green-700">Procced</span>
                         }
-                    </div>
+                    </div> */}
                     <Button type="primary" className="min-w-52" size="large" htmlType="submit" loading={isSubmitting} disabled={isSubmitDisabled} style={{ background: isSubmitDisabled ? "#d9d9d9" : "black", color: isSubmitDisabled ? "#bfbfbf" : "white", cursor: isSubmitDisabled ? "not-allowed" : "pointer" }}>
                         {isSubmitting ? "Submitting..." : "Submit"}
                     </Button>
