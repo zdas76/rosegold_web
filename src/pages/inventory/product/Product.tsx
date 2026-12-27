@@ -61,16 +61,24 @@ const Product = () => {
                     <Column title="No" dataIndex="key" className="" />
                     <Column title="Name" dataIndex="name" className="" />
                     {/* <Column title="Min price" dataIndex="minPrice" className="" /> */}
-                    <Column title="Size" dataIndex="size" className="" />
+                    <Column
+                        title="Size"
+                        dataIndex="size"
+                        render={(size: number, record: any) => (
+                            <span>
+                                {size ?? "-"} {record?.unit?.name ?? ""}
+                            </span>
+                        )}
+                    />
                     <Column title="Opening Date" dataIndex="openingDate" render={(timestamp: string) => {
                         return <span>
                             {dayjs(timestamp).format("DD-MMM-YY")}
                         </span>
                     }} />
-                    <Column title="Opening Quantity" dataIndex="quantity" className="" />
+                    {/* <Column title="Opening Quantity" dataIndex="quantity" className="" /> */}
                     <Column title="Alert Qty" dataIndex="alertQuantity" render={(val: any) => val ?? '-'} />
-                    <Column title="Opening Amount" dataIndex="amount" className="" />
-                    <Column title="Status" dataIndex="status" className="" />
+                    {/* <Column title="Opening Amount" dataIndex="amount" className="" /> */}
+                    {/* <Column title="Status" dataIndex="status" className="" /> */}
 
                     <Column title="Action" render={(item) => {
                         return <div className="flex gap-4">

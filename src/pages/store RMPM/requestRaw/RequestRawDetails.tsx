@@ -253,6 +253,18 @@ const RequestRawDetails: React.FC = () => {
     }, 0);
   }, [detailItemsList, requestQuantities]);
 
+  const totalAcceptedQty = useMemo(() => {
+    return detailItemsList.reduce((sum: number, it: any) => {
+      const q =
+        it.approvalQty != null
+          ? Number(it.approvalQty)
+          : it.approvedQty != null
+            ? Number(it.approvedQty)
+            : 0;
+      return sum + (isNaN(q) ? 0 : q);
+    }, 0);
+  }, [detailItemsList]);
+
   // Handle Update Submission to PATCH /internal-transaction/raw-request/:requestId
   const handleUpdateRequest = async () => {
     const updatePromises = detailItemsList.map(async (item: any) => {
@@ -457,7 +469,7 @@ const RequestRawDetails: React.FC = () => {
       </div>
 
       {/* Meta Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
           <span className="text-slate-400 block font-semibold text-[11px] mb-1 flex items-center gap-1">
             <FileTextOutlined /> Voucher No
@@ -488,13 +500,23 @@ const RequestRawDetails: React.FC = () => {
           </span>
         </div>
 
-        <div className="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-2xs">
-          <span className="text-slate-400 block font-semibold text-[11px] mb-1">
+        <div className="bg-white p-3.5 rounded-xl border border-blue-200/80 shadow-2xs">
+          <span className="text-blue-600 block font-semibold text-[11px] mb-1">
             Requested Total Qty
           </span>
 
-          <span className="font-mono font-bold text-[#C58D2F] text-xs block">
+          <span className="font-mono font-bold text-blue-700 text-xs block">
             {totalRequestedQty.toLocaleString()}
+          </span>
+        </div>
+
+        <div className="bg-emerald-50/40 p-3.5 rounded-xl border border-emerald-200/80 shadow-2xs">
+          <span className="text-emerald-600 block font-semibold text-[11px] mb-1">
+            Accepted Total Qty
+          </span>
+
+          <span className="font-mono font-bold text-emerald-700 text-xs block">
+            {totalAcceptedQty.toLocaleString()}
           </span>
         </div>
 
@@ -693,14 +715,11 @@ const RequestRawDetails: React.FC = () => {
                 render: (_: any, item: any) => {
                   const rawId = item.rawId ?? item.raWMaterial?.id;
                   const pmId = item.packingMaterialId ?? item.packingMaterial?.id;
-
                   const isPM = Boolean(
                     item.packingMaterial || item.packingMaterialId
                   );
-
                   const itemKey =
                     item.id || (isPM ? `pm_${pmId}` : `raw_${rawId}`);
-
                   const currentVal =
                     requestQuantities[itemKey] !== undefined
                       ? requestQuantities[itemKey]
@@ -712,7 +731,7 @@ const RequestRawDetails: React.FC = () => {
 
                   if (isConfirmed) {
                     return (
-                      <span className="font-mono font-bold text-slate-900 text-xs">
+                      <span className="font-mono font-bold text-red-700 text-xs">
                         {currentVal.toLocaleString()}
                       </span>
                     );
@@ -736,6 +755,31 @@ const RequestRawDetails: React.FC = () => {
                         className="w-28 text-right font-mono text-xs rounded-lg"
                       />
                     </div>
+                  );
+                },
+              },
+              {
+                title: 'Accepted Qty',
+                key: 'approvalQty',
+                width: 140,
+                align: 'right' as const,
+                render: (_: any, item: any) => {
+                  const rawAccepted = item.approvalQty ?? item.approvedQty;
+                  const acceptedVal =
+                    rawAccepted !== undefined && rawAccepted !== null
+                      ? Number(rawAccepted)
+                      : null;
+
+                  if (acceptedVal === null || isNaN(acceptedVal)) {
+                    return (
+                      <span className="font-mono text-slate-400 text-xs">-</span>
+                    );
+                  }
+
+                  return (
+                    <span className="font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-xs">
+                      {acceptedVal.toLocaleString()}
+                    </span>
                   );
                 },
               },
@@ -771,13 +815,20 @@ const RequestRawDetails: React.FC = () => {
 
                   <Table.Summary.Cell
                     index={4}
-                    className="text-right font-mono text-[#C58D2F]"
+                    className="text-right font-mono text-blue-700"
                   >
                     {totalRequestedQty.toLocaleString()}
                   </Table.Summary.Cell>
 
                   <Table.Summary.Cell
                     index={5}
+                    className="text-right font-mono text-emerald-700"
+                  >
+                    {totalAcceptedQty.toLocaleString()}
+                  </Table.Summary.Cell>
+
+                  <Table.Summary.Cell
+                    index={6}
                     className="text-center"
                   >
                     -

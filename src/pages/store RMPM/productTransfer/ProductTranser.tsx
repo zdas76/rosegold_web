@@ -30,7 +30,6 @@ import {
   useGetRequestAllQuery,
 } from '../../../redux/features/internalTranscation/internalTranscation.api';
 import { useLazyGetTotalQuantityAndUnitPriceQuery } from '../../../redux/features/transactions/transactons.api';
-import { useLocalUser } from '../../../hook/useLocalUser';
 import { showSuccessAlert, showWarningAlert } from '../../../utils/sweetAlert';
 import { getResponse } from '../../../utils/getResponse';
 import { VoucherType } from '../../../types/types';
@@ -53,7 +52,7 @@ const generateRequestNo = () => {
   return `TRANS-${dateStr}/${randomPart}`;
 };
 
-const ProductTransfer: React.FC = () => {
+const ProductTransfer = ({ department }: { department: "PRODUCTION" | "RMPM_STORE" }) => {
   const navigate = useNavigate();
 
   // Modal state
@@ -125,7 +124,7 @@ const ProductTransfer: React.FC = () => {
         const res = await triggerGetTotalQuantity({
           itemType: 'product',
           productId: selectedProductId,
-          department: "PRODUCTION",
+          department,
         }).unwrap();
 
         if (isCurrent) {
@@ -155,7 +154,7 @@ const ProductTransfer: React.FC = () => {
     return () => {
       isCurrent = false;
     };
-  }, [selectedProductId, isModalOpen, triggerGetTotalQuantity]);
+  }, [selectedProductId, isModalOpen, department, triggerGetTotalQuantity]);
 
   // Currently selected product details
   const activeProductDetails = useMemo(() => {
@@ -272,7 +271,7 @@ const ProductTransfer: React.FC = () => {
     const payload = {
       requisitionNo: requestNo,
       date: requestDate.format('YYYY-MM-DD'),
-      fromDepartment: 'PRODUCTION',
+      fromDepartment: department,
       toDepartment: 'FG_STORE',
       totalQuantity: totalModalQuantity,
       products: addedItems.map(item => ({
@@ -292,7 +291,7 @@ const ProductTransfer: React.FC = () => {
       if (response?.success || res?.data?.success) {
         await showSuccessAlert(
           response?.message ||
-          `Product Transfer Request ${requestNo} created successfully! Total ${addedItems.length} product(s) requested from PRODUCTION to FG_STORE.`,
+          `Product Transfer Request ${requestNo} created successfully! Total ${addedItems.length} product(s) requested from ${department} to FG_STORE.`,
           'Request Submitted'
         );
 
@@ -462,7 +461,7 @@ const ProductTransfer: React.FC = () => {
           record?.fromDepartment ||
           record?.fromStore ||
           record?.transactionInfo?.fromDepartment ||
-          'PRODUCTION';
+          department;
         const to =
           record?.requestInventories?.[0]?.toDepartment ||
           record?.toDepartment ||
@@ -534,11 +533,11 @@ const ProductTransfer: React.FC = () => {
                 Product Transfer
               </h2>
               <Tag color="gold" className="font-semibold text-[11px] px-2 py-0.5 rounded-full m-0">
-                PRODUCTION → FG_STORE
+                {department} → FG_STORE
               </Tag>
             </div>
             <p className="text-xs text-slate-500 m-0 mt-0.5">
-              Request and transfer finished goods and products from Production to FG Store
+              Request and transfer finished goods and products from {department === 'RMPM_STORE' ? 'RMPM Store' : 'Production'} to FG Store
             </p>
           </div>
         </div>
@@ -597,7 +596,7 @@ const ProductTransfer: React.FC = () => {
                 Create Product Transfer Request
               </span>
               <Tag color="gold" className="m-0 font-semibold text-[11px]">
-                PRODUCTION → FG_STORE
+                {department} → FG_STORE
               </Tag>
             </div>
             <span className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 font-semibold">
@@ -641,7 +640,7 @@ const ProductTransfer: React.FC = () => {
             <div>
               <span className="text-slate-500 block font-semibold text-[11px] mb-1">From Department</span>
               <Input
-                value="PRODUCTION"
+                value={department}
                 disabled
                 className="rounded-lg font-bold text-blue-700 bg-white text-xs"
               />
@@ -663,7 +662,7 @@ const ProductTransfer: React.FC = () => {
                 <AppstoreOutlined className="text-amber-600" /> Select & Add Products
               </span>
               <span className="text-[11px] text-slate-400">
-                Choose finished goods to request for transfer from Production to FG Store
+                Choose finished goods to request for transfer from {department === 'RMPM_STORE' ? 'RMPM Store' : 'Production'} to FG Store
               </span>
             </div>
 

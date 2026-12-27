@@ -42,7 +42,7 @@ import PurchasePackingMaterial from '../pages/purchase/purchasePackingMaterial/P
 import Supplier from '../pages/userManagement/supllier/Supplier';
 import RequestSendFG from '../pages/store RMPM/request send(FG)/RequestSendFG';
 import RequsitionSlip from '../pages/store RMPM/requisitionSlip/RequsitionSlip';
-import RequestAccept from '../pages/store FG/requestAccept/RequestAccept';
+import RequestAccept from '../pages/store FG/productRequestAccept/RequestAccept';
 import SalesVoucherView from '../pages/store FG/salesVoucherView/SalesVoucherView';
 import SalesReturn from '../pages/store FG/salesReturn/SalesReturn';
 import SRReceivedVoucher from '../pages/SR/salesOrder/SoOrderGenerate';
@@ -182,6 +182,13 @@ export const sideBarRoutes = [
                 UserRole.ADMIN2
                 ]
             },
+            {
+                key: "Purchase_Department_transfer_product",
+                path: "/dashboard/rmpm_product_transfer",
+                icon: <BiPackage />,
+                element: <ProductTransfer department='RMPM_STORE' />,
+                label: <Link to="/dashboard/rmpm_product_transfer">Product Transfer</Link>,
+            }
         ]
     },
     {
@@ -215,7 +222,7 @@ export const sideBarRoutes = [
                 key: "store_rmpm_product_transfer",
                 path: "/dashboard/product_transfer",
                 icon: <BiPackage />,
-                element: <ProductTransfer />,
+                element: <ProductTransfer department='PRODUCTION' />,
                 label: <Link to="/dashboard/product_transfer">Product Transfer</Link>,
             }
         ]

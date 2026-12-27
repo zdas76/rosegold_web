@@ -94,25 +94,25 @@ const RowMaterial = () => {
                         className="font-semibold"
                         render={(_, record: any) => <span>{record.unit?.name || '-'}</span>}
                     />
-                    <Column
+                    {/* <Column
                         title={<span className="font-bold">Unit Price</span>}
                         key="unitPrice"
                         className="font-semibold"
                         dataIndex="unitPrice"
-                    />
-                    <Column
+                    /> */}
+                    {/* <Column
                         title={<span className="font-bold">Opening Balance</span>}
                         key="amount"
                         className="font-semibold"
                         dataIndex="openingAmount"
                         render={(val, record: any) => val ?? record.amount ?? '-'}
-                    />
-                    <Column
+                    /> */}
+                    {/* <Column
                         title={<span className="font-bold">Quantity</span>}
                         key="quantity"
                         className="font-semibold"
                         dataIndex="quantity"
-                    />
+                    /> */}
                     <Column
                         title={<span className="font-bold">Alert Qty</span>}
                         key="alertQuantity"

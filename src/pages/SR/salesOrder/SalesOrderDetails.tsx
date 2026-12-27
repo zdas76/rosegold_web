@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Alert, Badge, Button, Spin, Table, Tag, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -13,6 +13,7 @@ import {
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { useGetSalesOrderByIdQuery } from "../../../redux/features/journal/journal.api";
+import SalesOrderEdit from "./SalesOrderEdit";
 import type { TSalesOrderItem } from "./salesOrder.type";
 
 const getStatusColor = (status?: string) => {
@@ -33,6 +34,7 @@ const getStatusColor = (status?: string) => {
 const SalesOrderDetails: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
     const { data, isLoading, isFetching, isError, refetch } =
         useGetSalesOrderByIdQuery(id!, { skip: !id });
@@ -225,9 +227,7 @@ const SalesOrderDetails: React.FC = () => {
                             type="primary"
                             icon={<EditOutlined />}
                             disabled={!isPending}
-                            onClick={() =>
-                                navigate(`/dashboard/sales-order/${id}/edit`)
-                            }
+                            onClick={() => setIsEditModalOpen(true)}
                             className="rounded-lg h-9 text-xs font-semibold"
                         >
                             Edit
@@ -340,6 +340,13 @@ const SalesOrderDetails: React.FC = () => {
                     />
                 </div>
             </div>
+
+            <SalesOrderEdit
+                open={isEditModalOpen}
+                order={order}
+                onClose={() => setIsEditModalOpen(false)}
+                onSuccess={() => refetch()}
+            />
         </div>
     );
 };

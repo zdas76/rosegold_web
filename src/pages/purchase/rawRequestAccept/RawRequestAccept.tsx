@@ -152,12 +152,14 @@ const RequestedInventory: React.FC = () => {
       );
     }
     return (
-      <Tag color="gold" className="text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase inline-flex items-center gap-1.5">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+      <Tag color="gold" className="text-[11px] font-semibold px-2 py-0.5 rounded-full uppercase">
+        <span className="flex items-center gap-1.5">
+          <span className="relative flex h-2 w-2">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600"></span>
+          </span>
+          Pending
         </span>
-        Pending
       </Tag>
     );
   };

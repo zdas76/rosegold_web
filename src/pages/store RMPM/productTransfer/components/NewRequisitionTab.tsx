@@ -53,7 +53,7 @@ const NewRequisitionTab: React.FC<NewRequisitionTabProps> = ({ onSuccess }) => {
   // Queries
   const { data: productsData, isLoading: isProductsLoading } = useGetProductsQuery({});
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
-  const { department } = useLocalUser();
+
 
   // Requisition items state
   const [items, setItems] = useState<ProductRequisitionItem[]>([
@@ -184,7 +184,7 @@ const NewRequisitionTab: React.FC<NewRequisitionTabProps> = ({ onSuccess }) => {
       const res = await triggerGetTotalQuantity({
         itemType: 'product',
         productId,
-        department,
+        department: "RMPM_STORE"
       }).unwrap();
 
       const liveNetQty = res?.data?.netQuantity != null ? Number(res.data.netQuantity) : (chosen.stock ?? 0);
