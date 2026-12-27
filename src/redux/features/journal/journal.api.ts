@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { TPurchaseVaouchar } from "../../../types/types";
+import type { TSalesOrderRecord as TSalesOrderDetailRecord } from "../../../pages/SR/salesOrder/salesOrder.type";
 import { baseApi } from "../../api/baseApi";
 
 export type TSalesOrderProduct = {
@@ -30,17 +31,10 @@ export type TSalesOrderRecord = {
     };
 };
 
-type TGetSalesOrdersResponse = {
+type TGetSalesOrderByIdResponse = {
     success: boolean;
     message: string;
-    data: {
-        meta: {
-            page: number;
-            limit: number;
-            total: number;
-        };
-        data: TSalesOrderRecord[];
-    };
+    data: TSalesOrderDetailRecord[];
 };
 
 type TCreateSalesOrderRequest = {
@@ -100,34 +94,32 @@ const journalApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ["salesOrder"],
         }),
-        getSalesOrders: builder.query<
-            TGetSalesOrdersResponse,
-            { page: number; limit: number }
-        >({
-            query: (params) => ({
+        getSalesOrders: builder.query({
+            query: (params: { page: number; limit: number; status?: "CONFIRMED" | "PENDING" | "CANCEL" }) => ({
                 url: "/sales-order",
                 method: "GET",
                 params,
             }),
             providesTags: ["salesOrder"],
         }),
-        getSalesOrderById: builder.query<TGetSalesOrdersResponse, { page: number; limit: number, id:number }>({
-            query: (params) => ({
-                url: `/sales-order/${params.id}`,
+        getSalesOrderById: builder.query<TGetSalesOrderByIdResponse, number | string>({
+            query: (id) => ({
+                url: `/sales-order/${id}`,
                 method: "GET",
-                params,
             }),
             providesTags: ["salesOrder"],
         }),
-        //  updateSalesOrder: builder.mutation({
-        //     query: ({data: any}) => {
-        //         return {
-        //             url: `/journal/received`,
-        //             method: "POST",
-        //             body: data
-        //         }
-        //     }
-        // }),
+        updateSalesOrder: builder.mutation<
+            TCreateSalesOrderResponse,
+            { id: number | string; data: Partial<TCreateSalesOrderRequest> }
+        >({
+            query: ({ id, data }) => ({
+                url: `/sales-order/${id}`,
+                method: "PATCH",
+                body: data,
+            }),
+            invalidatesTags: ["salesOrder"],
+        }),
         createReceiveVoucher: builder.mutation({
             query: (data: any) => {
                 return {
@@ -205,6 +197,8 @@ export const {
     useCreateMaterialSalesVoucherMutation,
     useCreateSalesOrderMutation,
     useGetSalesOrdersQuery,
+    useGetSalesOrderByIdQuery,
+    useUpdateSalesOrderMutation,
     useAddPurchaseOrderMutation,
     useGetPurchaseOrdersQuery,
     useGetPurchaseOrderByIdQuery,

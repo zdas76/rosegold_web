@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Alert, Table, Tag, Typography, Tooltip } from "antd";
+import { useNavigate } from "react-router";
+import { Alert, Button, Table, Tag, Typography, Tooltip } from "antd";
+import { EyeOutlined } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import {
@@ -10,6 +12,7 @@ import { TSalesOrderRecord } from "../salesOrder.type";
 const { Text } = Typography;
 
 const SalesOrderTable = () => {
+    const navigate = useNavigate();
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
 
@@ -21,7 +24,6 @@ const SalesOrderTable = () => {
 
     const orders = data?.data ?? [];
     const total = data?.data?.meta?.total ?? 0;
-    console.log(orders)
     const columns: ColumnsType<TSalesOrderRecord> = [
         {
             title: "Voucher No",
@@ -42,7 +44,7 @@ const SalesOrderTable = () => {
             title: "Party",
             dataIndex: "party",
             key: "party",
-            render: (record: {name: string}) => record?.name ?? "—",
+            render: (record: { name: string }) => record?.name ?? "—",
         },
         {
             title: "Products",
@@ -64,8 +66,9 @@ const SalesOrderTable = () => {
                                         className="mb-2 border-b border-gray-500 pb-2"
                                     >
                                         <div>
-                                            {index + 1}. Product ID:{" "}
-                                            {item.productId}
+                                            {index + 1}.{" "}
+                                            {item.product?.name ??
+                                                `Product ID: ${item.productId}`}
                                         </div>
 
                                         <div>
@@ -96,18 +99,6 @@ const SalesOrderTable = () => {
                         </Tag>
                     </Tooltip>
                 );
-            },
-        },
-        {
-            title: "Total Qty",
-            key: "totalQty",
-            align: "right",
-            render: (_, record) => {
-                const totalQty = (record.salesOrders ?? [])?.reduce(
-                    (sum, item) => sum + item.requestQty,
-                    0
-                );
-                return totalQty;
             },
         },
         {
@@ -153,20 +144,25 @@ const SalesOrderTable = () => {
             },
         },
         {
-            title: "Payment Status",
-            dataIndex: "paymentStatus",
-            key: "paymentStatus",
-            render: (status: string) => {
-                const colors: Record<string, string> = {
-                    DUE: "red",
-                    PAID: "green",
-                    PARTIAL: "orange",
-                };
-
+            title: "Action",
+            key: "action",
+            width: 110,
+            align: "center",
+            render: (_, record) => {
+                const transactionInfoId =
+                    record.salesOrders?.[0]?.transactionInfoId ?? record.id;
                 return (
-                    <Tag color={colors[status] ?? "default"}>
-                        {status}
-                    </Tag>
+                    <Button
+                        size="small"
+                        icon={<EyeOutlined />}
+                        disabled={!transactionInfoId}
+                        onClick={() =>
+                            navigate(`/dashboard/sales-order/${transactionInfoId}`)
+                        }
+                        className="text-xs font-semibold rounded-lg"
+                    >
+                        Details
+                    </Button>
                 );
             },
         },

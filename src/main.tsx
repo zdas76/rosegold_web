@@ -31,6 +31,8 @@ import ProductTransferDetails from './pages/store RMPM/productTransfer/ProductTr
 import RequestAcceptDetails from './pages/store FG/requestAccept/RequestAcceptDetails'
 import RawRequestAccept from './pages/purchase/rawRequestAccept/RawRequestAccept'
 import RawRequestAcceptDetails from './pages/purchase/rawRequestAccept/RawRequestAcceptDetails'
+import SalesOrderDetails from './pages/SR/salesOrder/SalesOrderDetails'
+import SalesOrderEdit from './pages/SR/salesOrder/SalesOrderEdit'
 import { ConfigProvider } from 'antd'
 
 createRoot(document.getElementById('root')!).render(
@@ -158,6 +160,8 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="/dashboard/purchase_request_accept" element={<RawRequestAccept />} />
                   <Route path="/dashboard/purchase-request-accept/:id" element={<RawRequestAcceptDetails />} />
                   <Route path="/dashboard/purchase_request_accept/:id" element={<RawRequestAcceptDetails />} />
+                  <Route path="/dashboard/sales-order/:id" element={<SalesOrderDetails />} />
+                  <Route path="/dashboard/sales-order/:id/edit" element={<SalesOrderEdit />} />
                 </Route>
                 <Route path="/dashboard/sales/challan/:voucherNo" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
                 <Route path="/dashboard/sales/challan/*" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />

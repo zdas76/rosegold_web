@@ -66,7 +66,7 @@ import RequestRaw from '../pages/store RMPM/requestRaw/RequestRaw';
 import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/PurchaseOrderInvenList';
 import RequestedInventory from '../pages/purchase/rawRequestAccept/RawRequestAccept';
 import { UserRole } from '../types/types';
-import Billing from '../pages/Billings/Billing';
+import Billing from '../pages/Billings/SalesOrder';
 
 
 export const sideBarRoutes = [
@@ -269,13 +269,6 @@ export const sideBarRoutes = [
                 element: <SRReceivedVoucher />,
                 label: <Link to="/dashboard/so_order_generate">Order Generate</Link>,
             },
-            {
-                key: "sr_payment_voucher",
-                path: "/dashboard/sr_payment_voucher",
-                icon: <MdPayments />,
-                element: <SRPaymentVoucher />,
-                label: <Link to="/dashboard/sr_payment_voucher">Payment Voucher</Link>,
-            },
         ]
     },
     {
@@ -286,10 +279,17 @@ export const sideBarRoutes = [
         children: [
             {
                 key: "billing_marketing",
-                path: "/dashboard/billing_marketing",
+                path: "/dashboard/sales-order",
                 icon: <MdPayments />,
                 element: <Billing />,
-                label: <Link to="/dashboard/billing_marketing">Billing</Link>,
+                label: <Link to="/dashboard/sales-order">Sales Order</Link>,
+            },
+            {
+                key: "billing_payment_request",
+                path: "/dashboard/payment-request",
+                icon: <MdPayments />,
+                element: <Billing />,
+                label: <Link to="/dashboard/sales-order">Payment Voucher</Link>,
             },
         ]
     },

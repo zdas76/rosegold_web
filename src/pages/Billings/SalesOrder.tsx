@@ -18,7 +18,7 @@ import {
 
 const { Text } = Typography;
 
-const Billing = () => {
+const SalesOrder = () => {
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(20);
     const { data, isLoading, isFetching, isError } =
@@ -28,7 +28,7 @@ const Billing = () => {
         });
 
     const orders: any = data?.data ?? [];
-    const total = data?.data?.meta?.total ?? 0;
+    const total = data?.data?.meta?.total;
 
     const columns: ColumnsType<any> = [
         {
@@ -186,4 +186,4 @@ const Billing = () => {
     );
 };
 
-export default Billing;
+export default SalesOrder;
