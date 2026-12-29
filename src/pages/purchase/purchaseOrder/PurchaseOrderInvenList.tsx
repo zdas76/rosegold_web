@@ -6,6 +6,7 @@ import {
     ClockCircleOutlined,
     CloseOutlined,
     CopyOutlined,
+    EditOutlined,
     PlusOutlined,
     ReloadOutlined,
 } from "@ant-design/icons";
@@ -14,6 +15,7 @@ import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journ
 import Loading from "../../../components/shared/Loading";
 import RoleBasedAccess from "../../../components/shared/RoleBasedAccess";
 import PurchaseOrderRMModal from "./PurchaseOrderRMPM";
+import PurchaseOrderEditModal from "./PurchaseOrderEditModal";
 import { UserRole } from "../../../types/types";
 import dayjs from "dayjs";
 import { useAppSelector } from "../../../redux/hooks";
@@ -21,14 +23,18 @@ import { useAppSelector } from "../../../redux/hooks";
 const PurchaseOrderInvenList: React.FC = () => {
     const [messageApi, contextHolder] = message.useMessage();
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingOrderId, setEditingOrderId] = useState<number | null>(null);
     const navigate = useNavigate();
     const userRole = useAppSelector((state) => state.auth.user?.role);
+
     const canOpenPendingOrders =
         userRole === UserRole.ADMIN1 || userRole === UserRole.ADMIN2;
     const { data: orders, isLoading, isFetching, refetch } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
 
     const isPendingOrderLocked = (record: any) =>
         record?.status === "PENDING" && !canOpenPendingOrders;
+    const isPendingOrderBlurred = (record: any) =>
+        isPendingOrderLocked(record) && userRole !== UserRole.PURCHASE;
 
     if (isLoading && !orders) {
         return <Loading tip="Loading Purchase Orders..." />;
@@ -45,13 +51,11 @@ const PurchaseOrderInvenList: React.FC = () => {
             key: "orderNo",
             render: (value: string, record: any) => {
                 const isLocked = isPendingOrderLocked(record);
-
                 return (
                     <div className="flex items-center gap-2">
                         <b className="font-mono text-xs text-slate-800">
                             {value || "-"}
                         </b>
-
                         {value && (
                             <Button
                                 type="text"
@@ -62,7 +66,6 @@ const PurchaseOrderInvenList: React.FC = () => {
                                 onClick={async (e) => {
                                     e.stopPropagation();
                                     if (isLocked) return;
-
                                     try {
                                         await navigator.clipboard.writeText(value);
                                         messageApi.success("Order No copied!");
@@ -87,7 +90,6 @@ const PurchaseOrderInvenList: React.FC = () => {
             key: "date",
             render: (date: any) => <span className="text-xs text-slate-500 font-medium">{dayjs(date).format("DD-MMM-YY") || "-"}</span>,
         },
-
         {
             title: "Status",
             dataIndex: "status",
@@ -160,24 +162,41 @@ const PurchaseOrderInvenList: React.FC = () => {
         },
         {
             title: "Action",
-            dataIndex: "status",
-            key: "status",
+            key: "action",
             align: "center" as const,
             render: (_: any, record: any) => {
                 const isLocked = isPendingOrderLocked(record);
+                const isPending = record?.status === "PENDING";
                 return (
-                    <button
-                        disabled={isLocked}
-                        className={isLocked ? "cursor-not-allowed" : "cursor-pointer"}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            if (!isLocked) {
-                                navigate(`/dashboard/purchase-order/${record.id}`);
-                            }
-                        }}
-                    >
-                        View
-                    </button>
+                    <div className="flex items-center justify-center gap-2">
+                        <button
+                            disabled={isLocked}
+                            className={isLocked ? "cursor-not-allowed" : "cursor-pointer"}
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                if (!isLocked) {
+                                    navigate(`/dashboard/purchase-order/${record.id}`);
+                                }
+                            }}
+                        >
+                            View
+                        </button>
+                        <RoleBasedAccess allowedRoles={[UserRole.PURCHASE]}>
+                            {isPending && (
+                                <Button
+                                    size="small"
+                                    icon={<EditOutlined />}
+                                    className="text-xs"
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        setEditingOrderId(record.id);
+                                    }}
+                                >
+                                    Edit
+                                </Button>
+                            )}
+                        </RoleBasedAccess>
+                    </div>
                 );
             },
         },
@@ -185,11 +204,16 @@ const PurchaseOrderInvenList: React.FC = () => {
 
     return (
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_24px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] p-6 space-y-5">
+            <style>{`
+                .po-inven-table .ant-table-tbody > tr.row-pending-locked > td:not(:last-child) {
+                    filter: blur(0.5px);
+                    opacity: 0.65;
+                }
+            `}</style>
             {contextHolder}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-1 border-b border-slate-100">
                 <div>
                     <h1 className="text-lg font-bold text-slate-800 m-0 tracking-tight">Requisition - Raw Material</h1>
-                    <p className="text-xs text-slate-400 m-0 mt-0.5">Manage and track purchase orders and requisitions for raw materials</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button
@@ -198,7 +222,7 @@ const PurchaseOrderInvenList: React.FC = () => {
                         className="rounded-lg h-9 text-xs font-semibold">
                         Refresh
                     </Button>
-                    <RoleBasedAccess excludedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
+                    <RoleBasedAccess allowedRoles={[UserRole.PURCHASE]}>
                         <Button
                             type="primary"
                             icon={<PlusOutlined />}
@@ -216,6 +240,7 @@ const PurchaseOrderInvenList: React.FC = () => {
                     columns={columns}
                     rowKey="id"
                     size="small"
+                    className="po-inven-table"
                     pagination={{ pageSize: 10, showTotal: (total) => `Total ${total} orders` }}
                     onRow={(record) => {
                         const isLocked = isPendingOrderLocked(record);
@@ -228,18 +253,22 @@ const PurchaseOrderInvenList: React.FC = () => {
                             },
                             style: {
                                 cursor: isLocked ? "not-allowed" : "pointer",
-                                filter: isLocked ? "blur(0.5px)" : undefined,
-                                opacity: isLocked ? 0.65 : 1,
                             },
-                            className: isLocked
-                                ? ""
+                            className: isPendingOrderBlurred(record)
+                                ? "row-pending-locked"
                                 : "hover:bg-slate-50/70 transition-colors",
                         };
                     }}
                 />
             </div>
-            <RoleBasedAccess excludedRoles={[UserRole.ADMIN1, UserRole.ADMIN2]}>
+            <RoleBasedAccess allowedRoles={[UserRole.PURCHASE]}>
                 <PurchaseOrderRMModal open={isModalOpen} onClose={() => setIsModalOpen(false)} />
+                <PurchaseOrderEditModal
+                    open={editingOrderId !== null}
+                    orderId={editingOrderId}
+                    onClose={() => setEditingOrderId(null)}
+                    onSuccess={() => refetch()}
+                />
             </RoleBasedAccess>
         </div>
     );

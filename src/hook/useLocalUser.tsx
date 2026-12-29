@@ -7,9 +7,12 @@ export const useLocalUser = () => {
     // const department = useAppSelector(selectCurrentDepartment);
     const { data: me } = useGetMeQuery()
 
-    
+
     return {
-        user,
+        user: {
+            ...user,
+            id: me?.data?.user?.id
+        },
         token,
         userId: me?.data?.user?.id
     };

@@ -101,6 +101,11 @@ export type TProduct = {
     color: string;
     size: string; // If size has fixed values, use: 'Small' | 'Medium' | 'Large'
     alertQuantity?: number;
+    unitId?: number;
+    unit?: {
+        id: number;
+        name: string;
+    };
     isDeleted: boolean;
     status: 'ACTIVE' | 'INACTIVE'; // Assuming only these two statuses exist
     createdAt: string; // ISO date string

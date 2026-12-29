@@ -2,16 +2,16 @@ import { Input, Select, Table, Tag } from "antd";
 import {
   useDeletePartyMutation,
   useGetPartiesQuery,
-} from "../../../redux/features/auth/authApi";
+} from "../../../../redux/features/auth/authApi.ts";
 import Column from "antd/es/table/Column";
 import { FaEdit, FaPlus, FaTrash } from "react-icons/fa";
-import CommonModal from "../../../components/modals/CommonModal";
+import CommonModal from "../../../../components/modals/CommonModal.tsx";
 import { useEffect, useState } from "react";
-import { TParty } from "../../../types/types";
+import { TParty } from "../../../../types/types.ts";
 import Swal from "sweetalert2";
 import EditPartyForm from "./EditPartyForm.tsx";
-import { getResponse } from "../../../utils/getResponse";
-import AddSupplierForm from "./addPartyForm.tsx";
+import { getResponse } from "../../../../utils/getResponse.ts";
+import AddSupplierForm from "./addPartyForm.tsx.tsx";
 import dayjs from "dayjs";
 
 const { Search } = Input;

@@ -25,7 +25,7 @@ import {
 
 const { Option } = Select;
 
-const AccountsPaymentVoucher: React.FC = () => {
+const AccPaymentVoucher: React.FC = () => {
     const [form] = Form.useForm();
     const [debitForm] = Form.useForm();
     const [creditForm] = Form.useForm();
@@ -301,4 +301,4 @@ const AccountsPaymentVoucher: React.FC = () => {
     );
 };
 
-export default AccountsPaymentVoucher;
+export default AccPaymentVoucher;

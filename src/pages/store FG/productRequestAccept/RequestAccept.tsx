@@ -8,7 +8,7 @@ import {
   Select,
   Tag,
   Badge,
-  Tooltip,
+  Tabs,
 } from 'antd';
 import {
   EyeOutlined,
@@ -24,7 +24,6 @@ import {
   useGetRequestAllQuery,
 } from '../../../redux/features/internalTranscation/internalTranscation.api';
 import { useGetProductsQuery } from '../../../redux/features/product/product.api';
-import { useGetUnitsQuery } from '../../../redux/features/unit/unit.api';
 import { VoucherType } from '../../../types/types';
 
 const RequestAccept: React.FC = () => {
@@ -33,6 +32,7 @@ const RequestAccept: React.FC = () => {
   // Search and filter states
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [routeTab, setRouteTab] = useState<'ALL' | 'PENDING' | 'PRODUCTION_TO_FG' | 'RMPM_TO_FG'>('ALL');
 
   // RTK Query: fetch TRANSFER requests from /internal-transaction/request?voucherType=TRANSFER
   const {
@@ -42,17 +42,8 @@ const RequestAccept: React.FC = () => {
     refetch,
   } = useGetRequestAllQuery(VoucherType.TRANSFER, { pollingInterval: 10000, skipPollingIfUnfocused: true });
 
-  // Master products & units lookup
+  // Master products lookup
   const { data: productsData } = useGetProductsQuery({});
-  const { data: unitsData } = useGetUnitsQuery({});
-
-  const unitsMap = useMemo(() => {
-    const map = new Map<number, string>();
-    if (Array.isArray(unitsData?.data)) {
-      unitsData.data.forEach((u: any) => map.set(Number(u.id), u.name));
-    }
-    return map;
-  }, [unitsData]);
 
   const productsMap = useMemo(() => {
     const map = new Map<number, any>();
@@ -62,13 +53,27 @@ const RequestAccept: React.FC = () => {
     return map;
   }, [productsData]);
 
-  const getProductInfo = (it: any) => {
+  const getProductName = (it: any) => {
     const pId = it?.productId != null ? Number(it.productId) : it?.product?.id != null ? Number(it.product.id) : null;
     const masterProd = pId != null ? productsMap.get(pId) : null;
     const prod = it?.product || masterProd;
-    const name = prod?.name || it?.productName || (pId != null ? `Product #${pId}` : (it?.id ? `Item #${it.id}` : '-'));
-    const unitName = prod?.unit?.name || (prod?.unitId && unitsMap.get(prod.unitId)) || it?.unit || 'Pcs';
-    return { pId, prod, name, unitName };
+    return prod?.name || it?.productName || (pId != null ? `Product #${pId}` : (it?.id ? `Item #${it.id}` : '-'));
+  };
+
+  const getRoute = (item: any) => {
+    const from = String(
+      item?.fromDepartment ||
+      item?.requestInventories?.[0]?.fromDepartment ||
+      item?.fromStore ||
+      'PRODUCTION'
+    ).toUpperCase();
+    const to = String(
+      item?.toDepartment ||
+      item?.requestInventories?.[0]?.toDepartment ||
+      item?.toStore ||
+      'FG_STORE'
+    ).toUpperCase();
+    return { from, to };
   };
 
   // Raw vouchers array from backend
@@ -76,15 +81,46 @@ const RequestAccept: React.FC = () => {
     return Array.isArray(internalTxRes?.data) ? internalTxRes.data : [];
   }, [internalTxRes]);
 
-  // Filtered vouchers list based on search and status
+  // All pending vouchers together (independent of route tab & status filter)
+  const pendingVouchers = useMemo(() => {
+    return allVouchers.filter(
+      (item: any) => (item?.status || 'PENDING').toUpperCase() === 'PENDING'
+    );
+  }, [allVouchers]);
+
+  // Route tab counts
+  const tabCounts = useMemo(() => {
+    let productionToFg = 0;
+    let rmpmToFg = 0;
+
+    allVouchers.forEach((item: any) => {
+      const { from, to } = getRoute(item);
+      if (from === 'PRODUCTION' && to === 'FG_STORE') productionToFg += 1;
+      if (from === 'RMPM_STORE' && to === 'FG_STORE') rmpmToFg += 1;
+    });
+
+    return { all: allVouchers.length, productionToFg, rmpmToFg };
+  }, [allVouchers]);
+
+  // Filtered vouchers list based on route tab, search and status
   const filteredVouchers = useMemo(() => {
     return allVouchers.filter((item: any) => {
+      const { from, to } = getRoute(item);
+      const status = (item?.status || 'PENDING').toUpperCase();
+      if (routeTab === 'PENDING' && status !== 'PENDING') {
+        return false;
+      }
+      if (routeTab === 'PRODUCTION_TO_FG' && !(from === 'PRODUCTION' && to === 'FG_STORE')) {
+        return false;
+      }
+      if (routeTab === 'RMPM_TO_FG' && !(from === 'RMPM_STORE' && to === 'FG_STORE')) {
+        return false;
+      }
       const voucherNo =
         item?.voucherNo ||
         item?.requisitionNo ||
         item?.transactionInfo?.voucherNo ||
         (item?.id ? `TRANS-${item.id}` : '');
-      const status = (item?.status || 'PENDING').toUpperCase();
 
       // Status filter
       if (statusFilter !== 'ALL') {
@@ -98,24 +134,21 @@ const RequestAccept: React.FC = () => {
         const query = searchTerm.toLowerCase();
         const matchesNo = voucherNo.toLowerCase().includes(query);
         const matchesItems = (item?.requestInventories || item?.items || item?.products || []).some(
-          (inv: any) => {
-            const { name } = getProductInfo(inv);
-            return name.toLowerCase().includes(query);
-          }
+          (inv: any) => getProductName(inv).toLowerCase().includes(query)
         );
         return matchesNo || matchesItems;
       }
 
       return true;
     });
-  }, [allVouchers, searchTerm, statusFilter, productsMap, unitsMap]);
+  }, [allVouchers, routeTab, searchTerm, statusFilter, productsMap]);
 
   // Statistics counts
   const stats = useMemo(() => {
     const total = allVouchers.length;
     let pending = 0;
     let approved = 0;
-    let totalQty = 0;
+    let totalItems = 0;
 
     allVouchers.forEach((v: any) => {
       const s = (v?.status || 'PENDING').toUpperCase();
@@ -125,14 +158,11 @@ const RequestAccept: React.FC = () => {
         pending += 1;
       }
 
-      const items = v?.requestInventories || v?.items || v?.products || [];
-      items.forEach((it: any) => {
-        const q = Number(it?.approvalQty ?? it?.requestQty ?? it?.quantity ?? 0);
-        totalQty += q;
-      });
+      const items = v?.requestInventories || [];
+      totalItems += items.length;
     });
 
-    return { total, pending, approved, totalQty };
+    return { total, pending, approved, totalItems };
   }, [allVouchers]);
 
   // Main table columns
@@ -179,16 +209,7 @@ const RequestAccept: React.FC = () => {
       key: 'route',
       width: 220,
       render: (_: any, record: any) => {
-        const from =
-          record?.requestInventories?.[0]?.fromDepartment ||
-          record?.fromDepartment ||
-          record?.fromStore ||
-          'PRODUCTION';
-        const to =
-          record?.requestInventories?.[0]?.toDepartment ||
-          record?.toDepartment ||
-          record?.toStore ||
-          'FG_STORE';
+        const { from, to } = getRoute(record);
         return (
           <div className="flex items-center gap-1.5 text-xs font-semibold">
             <Tag color="blue" className="text-[10px] m-0 px-2 py-0.5 rounded font-mono">
@@ -203,63 +224,15 @@ const RequestAccept: React.FC = () => {
       },
     },
     {
-      title: 'Transferred Products',
-      key: 'products',
-      render: (_: any, record: any) => {
-        const items = record?.requestInventories || record?.items || record?.products || [];
-        if (!items || items.length === 0) {
-          return <span className="text-slate-400 italic text-xs">No products listed</span>;
-        }
-
-        const previewItems = items.slice(0, 2);
-        const remaining = items.length - 2;
-
-        return (
-          <div className="space-y-1">
-            {previewItems.map((it: any, idx: number) => {
-              const { name, unitName } = getProductInfo(it);
-              const qty = Number(it?.approvalQty ?? it?.requestQty ?? it?.quantity ?? 0);
-              return (
-                <div key={idx} className="flex items-center gap-1.5 text-xs">
-                  <span className="font-medium text-slate-800 line-clamp-1 max-w-[200px]">{name}</span>
-                  <span className="text-slate-400 text-[11px] font-mono">× {qty} {unitName}</span>
-                </div>
-              );
-            })}
-            {remaining > 0 && (
-              <Tooltip
-                title={items
-                  .slice(2)
-                  .map((it: any) => {
-                    const { name } = getProductInfo(it);
-                    const qty = it?.approvalQty ?? it?.requestQty ?? it?.quantity ?? 0;
-                    return `${name} (${qty})`;
-                  })
-                  .join(', ')}
-              >
-                <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60 cursor-pointer">
-                  +{remaining} more product(s)
-                </span>
-              </Tooltip>
-            )}
-          </div>
-        );
-      },
-    },
-    {
-      title: 'Total Qty',
-      key: 'totalQty',
+      title: 'Total Items',
+      key: 'totalItems',
       width: 110,
       align: 'right' as const,
       render: (_: any, record: any) => {
         const items = record?.requestInventories || record?.items || record?.products || [];
-        const sum = items.reduce(
-          (acc: number, it: any) => acc + Number(it?.approvalQty ?? it?.requestQty ?? it?.quantity ?? 0),
-          0
-        );
         return (
           <span className="font-mono font-bold text-slate-900 text-xs">
-            {sum > 0 ? sum.toLocaleString() : (record?.totalQuantity != null ? Number(record.totalQuantity).toLocaleString() : '-')}
+            {items.length.toLocaleString()}
           </span>
         );
       },
@@ -335,7 +308,7 @@ const RequestAccept: React.FC = () => {
         }
       `}</style>
       {/* Top Header Card */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-[0_4px_24px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-white p-3 rounded-lg border border-slate-200/90 shadow-[0_4px_24px_-2px_rgba(15,23,42,0.06),0_1px_3px_0_rgba(15,23,42,0.04)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center font-bold text-xl shadow-xs">
             <InboxOutlined />
@@ -352,9 +325,6 @@ const RequestAccept: React.FC = () => {
                 PRODUCTION → FG_STORE
               </Tag>
             </div>
-            <p className="text-xs text-slate-400 m-0 mt-0.5">
-              Review, accept, and confirm incoming finished product transfer requisitions into Finished Goods inventory
-            </p>
           </div>
         </div>
 
@@ -371,51 +341,55 @@ const RequestAccept: React.FC = () => {
 
       {/* Metric / Stat Overview Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Total Requisitions */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)]">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-            Total Requisitions
-          </span>
-          <span className="text-xl font-extrabold text-slate-800 font-mono block">
-            {stats.total.toLocaleString()}
-          </span>
-          <span className="text-[10px] text-slate-400 block mt-1">All incoming transfer requests</span>
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              Total Requisitions
+            </span>
+            <span className="text-xl font-extrabold text-slate-800 font-mono rounded-full flex items-center justify-center border border-gray-300 size-10 shrink-0">
+              {stats.total.toLocaleString()}
+            </span>
+          </div>
         </div>
 
+        {/* Pending Acceptance */}
         <div className="bg-amber-50/50 p-4 rounded-xl border border-amber-200/70 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)]">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider">
               Pending Acceptance
             </span>
-            {stats.pending > 0 && (
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            )}
+            <span className="text-xl font-extrabold text-amber-700 font-mono rounded-full flex items-center justify-center border border-amber-300 size-10 shrink-0">
+              {stats.pending.toLocaleString()}
+            </span>
           </div>
-          <span className="text-xl font-extrabold text-amber-700 font-mono block">
-            {stats.pending.toLocaleString()}
-          </span>
-          <span className="text-[10px] text-amber-600/80 block mt-1">Awaiting store confirmation</span>
         </div>
 
+        {/* Accepted / Approved */}
         <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200/70 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)]">
-          <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block mb-1">
-            Accepted / Approved
-          </span>
-          <span className="text-xl font-extrabold text-emerald-700 font-mono block">
-            {stats.approved.toLocaleString()}
-          </span>
-          <span className="text-[10px] text-emerald-600/80 block mt-1">Received into FG inventory</span>
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">
+              Accepted / Approved
+            </span>
+            <span className="text-xl font-extrabold text-emerald-700 font-mono rounded-full flex items-center justify-center border border-emerald-300 size-10 shrink-0">
+              {stats.approved.toLocaleString()}
+            </span>
+          </div>
         </div>
 
+        {/* Total Items */}
         <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.03)]">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-            Total Transfer Volume
-          </span>
-          <span className="text-xl font-extrabold text-slate-800 font-mono block">
-            {stats.totalQty.toLocaleString()}
-          </span>
-          <span className="text-[10px] text-slate-400 block mt-1">Cumulative units transferred</span>
+          <div className="flex justify-between items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+              Total Items
+            </span>
+            <span className="text-xl font-extrabold text-slate-800 font-mono rounded-full flex items-center justify-center border border-gray-300 size-10 shrink-0">
+              {stats.totalItems.toLocaleString()}
+            </span>
+          </div>
         </div>
       </div>
+
 
       {/* Search & Filter Toolbar */}
       <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)] flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -449,10 +423,10 @@ const RequestAccept: React.FC = () => {
 
       {/* Main Table */}
       <div className="bg-white p-4 md:p-5 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-2">
           <div className="flex items-center gap-2">
             <h2 className="text-xs font-bold text-slate-800 m-0 uppercase tracking-wider">
-              Transfer Requisitions (PRODUCTION → FG_STORE)
+              Transfer Requisitions (FG_STORE)
             </h2>
             <Badge
               count={`${filteredVouchers.length} item(s)`}
@@ -461,6 +435,66 @@ const RequestAccept: React.FC = () => {
             />
           </div>
         </div>
+
+        <Tabs
+          activeKey={routeTab}
+          onChange={(key) => setRouteTab(key as 'ALL' | 'PENDING' | 'PRODUCTION_TO_FG' | 'RMPM_TO_FG')}
+          className="mb-2"
+          items={[
+            {
+              key: 'ALL',
+              label: (
+                <span className="text-xs font-semibold flex items-center gap-1.5">
+                  All
+                  <Badge
+                    count={tabCounts.all}
+                    showZero
+                    style={{ backgroundColor: '#64748b', fontSize: 10 }}
+                  />
+                </span>
+              ),
+            },
+            {
+              key: 'PENDING',
+              label: (
+                <span className="text-xs font-semibold flex items-center gap-1.5">
+                  Pending
+                  <Badge
+                    count={pendingVouchers.length}
+                    showZero
+                    style={{ backgroundColor: '#d97706', fontSize: 10 }}
+                  />
+                </span>
+              ),
+            },
+            {
+              key: 'PRODUCTION_TO_FG',
+              label: (
+                <span className="text-xs font-semibold flex items-center gap-1.5">
+                  PRODUCTION → FG
+                  <Badge
+                    count={tabCounts.productionToFg}
+                    showZero
+                    style={{ backgroundColor: '#2563eb', fontSize: 10 }}
+                  />
+                </span>
+              ),
+            },
+            {
+              key: 'RMPM_TO_FG',
+              label: (
+                <span className="text-xs font-semibold flex items-center gap-1.5">
+                  RMPM → FG
+                  <Badge
+                    count={tabCounts.rmpmToFg}
+                    showZero
+                    style={{ backgroundColor: '#d97706', fontSize: 10 }}
+                  />
+                </span>
+              ),
+            },
+          ]}
+        />
 
         <Table
           dataSource={filteredVouchers}

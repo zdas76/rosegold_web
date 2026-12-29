@@ -1,61 +1,42 @@
-import { DatabaseFilled, DollarCircleFilled, HomeFilled, InsertRowRightOutlined, ProductFilled, ProductOutlined, SettingFilled, TransactionOutlined, UserAddOutlined, } from '@ant-design/icons';
+import Icon, { DatabaseFilled, DollarCircleFilled, HomeFilled, InsertRowRightOutlined, ProductFilled, ProductOutlined, SettingFilled, TransactionOutlined, UserAddOutlined, } from '@ant-design/icons';
 import { MdAccountBalance, MdAccountBox, MdCreate, MdOutlineProductionQuantityLimits, MdPayments, MdRawOn, MdReport, MdRequestPage } from 'react-icons/md';
 import { Link } from 'react-router';
 import Home from '../pages/dashboardHome/Home';
 import Product from '../pages/inventory/product/Product';
-import { BiCategory, BiCategoryAlt, BiPackage, BiParty, BiPurchaseTag, BiReceipt, BiStore, BiStoreAlt, BiUnite } from 'react-icons/bi';
+import { BiCategory, BiCategoryAlt, BiPackage, BiParty, BiPurchaseTag, BiPurchaseTagAlt, BiReceipt, BiStore, BiStoreAlt, BiUnite } from 'react-icons/bi';
 import Category from '../pages/masterData/category/Category';
 import SubCategory from '../pages/masterData/subCategory/SubCategory';
 import RowMaterial from '../pages/inventory/rowMaterial/RowMaterial';
 import Unit from '../pages/masterData/unit/Unit';
 import AccountsItem from '../pages/accounts_Item/AccountsItem';
-import SalesVoucher from '../pages/transactions/salesVoucher/SalesVoucher';
 import BankAccount from '../pages/bank/bank';
-import { LuLogs, LuReceiptText } from 'react-icons/lu';
-import { GrAed } from 'react-icons/gr'; import { BsHr, BsJournal } from 'react-icons/bs';
-import ContraVoucher from '../pages/transactions/journalAndQantra/ContraVoucher';
+import { LuReceiptText } from 'react-icons/lu';
+import { } from 'react-icons/gr'; import { BsHr, BsJournal } from 'react-icons/bs';
 import { GoReport } from 'react-icons/go';
 import LedgerRepors from '../pages/reports/LedgerRepors';
 import PartyReport from '../pages/reports/ParytLedger/PartyLedger';
-import VoucherList from '../pages/voucherList/VoucherList';
 import { FaBalanceScale, FaGift, FaList, FaMoneyBillWave, FaProductHunt, FaUndoAlt } from 'react-icons/fa';
-import Worker from '../pages/userManagement/worker/Worker';
 import { ProductStockReport } from '../pages/production/createProduction/ProductStockReport';
-import Grade from '../pages/logManagement/grade/Grade';
-import LogCategory from '../pages/logManagement/logs/Logs';
 import { User } from '../pages/userManagement/user/User';
 import Designation from '../pages/userManagement/designation/Designation';
-import LogVoucherList from '../pages/logManagement/logOrder/LogVoucherList';
-import LedgerReport from '../pages/reports/LedgerRepors';
-import ProductionSales from '../pages/sales/productionSales/ProductionSales';
-import Challan from '../pages/sales/challan/Challan';
 import DailyReport from '../pages/reports/DailyReport/DailyReport';
 import BalanceSheet from '../pages/reports/BalanceSheet/BalanceSheet';
 import VendorLedger from '../pages/reports/VendorLedger/VendorLedger';
-import EmployeeLedger from '../pages/reports/EmployeeLedger/EmployeeLedger';
 import { MaterialStockReport } from '../pages/inventory/rowMaterial/RawStockReport';
 import { PackingMaterialStockReport } from '../pages/inventory/packingMaterial/PackingMaterialStockReport';
-import Party from '../pages/sales/party/Party';
 import PurchaseReceiveVoucher from '../pages/purchase/purchaseReceivedVoucher/PurchaseReceiveVoucherP';
 import PurchaseReceiveVoucherRM from '../pages/purchase/purchaseReceivedVoucher/PurchaseReceiveVoucherRM';
 import PurchasePackingMaterial from '../pages/purchase/purchasePackingMaterial/PurchasePackingMaterial';
 import Supplier from '../pages/userManagement/supllier/Supplier';
-import RequestSendFG from '../pages/store RMPM/request send(FG)/RequestSendFG';
-import RequsitionSlip from '../pages/store RMPM/requisitionSlip/RequsitionSlip';
 import RequestAccept from '../pages/store FG/productRequestAccept/RequestAccept';
 import SalesVoucherView from '../pages/store FG/salesVoucherView/SalesVoucherView';
 import SalesReturn from '../pages/store FG/salesReturn/SalesReturn';
-import SRReceivedVoucher from '../pages/SR/salesOrder/SoOrderGenerate';
-import SRPaymentVoucher from '../pages/SR/paymentVoucher/SRPaymentVoucher';
 import AllVoucher from '../pages/accounts/allVoucher/AllVoucher';
-import AccountsSalesVoucher from '../pages/accounts/salesVoucher/AccountsSalesVoucher';
+import AccountsSalesVoucher from '../pages/Billings/salesVoucher/AccountsSalesVoucher';
 import AccountsReceivedVoucher from '../pages/accounts/receivedVoucher/AccountsReceivedVoucher';
-import AccountsPaymentVoucher from '../pages/accounts/paymentVoucher/AccountsPaymentVoucher';
 import AccountsJournalVoucher from '../pages/accounts/journal/AccountsJournalVoucher';
 import AccountsContraVoucher from '../pages/accounts/contraVoucher/AccountsContraVoucher';
-import OrderReceived from '../pages/accounts/orderReceived/OrderReceived';
-import ExpenseVoucher from '../pages/accounts/expenseVoucher/ExpenseVoucher';
-import GiftVoucher from '../pages/accounts/giftVoucher/GiftVoucher';
+import GiftVoucher from '../pages/Billings/giftVoucher/GiftVoucher';
 import ProductionCreationForm from '../pages/store RMPM/production/ProductionCreationForm';
 import ProductionVoucher from '../pages/store RMPM/production/ProductionVoucher';
 import ProductIngredient from '../pages/inventory/productionIngredient/ProductIngredient';
@@ -66,7 +47,12 @@ import RequestRaw from '../pages/store RMPM/requestRaw/RequestRaw';
 import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/PurchaseOrderInvenList';
 import RequestedInventory from '../pages/purchase/rawRequestAccept/RawRequestAccept';
 import { UserRole } from '../types/types';
-import Billing from '../pages/Billings/SalesOrder';
+import SalesOrder from '../pages/Billings/salesOrder/SalesOrder';
+import AccPaymentVoucher from '../pages/accounts/accpaymentVoucher/AccPaymentVoucher';
+import TrxPaymentVoucher from '../pages/transactions/trxpaymentVoucher/PaymentVoucher';
+import SoOrderGenerate from '../pages/SO/salesOrder/SoOrderGenerate';
+import Party from '../pages/SO/salesOrder/party/Party';
+import AllPurchaseVoucher from '../pages/purchase/allPurchaseVoucher/AllPurchaseReceiveVoucher';
 
 
 export const sideBarRoutes = [
@@ -145,27 +131,40 @@ export const sideBarRoutes = [
                 allowedRoles: [UserRole.PURCHASE, UserRole.ADMIN1, UserRole.ADMIN2, UserRole.SUPER_ADMIN, UserRole.ACCOUNTS]
             },
             {
-                key: 'purchase_p',
-                path: "/dashboard/purchase-receive-voucher",
-                element: <PurchaseReceiveVoucher />,
-                icon: <BiPurchaseTag />,
-                label: <Link to="/dashboard/purchase-receive-voucher">Purchase Receive Voucher (P)</Link>,
+                key: "purchase_rmpm_p",
+                Icon: <BiPurchaseTagAlt />,
+                label: "Purchase Receive",
+                children: [
+                    {
+                        key: 'all_purchase_p',
+                        path: "/dashboard/all-purchase-receive-voucher",
+                        element: <AllPurchaseVoucher />,
+                        icon: <BiPurchaseTag />,
+                        label: <Link to="/dashboard/all-purchase-receive-voucher">All Voucher</Link>,
+                    },
+                    {
+                        key: 'purchase_p',
+                        path: "/dashboard/purchase-receive-voucher",
+                        element: <PurchaseReceiveVoucher />,
+                        icon: <BiPurchaseTag />,
+                        label: <Link to="/dashboard/purchase-receive-voucher">Purchase Receive (P)</Link>,
+                    },
+                    {
+                        key: 'purchase_rm',
+                        path: "/dashboard/purchase-receive-voucher-rm",
+                        element: <PurchaseReceiveVoucherRM />,
+                        icon: <BiPurchaseTag />,
+                        label: <Link to="/dashboard/purchase-receive-voucher-rm">Purchase Receive (RM)</Link>,
+                    },
+                    {
+                        key: 'purchase_packing_material',
+                        path: "/dashboard/purchase-packing-material",
+                        element: <PurchasePackingMaterial />,
+                        icon: <BiPurchaseTag />,
+                        label: <Link to="/dashboard/purchase-packing-material">Purchase PM Material</Link>
+                    },
+                ]
             },
-            {
-                key: 'purchase_rm',
-                path: "/dashboard/purchase-receive-voucher-rm",
-                element: <PurchaseReceiveVoucherRM />,
-                icon: <BiPurchaseTag />,
-                label: <Link to="/dashboard/purchase-receive-voucher-rm">Purchase Receive Voucher (RM)</Link>,
-            },
-            {
-                key: 'purchase_packing_material',
-                path: "/dashboard/purchase-packing-material",
-                element: <PurchasePackingMaterial />,
-                icon: <BiPurchaseTag />,
-                label: <Link to="/dashboard/purchase-packing-material">Purchase Packing Material</Link>
-            },
-
             {
                 key: "raw_request",
                 icon: <MdRequestPage />,
@@ -253,14 +252,7 @@ export const sideBarRoutes = [
                 icon: <FaUndoAlt />,
                 element: <SalesReturn />,
                 label: <Link to="/dashboard/store_fg_sales_return">Sales Return</Link>,
-            },
-            {
-                key: "store_fg_distributor",
-                path: "/dashboard/distributor",
-                element: <Party />,
-                icon: <UserAddOutlined />,
-                label: <Link to="/dashboard/distributor">Distributor</Link>,
-            },
+            }
         ]
     },
     {
@@ -273,8 +265,15 @@ export const sideBarRoutes = [
                 key: "so_",
                 path: "/dashboard/so_order_generate",
                 icon: <LuReceiptText />,
-                element: <SRReceivedVoucher />,
+                element: <SoOrderGenerate />,
                 label: <Link to="/dashboard/so_order_generate">Order Generate</Link>,
+            },
+            {
+                key: "so_distributor",
+                path: "/dashboard/so-distributor",
+                element: <Party />,
+                icon: <UserAddOutlined />,
+                label: <Link to="/dashboard/so-distributor">Distributor</Link>,
             },
         ]
     },
@@ -285,18 +284,30 @@ export const sideBarRoutes = [
         // allowedRoles: [UserRole.MARKETING, UserRole.SUPER_ADMIN],
         children: [
             {
-                key: "billing_marketing",
+                key: "billing_so",
                 path: "/dashboard/sales-order",
                 icon: <MdPayments />,
-                element: <Billing />,
+                element: <SalesOrder />,
                 label: <Link to="/dashboard/sales-order">Sales Order</Link>,
             },
             {
-                key: "billing_payment_request",
-                path: "/dashboard/payment-request",
+                key: "billing_sales_voucher",
+                path: "/dashboard/billing_sales_voucher",
+                icon: <DollarCircleFilled />,
+                element: <AccountsSalesVoucher />,
+                label: <Link to="/dashboard/billing_sales_voucher">Sales Voucher</Link>,
+            }, {
+                key: "billing_payment_voucher",
+                path: "/dashboard/payment-voucher",
                 icon: <MdPayments />,
-                element: <Billing />,
-                label: <Link to="/dashboard/sales-order">Payment Voucher</Link>,
+                element: <AccPaymentVoucher />,
+                label: <Link to="/dashboard/payment-voucher">Payment Voucher</Link>,
+            }, {
+                key: "billing_gift_voucher",
+                path: "/dashboard/accounts_gift_voucher",
+                icon: <FaGift />,
+                element: <GiftVoucher />,
+                label: <Link to="/dashboard/accounts_gift_voucher">Gift Voucher</Link>,
             },
         ]
     },
@@ -338,7 +349,7 @@ export const sideBarRoutes = [
                 key: "accounts_payment_voucher",
                 path: "/dashboard/accounts_payment_voucher",
                 icon: <MdPayments />,
-                element: <AccountsPaymentVoucher />,
+                element: <TrxPaymentVoucher />,
                 label: <Link to="/dashboard/accounts_payment_voucher">Payment Voucher</Link>,
             },
             // {

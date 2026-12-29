@@ -2,9 +2,9 @@
 
 import { Form, Input, Button, Select } from "antd";
 
-import { useAddPartyMutation } from "../../../redux/features/auth/authApi";
-import { getResponse } from "../../../utils/getResponse";
-import { TParty } from "../../../types/types";
+import { useAddPartyMutation } from "../../../../redux/features/auth/authApi";
+import { getResponse } from "../../../../utils/getResponse";
+import { TParty } from "../../../../types/types";
 
 const AddPartyForm = ({ setIsModalOpen }: { setIsModalOpen: any }) => {
     const [form] = Form.useForm();

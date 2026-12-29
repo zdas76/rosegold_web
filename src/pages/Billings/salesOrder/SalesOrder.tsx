@@ -14,7 +14,8 @@ import dayjs from "dayjs";
 import {
     TSalesOrderRecord,
     useGetSalesOrdersQuery,
-} from "../../redux/features/journal/journal.api";
+} from "../../../redux/features/journal/journal.api";
+import { Link } from "react-router";
 
 const { Text } = Typography;
 
@@ -29,6 +30,7 @@ const SalesOrder = () => {
 
     const orders: any = data?.data ?? [];
     const total = data?.data?.meta?.total;
+
 
     const columns: ColumnsType<any> = [
         {
@@ -130,20 +132,9 @@ const SalesOrder = () => {
         {
             title: "Action",
             key: "action",
-            render: (_, record) => (
-                <Select
-                    defaultValue={record.status}
-                    style={{ width: 140 }}
-                    options={[
-                        { label: "CONFIRMED", value: "CONFIRMED" },
-                        { label: "CANCEL", value: "CANCEL" },
-                    ]}
-                    onChange={(value) => {
-                        console.log("Order ID:", record.id);
-                        console.log("New Status:", value);
-                    }}
-                />
-            ),
+            render: (_, record) => {
+                return <Link to={`/dashboard/accept-sales-order/${record?.id}`}>Details</Link>
+            },
         },
     ];
 

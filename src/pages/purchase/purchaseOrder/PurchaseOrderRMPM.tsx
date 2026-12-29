@@ -18,6 +18,7 @@ import {
 import { ItemType } from "./purchase.const";
 import { useGetInventoryItem } from "../../../hook/useGetInventoryItem";
 import NumericInput from "../../../components/shared/InputNumber";
+import useLocalUser from "../../../hook/useLocalUser";
 
 const requisitionTypeByItemType = {
     raw_materials: "RAW",
@@ -38,6 +39,8 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
     const [form] = Form.useForm();
     const watchedItemType = Form.useWatch("itemType", form);
     const watchedItemId = Form.useWatch("itemId", itemForm);
+    const { user } = useLocalUser()
+
     useEffect(() => {
         if (open) {
             form.setFieldsValue({ date: dayjs() });
@@ -118,6 +121,7 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
     const handleSubmit = async (values: any) => {
         const { itemType, ...orderValues } = values;
         const data = {
+            userId: user.id,
             ...orderValues,
             requisitionType: requisitionTypeByItemType[itemType as keyof typeof requisitionTypeByItemType],
             requisitionInventoryItems: items.map(({ quantity, rawId, packingMaterialId, productId }) => ({
@@ -146,6 +150,7 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
         dispatch(clearPurchaseOrderRMItems());
         onClose();
     };
+
 
     return (
         <>

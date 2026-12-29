@@ -531,8 +531,8 @@ const PurchaseReceiveVoucherP: React.FC = () => {
               debitForm.setFieldsValue({ amount: qty * unitPrice });
             }
           }}>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              <Form.Item name="productId" label="Product" rules={[{ required: true, message: "Required" }]}>
+            <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
+              <Form.Item name="productId" label="Product" className="col-span-2" rules={[{ required: true, message: "Required" }]}>
                 <Select
                   placeholder="Select product"
                   options={productsMapped?.map((opt: any) => ({
@@ -585,7 +585,7 @@ const PurchaseReceiveVoucherP: React.FC = () => {
                   title: "Qty",
                   dataIndex: "qty",
                   render: (value: number, record: any) => {
-                    const isEditing = editingCell?.key === record.key && editingCell.field === "qty";
+                    const isEditing = editingCell?.key === record.key && editingCell && editingCell.field === "qty";
                     if (isEditing) {
                       return (
                         <EditableInput
@@ -620,7 +620,7 @@ const PurchaseReceiveVoucherP: React.FC = () => {
                   title: "Unit Price",
                   dataIndex: "unitPrice",
                   render: (value: number, record: any) => {
-                    const isEditing = editingCell?.key === record.key && editingCell.field === "unitPrice";
+                    const isEditing = editingCell?.key === record.key && editingCell && editingCell.field === "unitPrice";
                     if (isEditing) {
                       return (
                         <EditableInput
@@ -779,120 +779,6 @@ const PurchaseReceiveVoucherP: React.FC = () => {
             <b>Total Expense: {expenseTotal.toFixed(2)}</b>
           </div>
         </div>
-        {/*-------------------------- Credit Items --------------------------------------------- */}
-        {/* <div className="mb-5 bg-white border border-slate-200/80 rounded-xl p-4 pt-1 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
-          <Divider orientation="left" style={{ paddingTop: "10px" }}>
-            Credit Items
-          </Divider>
-          <Form component="div" form={creditForm} layout="vertical" className="mb-3 px-3">
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              <Form.Item name="accountsItemId" label="Ledger Head" rules={[{ required: true, message: "Required" }]}>
-                <Select
-                  placeholder="Select ledger head"
-                  onChange={(value) => {
-                    const selected = creditItems?.find((item: TAccountsItem) => item?.id === value);
-                    setSelectedCreditLedgerName(selected?.accountsItemName || "");
-                    creditForm.setFieldsValue({ bankAccountId: undefined });
-                  }}
-                >
-                  {creditItems?.map((item: TAccountsItem) => (
-                    <Option key={item?.id} value={item?.id}>
-                      {item?.accountsItemName}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              {selectedCreditLedgerName?.toLowerCase() === "bank" && (
-                <Form.Item name="bankAccountId" label="Bank Account" rules={[{ required: true, message: "Required" }]}>
-                  <Select placeholder="Select bank account">
-                    {allBanks?.map((item: any) => (
-                      <Option key={item?.key} value={item?.value}>
-                        {item?.label}
-                      </Option>
-                    ))}
-                  </Select>
-                </Form.Item>
-              )}
-              <Form.Item name="amount" label="Amount" rules={[{ required: true, message: "Required" }]}>
-                <Input type="number" placeholder="Amount" min={0} />
-              </Form.Item>
-              <Form.Item name="narration" label="Narration">
-                <Input placeholder="Narration (optional)" />
-              </Form.Item>
-              <Form.Item name="checkOrRTGS" label="Check/RTGS">
-                <Input type="text" placeholder="Check/RTGS" />
-              </Form.Item>
-              <Form.Item label=" ">
-                <Button
-                  onClick={handleAddCreditItem}
-                  icon={<PlusOutlined />}
-                  style={{ backgroundColor: "#e0f2fe", color: "#0284c7", borderColor: "#bae6fd" }}
-                  className="font-bold rounded-lg text-xs h-8 shadow-xs w-full transition-all hover:!bg-[#bae6fd] hover:!border-[#38bdf8] hover:!text-[#0369a1]"
-                >
-                  Add
-                </Button>
-              </Form.Item>
-            </div>
-          </Form>
-          {creditItemsRedux.length > 0 && (
-            <Table
-              size="small"
-              className="[&_.ant-table-tbody_>_tr_>_td]:!py-1.5 [&_.ant-table-thead_>_tr_>_th]:!py-2 text-xs"
-              dataSource={creditItemsRedux}
-              rowKey="key"
-              columns={[
-                {
-                  title: "Credit Item",
-                  dataIndex: "accountsItemName",
-                },
-                {
-                  title: "Amount",
-                  dataIndex: "amount",
-                  render: (value: number) => value?.toFixed(2),
-                },
-                {
-                  title: "Check/RTGS",
-                  dataIndex: "checkOrRTGS",
-                },
-                {
-                  title: "Narration",
-                  dataIndex: "narration",
-                },
-                {
-                  title: "Actions",
-                  render: (_, record) => (
-                    <DeleteOutlined
-                      onClick={() => dispatch(removeReceiveVoucherCreditItem(record.key))}
-                      className="text-red-500 cursor-pointer"
-                    />
-                  ),
-                },
-              ]}
-              pagination={false}
-            />
-          )}
-          <div className="text-right font-bold mt-2 text-base">
-            Total Credit: {creditTotal}
-          </div>
-        </div> */}
-
-        {/* <div className="flex items-center justify-end gap-4">
-          <div className="">
-            {creditTotal !== totalDebit ? (
-              <h3 className="font-bold text-sm text-slate-900">
-                Debit or credit Difference{" "}
-                {Number((creditTotal - totalDebit).toFixed(2))}
-              </h3>
-            ) : (
-              <p
-                className="text-green-600"
-                style={{ fontSize: "15px", padding: "5px" }}
-              >
-                Procced
-              </p>
-            )}
-          </div>
-        </div> */}
         <div className="flex justify-end">
           <Button
             type="primary"
@@ -905,11 +791,11 @@ const PurchaseReceiveVoucherP: React.FC = () => {
           </Button>
         </div>
       </Form>
-      <PostSubmitModal
+      {/* <PostSubmitModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onNewVoucher={handleNewVoucher}
-      />
+      /> */}
     </div>
   );
 };

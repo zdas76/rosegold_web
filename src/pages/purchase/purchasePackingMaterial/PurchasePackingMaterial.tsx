@@ -452,7 +452,7 @@ const PurchasePackingMaterial: React.FC = () => {
                 {/*-------------------------- Debit Items --------------------------------------------- */}
                 <div className="mb-5 bg-white border border-slate-200/80 rounded-xl p-4 pt-1 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.04)]">
                     <Divider orientation="left" style={{ paddingTop: "10px" }}>
-                        Debit Items
+                        Purchase Items
                     </Divider>
                     <Form
                         component="div"
@@ -466,10 +466,11 @@ const PurchasePackingMaterial: React.FC = () => {
                                 debitForm.setFieldsValue({ amount: Number((qty * unitPrice).toFixed(2)) });
                             }
                         }}>
-                        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                        <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
                             <Form.Item
                                 name="packingMaterialId"
                                 label="Packing Material (PM)"
+                                className="col-span-2"
                                 rules={[{ required: true, message: "Required" }]}>
                                 <Select
                                     placeholder="Select PM"

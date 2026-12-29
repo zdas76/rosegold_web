@@ -21,7 +21,6 @@ import RawMaterialsDetails from './pages/inventory/rowMaterial/RawMaterialsDetai
 import ProductStockReportDetails from './pages/production/createProduction/ProductStockReportDetails'
 import PackingMaterialStockReportDetails from './pages/inventory/packingMaterial/PackingMaterialStockReportDetails'
 import CallanVoucher from './pages/sales/challan/CallanVoucher'
-import Party from './pages/sales/party/Party'
 import PurchaseOrderDetails from './pages/purchase/purchaseOrder/PurchaseOrderDetails'
 import ProductionCreationForm from './pages/store RMPM/production/ProductionCreationForm'
 import ProductionVoucher from './pages/store RMPM/production/ProductionVoucher'
@@ -31,8 +30,10 @@ import ProductTransferDetails from './pages/store RMPM/productTransfer/ProductTr
 import RequestAcceptDetails from './pages/store FG/productRequestAccept/RequestAcceptDetails'
 import RawRequestAccept from './pages/purchase/rawRequestAccept/RawRequestAccept'
 import RawRequestAcceptDetails from './pages/purchase/rawRequestAccept/RawRequestAcceptDetails'
-import SalesOrderDetails from './pages/SR/salesOrder/SalesOrderDetails'
 import { ConfigProvider } from 'antd'
+import Party from './pages/SO/salesOrder/party/Party'
+import SalesOrderDetails from './pages/SO/salesOrder/SalesOrderDetails'
+import SalesOrderAccept from './pages/Billings/salesOrder/SalesOrderAccept'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -160,6 +161,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="/dashboard/purchase-request-accept/:id" element={<RawRequestAcceptDetails />} />
                   <Route path="/dashboard/purchase_request_accept/:id" element={<RawRequestAcceptDetails />} />
                   <Route path="/dashboard/sales-order/:id" element={<SalesOrderDetails />} />
+                  <Route path="/dashboard/accept-sales-order/:id" element={<SalesOrderAccept />} />
                 </Route>
                 <Route path="/dashboard/sales/challan/:voucherNo" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
                 <Route path="/dashboard/sales/challan/*" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />

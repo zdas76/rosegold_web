@@ -130,8 +130,8 @@ const SoOrderGenerate = () => {
     return (
         <div>
             <div className="flex items-center justify-between">
-                <div className="rounded-lg bg-white px-4 py-2">
-                    <h1 className="m-0 text-lg font-bold md:text-xl">Sales Order</h1>
+                <div className="rounded-lg bg-white px-4 py-2 w-full">
+                    <h1 className="m-0 text-lg font-bold md:text-xl">Sales Order Generate</h1>
                 </div>
                 <CommonModal
                     title="Create Sales Order"
@@ -139,7 +139,7 @@ const SoOrderGenerate = () => {
                     btnText="Create"
                     isModalOpen={isModalOpen}
                     setIsModalOpen={setModalVisibility}
-                    modalWidth="800px">
+                    modalWidth="900px">
                     <Form
                         form={form}
                         layout="vertical"
@@ -183,14 +183,12 @@ const SoOrderGenerate = () => {
                             form={itemForm}
                             layout="vertical"
                             onFinish={handleAddItem}
-                            initialValues={{ requestQty: 1 }}
-                        >
-                            <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+                            initialValues={{ requestQty: 1 }}>
+                            <div className="flex gap-4">
                                 <Form.Item
                                     name="productId"
                                     label="Product"
-                                    rules={[{ required: true, message: "Please select a product." }]}
-                                >
+                                    rules={[{ required: true, message: "Please select a product." }]}>
                                     <Select
                                         showSearch
                                         optionFilterProp="label"
@@ -288,15 +286,15 @@ const SoOrderGenerate = () => {
                                 },
                             ]}
                         />
-                    </div>
-                    <div className="mt-4">
-                        <Button
-                            type="primary"
-                            loading={isSubmitting}
-                            onClick={() => form.submit()}
-                        >
-                            {isSubmitting ? "Submitting..." : "Submit"}
-                        </Button>
+                        <div className="mt-4 flex justify-end">
+                            <Button
+                                type="primary"
+                                loading={isSubmitting}
+                                onClick={() => form.submit()}
+                            >
+                                {isSubmitting ? "Submitting..." : "Submit"}
+                            </Button>
+                        </div>
                     </div>
                 </CommonModal>
             </div>

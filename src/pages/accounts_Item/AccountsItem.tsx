@@ -47,7 +47,7 @@ const AccountsItem = () => {
         }
     };
 
-  
+
     return (
         <div>
             <div className="flex items-center justify-between">
@@ -94,7 +94,13 @@ const AccountsItem = () => {
             </div>
             {/* display employes */}
             <div className="mt-4 bg-white p-4 rounded-md shadow-md pb-1">
-                <Table dataSource={accountItem} loading={isFetching || isLoading} className="" size="small">
+                <Table
+                    dataSource={accountItem}
+                    loading={isFetching || isLoading}
+                    className=""
+                    size="small"
+                    pagination={{ pageSize: 20 }}
+                >
                     <Column title="A.Item name" dataIndex="accountsItemName" className="font-bold" />
                     <Column
                         title="Account Head"

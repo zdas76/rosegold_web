@@ -24,7 +24,7 @@ export type TCreditItem = {
     amount: number;
     narration: string;
 };
-const PaymentVoucher: React.FC = () => {
+const TrxPaymentVoucher: React.FC = () => {
     const [form] = Form.useForm();
     const [grandDebitTotal, setGrandDebitTotal] = useState<number>(0)
     const [vaoucherNo, setVoucherNo] = useState(generateInvoiceNumber("PV"))
@@ -312,4 +312,4 @@ const PaymentVoucher: React.FC = () => {
     );
 };
 
-export default PaymentVoucher;
+export default TrxPaymentVoucher;

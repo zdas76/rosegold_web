@@ -1,8 +1,8 @@
 import { Form, Input, Button, Select } from "antd";
 
-import { useUpdatePartyMutation } from "../../../redux/features/auth/authApi";
-import { getResponse } from "../../../utils/getResponse";
-import { TParty } from "../../../types/types";
+import { useUpdatePartyMutation } from "../../../../redux/features/auth/authApi";
+import { getResponse } from "../../../../utils/getResponse";
+import { TParty } from "../../../../types/types";
 
 const EditPartyForm = ({ item }: { item: TParty }) => {
     const [form] = Form.useForm();

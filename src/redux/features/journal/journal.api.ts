@@ -184,6 +184,7 @@ const journalApi = baseApi.injectEndpoints({
                 method: 'PATCH',
                 body: data,
             }),
+            invalidatesTags: ['requisiton'],
         }),
     })
 })

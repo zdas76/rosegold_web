@@ -44,14 +44,14 @@ const SalesOrderDetails: React.FC = () => {
     const isPending = order?.status?.toUpperCase() === "PENDING";
 
     const totalQty = useMemo(
-        () => items.reduce((sum, item) => sum + Number(item.requestQty || 0), 0),
+        () => items.reduce((sum: number, item: { requestQty: number }) => sum + Number(item.requestQty || 0), 0),
         [items]
     );
 
     const totalAmount = useMemo(
         () =>
             items.reduce(
-                (sum, item) =>
+                (sum: number, item: { requestQty: number; unitPrice: number; }) =>
                     sum + Number(item.requestQty || 0) * Number(item.unitPrice || 0),
                 0
             ),
