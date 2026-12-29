@@ -3,22 +3,22 @@ import React, { useEffect, useState, useMemo } from "react";
 import { Form, Input, Button, Select, DatePicker, Table, InputNumber, Modal } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
-import { TParty } from "../../../types/types";
-import { useGetPartiesQuery } from "../../../redux/features/auth/authApi";
-import { useAddPurchaseOrderMutation } from "../../../redux/features/journal/journal.api";
-import { getResponse } from "../../../utils/getResponse";
-import PostSubmitModal from "../../../components/shared/PostSubmitModal";
-import Loading from "../../../components/shared/Loading";
-import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
+import { TParty } from "../../../../types/types";
+import { useGetPartiesQuery } from "../../../../redux/features/auth/authApi";
+import { useAddPurchaseOrderMutation } from "../../../../redux/features/journal/journal.api";
+import { getResponse } from "../../../../utils/getResponse";
+import PostSubmitModal from "../../../../components/shared/PostSubmitModal";
+import Loading from "../../../../components/shared/Loading";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import {
     addPurchaseOrderRMItem,
     removePurchaseOrderRMItem,
     clearPurchaseOrderRMItems,
-} from "../../../redux/features/purchaseOrder/purchaseOrderRMSlice";
-import { ItemType } from "./purchase.const";
-import { useGetInventoryItem } from "../../../hook/useGetInventoryItem";
-import NumericInput from "../../../components/shared/InputNumber";
-import useLocalUser from "../../../hook/useLocalUser";
+} from "../../../../redux/features/purchaseOrder/purchaseOrderRMSlice";
+import { ItemType } from "../purchase.const";
+import { useGetInventoryItem } from "../../../../hook/useGetInventoryItem";
+import NumericInput from "../../../../components/shared/InputNumber";
+import useLocalUser from "../../../../hook/useLocalUser";
 
 const requisitionTypeByItemType = {
     raw_materials: "RAW",
@@ -155,7 +155,7 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
     return (
         <>
             <Modal
-                title="Requisition Order - Raw Material"
+                title="Requisition Order Create"
                 open={open}
                 onCancel={handleClose}
                 footer={null}
@@ -196,9 +196,6 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                                 <DatePicker className="w-full" />
                             </Form.Item>
                         </div>
-                        <Form.Item name="note" className="w-full" label="Write Note">
-                            <Input.TextArea placeholder="Write Comment..." rows={2} style={{ margin: 0 }} />
-                        </Form.Item>
                         <div className="shadow px-2 border border-gray-200 rounded-lg requisitionTable">
                             {/* <h3 className="text-lg font-semibold mb-1">Items</h3> */}
                             <Form
@@ -259,18 +256,23 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                                         },
                                     ]}
                                     pagination={{
-                                        pageSize: 5,
+                                        pageSize: 6,
                                         showSizeChanger: false,
                                         size: "small",
                                     }}
                                 />
                             )}
+                            <Form.Item name="note" className="w-full" label="Write Note">
+                                <Input.TextArea placeholder="Write Comment..." rows={2} style={{ margin: 0 }} />
+                            </Form.Item>
                         </div>
+
                         <div className="flex justify-end items-center mt-4">
                             <Button type="primary" htmlType="submit" loading={isSubmitting} style={{ background: "black", color: "white" }}>
                                 {isSubmitting ? "Submitting..." : "Submit"}
                             </Button>
                         </div>
+
                     </Form>
                 )}
             </Modal>

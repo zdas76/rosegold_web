@@ -44,7 +44,7 @@ import PackingMaterial from '../pages/inventory/packingMaterial/PackingMaterial'
 import ProductionExpItem from '../pages/inventory/productionExpItem/ProductionExpItem';
 import ProductTransfer from '../pages/store RMPM/productTransfer/ProductTranser';
 import RequestRaw from '../pages/store RMPM/requestRaw/RequestRaw';
-import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/PurchaseOrderInvenList';
+import PurchaseOrderInvenList from '../pages/purchase/purchaseOrder/requisitionModals/PurchaseOrderInvenList';
 import RequestedInventory from '../pages/purchase/rawRequestAccept/RawRequestAccept';
 import { UserRole } from '../types/types';
 import SalesOrder from '../pages/Billings/salesOrder/SalesOrder';

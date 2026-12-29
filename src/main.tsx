@@ -21,7 +21,6 @@ import RawMaterialsDetails from './pages/inventory/rowMaterial/RawMaterialsDetai
 import ProductStockReportDetails from './pages/production/createProduction/ProductStockReportDetails'
 import PackingMaterialStockReportDetails from './pages/inventory/packingMaterial/PackingMaterialStockReportDetails'
 import CallanVoucher from './pages/sales/challan/CallanVoucher'
-import PurchaseOrderDetails from './pages/purchase/purchaseOrder/PurchaseOrderDetails'
 import ProductionCreationForm from './pages/store RMPM/production/ProductionCreationForm'
 import ProductionVoucher from './pages/store RMPM/production/ProductionVoucher'
 import ProductionStep2Page from './pages/store RMPM/production/ProductionStep2Page'
@@ -34,6 +33,7 @@ import { ConfigProvider } from 'antd'
 import Party from './pages/SO/salesOrder/party/Party'
 import SalesOrderDetails from './pages/SO/salesOrder/SalesOrderDetails'
 import SalesOrderAccept from './pages/Billings/salesOrder/SalesOrderAccept'
+import PurchaseOrderDetails from './pages/purchase/purchaseOrder/PurchaseOrderDetails'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

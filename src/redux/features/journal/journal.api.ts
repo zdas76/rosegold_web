@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { TPurchaseVaouchar } from "../../../types/types";
-import type { TSalesOrderRecord as TSalesOrderDetailRecord } from "../../../pages/SR/salesOrder/salesOrder.type";
+
 import { baseApi } from "../../api/baseApi";
 
 export type TSalesOrderProduct = {
@@ -34,7 +33,7 @@ export type TSalesOrderRecord = {
 type TGetSalesOrderByIdResponse = {
     success: boolean;
     message: string;
-    data: TSalesOrderDetailRecord[];
+    data: any[];
 };
 
 type TCreateSalesOrderRequest = {

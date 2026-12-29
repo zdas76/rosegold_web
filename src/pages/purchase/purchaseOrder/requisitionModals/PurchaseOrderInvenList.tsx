@@ -11,14 +11,14 @@ import {
     ReloadOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router";
-import { useGetPurchaseOrdersQuery } from "../../../redux/features/journal/journal.api";
-import Loading from "../../../components/shared/Loading";
-import RoleBasedAccess from "../../../components/shared/RoleBasedAccess";
+import { useGetPurchaseOrdersQuery } from "../../../../redux/features/journal/journal.api";
+import Loading from "../../../../components/shared/Loading";
+import RoleBasedAccess from "../../../../components/shared/RoleBasedAccess";
 import PurchaseOrderRMModal from "./PurchaseOrderRMPM";
 import PurchaseOrderEditModal from "./PurchaseOrderEditModal";
-import { UserRole } from "../../../types/types";
+import { UserRole } from "../../../../types/types";
 import dayjs from "dayjs";
-import { useAppSelector } from "../../../redux/hooks";
+import { useAppSelector } from "../../../../redux/hooks";
 
 const PurchaseOrderInvenList: React.FC = () => {
     const [messageApi, contextHolder] = message.useMessage();
@@ -35,6 +35,14 @@ const PurchaseOrderInvenList: React.FC = () => {
         record?.status === "PENDING" && !canOpenPendingOrders;
     const isPendingOrderBlurred = (record: any) =>
         isPendingOrderLocked(record) && userRole !== UserRole.PURCHASE;
+    const getLatestRoleStatus = (record: any, role: string) => {
+        const notes = Array.isArray(record?.notes) ? record.notes : [];
+        const roleNotes = notes.filter((note: any) => note?.user?.role === role);
+        return roleNotes[roleNotes.length - 1]?.status || "PENDING";
+    };
+    const isApprovedByBothAdmins = (record: any) =>
+        getLatestRoleStatus(record, UserRole.ADMIN1) === "APPROVED" &&
+        getLatestRoleStatus(record, UserRole.ADMIN2) === "APPROVED";
 
     if (isLoading && !orders) {
         return <Loading tip="Loading Purchase Orders..." />;
@@ -102,14 +110,8 @@ const PurchaseOrderInvenList: React.FC = () => {
                         note?.user?.role === UserRole.ADMIN1 ||
                         note?.user?.role === UserRole.ADMIN2,
                 );
-                const latestStatusForRole = (role: string) => {
-                    const roleNotes = notes.filter(
-                        (note: any) => note?.user?.role === role,
-                    );
-                    return roleNotes[roleNotes.length - 1]?.status || "PENDING";
-                };
-                const admin1Status = latestStatusForRole(UserRole.ADMIN1);
-                const admin2Status = latestStatusForRole(UserRole.ADMIN2);
+                const admin1Status = getLatestRoleStatus(record, UserRole.ADMIN1);
+                const admin2Status = getLatestRoleStatus(record, UserRole.ADMIN2);
 
                 return (
                     <div className="flex flex-row items-center justify-center gap-2">
@@ -166,7 +168,8 @@ const PurchaseOrderInvenList: React.FC = () => {
             align: "center" as const,
             render: (_: any, record: any) => {
                 const isLocked = isPendingOrderLocked(record);
-                const isPending = record?.status === "PENDING";
+                const canEdit =
+                    record?.status === "PENDING" && !isApprovedByBothAdmins(record);
                 return (
                     <div className="flex items-center justify-center gap-2">
                         <button
@@ -182,7 +185,7 @@ const PurchaseOrderInvenList: React.FC = () => {
                             View
                         </button>
                         <RoleBasedAccess allowedRoles={[UserRole.PURCHASE]}>
-                            {isPending && (
+                            {canEdit && (
                                 <Button
                                     size="small"
                                     icon={<EditOutlined />}
@@ -213,7 +216,7 @@ const PurchaseOrderInvenList: React.FC = () => {
             {contextHolder}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-1 border-b border-slate-100">
                 <div>
-                    <h1 className="text-lg font-bold text-slate-800 m-0 tracking-tight">Requisition - Raw Material</h1>
+                    <h1 className="text-lg font-bold text-slate-800 m-0 tracking-tight">Requisition List</h1>
                 </div>
                 <div className="flex items-center gap-2">
                     <Button
