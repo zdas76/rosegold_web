@@ -30,7 +30,6 @@ const PurchaseOrderInvenList: React.FC = () => {
     const canOpenPendingOrders =
         userRole === UserRole.ADMIN1 || userRole === UserRole.ADMIN2;
     const { data: orders, isLoading, isFetching, refetch } = useGetPurchaseOrdersQuery({ type: "RAW_MATERIAL" }, { pollingInterval: 10000, skipPollingIfUnfocused: true });
-
     const isPendingOrderLocked = (record: any) =>
         record?.status === "PENDING" && !canOpenPendingOrders;
     const isPendingOrderBlurred = (record: any) =>

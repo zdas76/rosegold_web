@@ -48,7 +48,6 @@ const PurchaseOrderEditModal: React.FC<Props> = ({ open, orderId, onClose, onSuc
     const [partyId, setPartyId] = useState<number | null>(null);
     const [date, setDate] = useState<Dayjs | null>(null);
     const [note, setNote] = useState<string>("");
-    const [noteId, setNoteId] = useState<number | null>(null);
     const [items, setItems] = useState<TEditablePOItem[]>([]);
 
     const order = orderRes?.data && Number(orderRes.data.id) === Number(orderId)
@@ -81,20 +80,13 @@ const PurchaseOrderEditModal: React.FC<Props> = ({ open, orderId, onClose, onSuc
             setPartyId(null);
             setDate(null);
             setNote("");
-            setNoteId(null);
             setItems([]);
             return;
         }
         if (!order) return;
         setPartyId(order.partyId ?? order.party?.id ?? null);
         setDate(order.date ? dayjs(order.date) : dayjs());
-        const defaultNoteObj =
-            existingNotes.find((n: any) => n?.userId === (userId || user?.id) && n?.note) ??
-            existingNotes.find((n: any) => n?.note) ??
-            existingNotes.find((n: any) => n?.userId === (userId || user?.id)) ??
-            existingNotes[0];
-        setNote(defaultNoteObj?.note ?? "");
-        setNoteId(defaultNoteObj?.id != null ? Number(defaultNoteObj.id) : null);
+        setNote("");
 
         const existingItems = Array.isArray(order.purchaseOrder) ? [...order.purchaseOrder].reverse() : [];
         setItems(
@@ -114,7 +106,7 @@ const PurchaseOrderEditModal: React.FC<Props> = ({ open, orderId, onClose, onSuc
                 };
             })
         );
-    }, [open, order, existingNotes, userId, user?.id]);
+    }, [open, order]);
 
     const handleItemChange = <K extends keyof TEditablePOItem>(
         key: string,
@@ -173,14 +165,7 @@ const PurchaseOrderEditModal: React.FC<Props> = ({ open, orderId, onClose, onSuc
 
         const trimmedNote = note.trim();
         const payload = {
-            ...(trimmedNote
-                ? {
-                    note: {
-                        note: trimmedNote,
-                        ...(noteId != null ? { noteId } : {}),
-                    },
-                }
-                : {}),
+            ...(trimmedNote ? { note: trimmedNote } : {}),
             partyId,
             userId: resolvedUserId,
             date: date.format("YYYY-MM-DD"),

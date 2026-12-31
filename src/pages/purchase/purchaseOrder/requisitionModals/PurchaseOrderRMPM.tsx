@@ -135,6 +135,10 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
         const result = getResponse(res);
         if (result?.success) {
             setIsPostSubmitOpen(true);
+            form.resetFields();
+            itemForm.resetFields();
+            dispatch(clearPurchaseOrderRMItems());
+            onClose();
         }
     };
     const handleNewVoucher = () => {
@@ -276,7 +280,7 @@ const PurchaseOrderRMModal: React.FC<Props> = ({ open, onClose }) => {
                     </Form>
                 )}
             </Modal>
-            <PostSubmitModal isOpen={isPostSubmitOpen} onClose={() => setIsPostSubmitOpen(false)} onNewVoucher={handleNewVoucher} />
+            {/* <PostSubmitModal isOpen={isPostSubmitOpen} onClose={() => setIsPostSubmitOpen(false)} onNewVoucher={handleNewVoucher} /> */}
         </>
     );
 };

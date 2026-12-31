@@ -26,7 +26,6 @@ import { MaterialStockReport } from '../pages/inventory/rowMaterial/RawStockRepo
 import { PackingMaterialStockReport } from '../pages/inventory/packingMaterial/PackingMaterialStockReport';
 import PurchaseReceiveVoucher from '../pages/purchase/purchaseReceivedVoucher/PurchaseReceiveVoucherP';
 import PurchaseReceiveVoucherRM from '../pages/purchase/purchaseReceivedVoucher/PurchaseReceiveVoucherRM';
-import PurchasePackingMaterial from '../pages/purchase/purchasePackingMaterial/PurchasePackingMaterial';
 import Supplier from '../pages/userManagement/supllier/Supplier';
 import RequestAccept from '../pages/store FG/productRequestAccept/RequestAccept';
 import SalesVoucherView from '../pages/store FG/salesVoucherView/SalesVoucherView';
@@ -53,6 +52,7 @@ import TrxPaymentVoucher from '../pages/transactions/trxpaymentVoucher/PaymentVo
 import SoOrderGenerate from '../pages/SO/salesOrder/SoOrderGenerate';
 import Party from '../pages/SO/salesOrder/party/Party';
 import AllPurchaseVoucher from '../pages/purchase/allPurchaseVoucher/AllPurchaseReceiveVoucher';
+import PurchasePackingMaterial from '../pages/purchase/purchasePackingMaterial/PurchasePackingMaterial';
 
 
 export const sideBarRoutes = [

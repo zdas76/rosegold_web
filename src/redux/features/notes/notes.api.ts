@@ -1,11 +1,12 @@
 import { baseApi } from "../../api/baseApi";
 
 export type CreateNotePayload = {
-    purchaseOrderInfoId: number;
+    purchaseOrderInfoId?: number;
+    transactionInfoId?: number;
     referenceNo: string;
     userId: string;
     note: string;
-    status: "APPROVED" | "REJECTED";
+    status: "APPROVED" | "REJECTED" | "PENDING";
     noteTime: string;
 };
 

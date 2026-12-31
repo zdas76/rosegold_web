@@ -69,6 +69,7 @@ const PurchaseReceiveVoucherP: React.FC = () => {
     key: number;
     field: "qty" | "unitPrice";
   } | null>(null);
+
   const dispatch = useAppDispatch();
   const allDebitItems = useAppSelector((state) => state.receiveVoucherDebit.debitItems);
   const debitItems = useMemo(() => {
@@ -711,8 +712,7 @@ const PurchaseReceiveVoucherP: React.FC = () => {
               <Form.Item
                 name="expItemId"
                 label="Select exp item"
-                rules={[{ required: true, message: "Required" }]}
-              >
+                rules={[{ required: true, message: "Required" }]}>
                 <Select
                   placeholder="Select exp item"
                   showSearch
@@ -735,9 +735,7 @@ const PurchaseReceiveVoucherP: React.FC = () => {
                   onClick={handleAddExpenseItem}
                   icon={<PlusOutlined />}
                   style={{ backgroundColor: "#e0f2fe", color: "#0284c7", borderColor: "#bae6fd" }}
-                  className="font-bold rounded-lg text-xs h-8 shadow-xs w-full transition-all hover:!bg-[#bae6fd] hover:!border-[#38bdf8] hover:!text-[#0369a1]"
-                >
-                  Add
+                  className="font-bold rounded-lg text-xs h-8 shadow-xs w-full transition-all hover:!bg-[#bae6fd] hover:!border-[#38bdf8] hover:!text-[#0369a1]">Add
                 </Button>
               </Form.Item>
             </div>

@@ -261,7 +261,7 @@ const AllPurchaseVoucher: React.FC = () => {
             render: (type: string) => getVoucherTypeTag(type),
         },
         {
-            title: 'Party / Supplier / Account',
+            title: 'Supplier',
             key: 'party',
             render: (_, record) => {
                 const partyObj = record.party || record.customer;
@@ -274,24 +274,14 @@ const AllPurchaseVoucher: React.FC = () => {
                 }
                 return (
                     <div className="text-xs">
-                        <div className="font-semibold text-gray-800 flex items-center gap-1.5">
+                        <div className="font-semibold text-gray-800 flex items-center gap-1.5 whitespace-nowrap">
                             <UserOutlined className="text-gray-400" />
                             <span>{partyObj.name}</span>
-                            {partyObj.partyType && (
-                                <Tag color="cyan" className="text-[10px] py-0 px-1.5 m-0 leading-normal">
-                                    {partyObj.partyType}
-                                </Tag>
-                            )}
                         </div>
                         {partyObj.contactNo && (
                             <div className="text-gray-500 mt-0.5 flex items-center gap-1">
                                 <PhoneOutlined className="text-[10px] text-gray-400" />
                                 <span>{partyObj.contactNo}</span>
-                            </div>
-                        )}
-                        {partyObj.address && (
-                            <div className="text-gray-400 truncate max-w-[220px]" title={partyObj.address}>
-                                {partyObj.address}
                             </div>
                         )}
                     </div>
@@ -314,7 +304,7 @@ const AllPurchaseVoucher: React.FC = () => {
             render: (_, record) => (
                 <Space size="small">
                     <Tooltip title="View voucher details in new tab">
-                        <Link to={`/dashboard/voucher-details/${record.voucherNo}`} target="_blank">
+                        <Link to={`/dashboard/purchase-voucher-details/${encodeURIComponent(record.voucherNo)}`}>
                             <Button
                                 type="primary"
                                 size="small"
@@ -325,7 +315,7 @@ const AllPurchaseVoucher: React.FC = () => {
                             </Button>
                         </Link>
                     </Tooltip>
-                    <Tooltip title="Print voucher">
+                    {/* <Tooltip title="Print voucher">
                         <Link to={`/dashboard/voucher-details/${record.voucherNo}`} target="_blank">
                             <Button
                                 size="small"
@@ -335,7 +325,7 @@ const AllPurchaseVoucher: React.FC = () => {
                                 Print
                             </Button>
                         </Link>
-                    </Tooltip>
+                    </Tooltip> */}
                 </Space>
             ),
         },
@@ -344,7 +334,7 @@ const AllPurchaseVoucher: React.FC = () => {
     return (
         <div className="p-4 sm:p-6 space-y-5 bg-gray-50/50 min-h-screen">
             {/* Top Header Card */}
-            <div className="bg-white p-5 rounded-xl border border-gray-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white p-3 rounded-xl border border-gray-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2.5">
                         <div className="p-2 bg-amber-50 rounded-lg text-amber-700 border border-amber-200">
@@ -375,44 +365,63 @@ const AllPurchaseVoucher: React.FC = () => {
 
             {/* KPI Cards */}
             <Row gutter={[16, 16]}>
+                {/* Total Voucher */}
                 <Col xs={12} sm={6} lg={6}>
-                    <Card className="rounded-xl border border-gray-200 shadow-xs hover:shadow-sm transition-all" styles={{ body: { padding: '16px' } }}>
-                        <Statistic
-                            title={<span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Vouchers</span>}
-                            value={stats.total}
-                            valueStyle={{ color: '#1f2937', fontWeight: 'bold' }}
-                            prefix={<FileTextOutlined className="text-amber-600 mr-1.5" />}
-                        />
+                    <Card
+                        className="rounded-xl border border-gray-200 shadow-xs hover:shadow-sm transition-all"
+                        styles={{ body: { padding: '8px' } }}
+                    >
+                        <div className="flex justify-between items-center gap-2">
+                            <b className="text-gray-700">Total Voucher</b>
+                            <span className="size-12 shrink-0 flex items-center justify-center border border-gray-300 bg-gray-50 text-gray-700 rounded-full font-bold">
+                                {stats.total}
+                            </span>
+                        </div>
                     </Card>
                 </Col>
+
+                {/* Confirmed */}
                 <Col xs={12} sm={6} lg={6}>
-                    <Card className="rounded-xl border border-gray-200 shadow-xs hover:shadow-sm transition-all" styles={{ body: { padding: '16px' } }}>
-                        <Statistic
-                            title={<span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Confirmed</span>}
-                            value={stats.confirmed}
-                            valueStyle={{ color: '#16a34a', fontWeight: 'bold' }}
-                            prefix={<CheckCircleOutlined className="text-green-600 mr-1.5" />}
-                        />
+                    <Card
+                        className="rounded-xl border border-green-200 shadow-xs hover:shadow-sm transition-all"
+                        styles={{ body: { padding: '8px' } }}
+                    >
+                        <div className="flex justify-between items-center gap-2">
+                            <b className="text-green-700">Confirmed</b>
+                            <span className="size-12 shrink-0 flex items-center justify-center border border-green-200 bg-green-50 text-green-700 rounded-full font-bold">
+                                {stats.confirmed}
+                            </span>
+                        </div>
                     </Card>
                 </Col>
+
+                {/* Pending */}
                 <Col xs={12} sm={6} lg={6}>
-                    <Card className="rounded-xl border border-gray-200 shadow-xs hover:shadow-sm transition-all" styles={{ body: { padding: '16px' } }}>
-                        <Statistic
-                            title={<span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Pending</span>}
-                            value={stats.pending}
-                            valueStyle={{ color: '#d97706', fontWeight: 'bold' }}
-                            prefix={<ClockCircleOutlined className="text-amber-600 mr-1.5" />}
-                        />
+                    <Card
+                        className="rounded-xl border border-amber-200 shadow-xs hover:shadow-sm transition-all"
+                        styles={{ body: { padding: '8px' } }}
+                    >
+                        <div className="flex justify-between items-center gap-2">
+                            <b className="text-amber-700">Pending</b>
+                            <span className="size-12 shrink-0 flex items-center justify-center border border-amber-200 bg-amber-50 text-amber-700 rounded-full font-bold">
+                                {stats.pending}
+                            </span>
+                        </div>
                     </Card>
                 </Col>
+
+                {/* Filtered Count */}
                 <Col xs={12} sm={6} lg={6}>
-                    <Card className="rounded-xl border border-gray-200 shadow-xs hover:shadow-sm transition-all" styles={{ body: { padding: '16px' } }}>
-                        <Statistic
-                            title={<span className="text-xs font-medium text-gray-500 uppercase tracking-wide">Filtered Count</span>}
-                            value={filteredList.length}
-                            valueStyle={{ color: '#4f46e5', fontWeight: 'bold' }}
-                            suffix={<span className="text-xs font-normal text-gray-400">/ {stats.total}</span>}
-                        />
+                    <Card
+                        className="rounded-xl border border-indigo-200 shadow-xs hover:shadow-sm transition-all"
+                        styles={{ body: { padding: '8px' } }}
+                    >
+                        <div className="flex justify-between items-center gap-2">
+                            <b className="text-indigo-700">Filtered Count</b>
+                            <span className="size-12 shrink-0 flex items-center justify-center border border-indigo-200 bg-indigo-50 text-indigo-700 rounded-full font-bold">
+                                {filteredList.length}
+                            </span>
+                        </div>
                     </Card>
                 </Col>
             </Row>

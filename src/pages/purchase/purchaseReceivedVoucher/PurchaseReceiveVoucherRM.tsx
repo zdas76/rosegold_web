@@ -13,7 +13,6 @@ import {
 } from "../../../redux/features/journal/journal.api";
 import { getResponse } from "../../../utils/getResponse";
 import { useGetPartiesQuery } from "../../../redux/features/auth/authApi";
-import { generateInvoiceNumber } from "../../../utils/generateRandomNumber";
 import { useGetBankQuery } from "../../../redux/features/bank/bank.api";
 import PostSubmitModal from "../../../components/shared/PostSubmitModal";
 import Loading from "../../../components/shared/Loading";
@@ -35,6 +34,7 @@ import {
 } from "../../../redux/features/purchaseReceiveVoucher/receiveVoucherCreditSlice";
 
 const { Option } = Select;
+
 export type TDebitItem = {
   accountsItemId: number;
   bankId?: number; // <-- Optional field

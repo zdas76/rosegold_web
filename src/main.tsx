@@ -34,6 +34,7 @@ import Party from './pages/SO/salesOrder/party/Party'
 import SalesOrderDetails from './pages/SO/salesOrder/SalesOrderDetails'
 import SalesOrderAccept from './pages/Billings/salesOrder/SalesOrderAccept'
 import PurchaseOrderDetails from './pages/purchase/purchaseOrder/PurchaseOrderDetails'
+import PurchaseReceiveVoucherDetails from './pages/purchase/purchaseReceivedVoucher/PurchaseReceiveVoucherDetails'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -162,10 +163,14 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="/dashboard/purchase_request_accept/:id" element={<RawRequestAcceptDetails />} />
                   <Route path="/dashboard/sales-order/:id" element={<SalesOrderDetails />} />
                   <Route path="/dashboard/accept-sales-order/:id" element={<SalesOrderAccept />} />
+                  <Route path="/dashboard/purchase-voucher-details/:voucherNo" element={<ProtectedRoute><PurchaseReceiveVoucherDetails /></ProtectedRoute>} />
                 </Route>
                 <Route path="/dashboard/sales/challan/:voucherNo" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
                 <Route path="/dashboard/sales/challan/*" element={<ProtectedRoute><CallanVoucher /></ProtectedRoute>} />
                 <Route path="/dashboard/voucher-details/:voucherNo" element={<ProtectedRoute><VoucherDetails /></ProtectedRoute>} />
+
+
+                {/* <Route path="/dashboard/purchase-voucher-details/*" element={<ProtectedRoute><PurchaseReceiveVoucherDetails /></ProtectedRoute>} /> */}
                 <Route path="/dashboard/voucher-details/*" element={<ProtectedRoute><VoucherDetails /></ProtectedRoute>} />
               </Routes>
             </AuthInitializer>
