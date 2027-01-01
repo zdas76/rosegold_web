@@ -28,7 +28,6 @@ import Loading from "../../../components/shared/Loading";
 
 const { Option } = Select;
 const ProductionSales = () => {
-  const { department } = useLocalUser();
   const [triggerGetTotalQuantity] = useLazyGetTotalQuantityAndUnitPriceQuery();
   const [customer, setCustomer] = useState<TCustomer[] | null>(null);
 
@@ -256,7 +255,7 @@ const ProductionSales = () => {
                               const res = await triggerGetTotalQuantity({
                                 itemType: "product",
                                 productId: value,
-                                department,
+                                department: "PRODUCTION",
                               }).unwrap();
                               const netQty = res?.data?.netQuantity ?? 0;
                               form.setFields([

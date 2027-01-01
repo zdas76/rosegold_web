@@ -1,4 +1,4 @@
-import Icon, { DatabaseFilled, DollarCircleFilled, HomeFilled, InsertRowRightOutlined, ProductFilled, ProductOutlined, SettingFilled, TransactionOutlined, UserAddOutlined, } from '@ant-design/icons';
+import Icon, { DatabaseFilled, DollarCircleFilled, HomeFilled, InsertRowRightOutlined, SettingFilled, TransactionOutlined, UserAddOutlined, } from '@ant-design/icons';
 import { MdAccountBalance, MdAccountBox, MdCreate, MdOutlineProductionQuantityLimits, MdPayments, MdRawOn, MdReport, MdRequestPage } from 'react-icons/md';
 import { Link } from 'react-router';
 import Home from '../pages/dashboardHome/Home';
@@ -53,6 +53,7 @@ import SoOrderGenerate from '../pages/SO/salesOrder/SoOrderGenerate';
 import Party from '../pages/SO/salesOrder/party/Party';
 import AllPurchaseVoucher from '../pages/purchase/allPurchaseVoucher/AllPurchaseReceiveVoucher';
 import PurchasePackingMaterial from '../pages/purchase/purchasePackingMaterial/PurchasePackingMaterial';
+import AccSalesVoucher from '../pages/Billings/salesVoucher/AccountsSalesVoucher';
 
 
 export const sideBarRoutes = [
@@ -294,14 +295,14 @@ export const sideBarRoutes = [
                 key: "billing_sales_voucher",
                 path: "/dashboard/billing_sales_voucher",
                 icon: <DollarCircleFilled />,
-                element: <AccountsSalesVoucher />,
+                element: <AccSalesVoucher />,
                 label: <Link to="/dashboard/billing_sales_voucher">Sales Voucher</Link>,
             }, {
                 key: "billing_payment_voucher",
                 path: "/dashboard/payment-voucher",
                 icon: <MdPayments />,
                 element: <AccPaymentVoucher />,
-                label: <Link to="/dashboard/payment-voucher">Payment Voucher</Link>,
+                label: <Link to="/dashboard/payment-voucher">Payment Receive Request</Link>,
             }, {
                 key: "billing_gift_voucher",
                 path: "/dashboard/accounts_gift_voucher",
